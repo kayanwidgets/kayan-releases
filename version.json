@@ -1,6 +1,6 @@
 {
- "versionCode": 35,
- "versionName": "1.5.5",
- "apkUrl": "https://github.com/kayanwidgets/kayan-releases/releases/download/v1.5.5-35/Kayan-1.5.5-35.apk",
- "notes": ""
+ "versionCode": 37,
+ "versionName": "1.5.7",
+ "apkUrl": "https://github.com/kayanwidgets/kayan-releases/releases/download/v1.5.7-37/Kayan-1.5.7-37.apk",
+ "notes": "الجديد في ١.٥.٧:\n• بطاقة «كيان» الجديدة بمقاس ٤×٢ و٢×٢.\n• حذف ستة تصميمات، وتغيير مقاس بعض البطاقات إلى ٢×٢.\n• إصلاحات في تصميم الويدجت.\n• إصلاح تحميل التحديث اللي كان بيفشل."
 }

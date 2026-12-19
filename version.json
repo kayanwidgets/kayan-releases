@@ -1,6 +1,6 @@
 {
- "versionCode": 37,
- "versionName": "1.5.7",
- "apkUrl": "https://github.com/kayanwidgets/kayan-releases/releases/download/v1.5.7-37/Kayan-1.5.7-37.apk",
- "notes": "الجديد في ١.٥.٧:\n• بطاقة «كيان» الجديدة بمقاس ٤×٢ و٢×٢.\n• حذف ستة تصميمات، وتغيير مقاس بعض البطاقات إلى ٢×٢.\n• إصلاحات في تصميم الويدجت.\n• إصلاح تحميل التحديث اللي كان بيفشل."
+ "versionCode": 38,
+ "versionName": "1.5.8",
+ "apkUrl": "https://github.com/kayanwidgets/kayan-releases/releases/download/v1.5.8-38/Kayan-1.5.8-38.apk",
+ "notes": "الجديد في ١.٥.٨:\n• إصلاح صفحات المصحف اللي مش بتفتح على بعض الموبايلات.\n• إصلاح تحديث وقت الويدجت كل دقيقة.\n• شيل كارت «سكينة» من المكتبة.\n• تحسينات في الأداء."
 }

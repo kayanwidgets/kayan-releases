@@ -44,6 +44,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     private Adhkar.Chapter ch;
     private String titleOverride;
     private RingView ring;
+    private TextView countBig;
+    private TextView countSub;
     private TextView progressWords;
     private View progressBar;
     private ImageView checkIcon;
@@ -113,8 +115,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         ring.setPalette(R.color.gold_soft, R.color.brand);
         ring.setOnClickListener(v -> tap(d));
         frame.add(ring, B_RING);
+        frame.add(countText(d), B_RING);
 
-        frame.add(roundButton(R.drawable.i3_play, true, "استمع للذكر", v -> Toast.makeText(this,
+        frame.add(roundButton(R.drawable.i3_volume_on, true, "استمع للذكر", v -> Toast.makeText(this,
                 "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show()), B_LISTEN);
 
         frame.add(roundButton(R.drawable.i3_share, true, "مشاركة الذكر", v -> {
@@ -140,6 +143,24 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         refresh(d);
         return frame;
+    }
+
+    /** the number inside his ring, drawn as text on top of the arc so it never lands on a glyph edge */
+    private View countText(final Adhkar.Dhikr d) {
+        LinearLayout col = Ui.column(this);
+        col.setGravity(Gravity.CENTER);
+        countBig = Ui.text(this, "", 30, R.color.num_ink, true);
+        countBig.setGravity(Gravity.CENTER);
+        countBig.setSingleLine(true);
+        countBig.setAutoSizeTextTypeUniformWithConfiguration(16, 40, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        col.addView(countBig);
+        countSub = Ui.text(this, "", 13, R.color.text_secondary, false);
+        countSub.setTypeface(Ui.naskh(this));
+        countSub.setGravity(Gravity.CENTER);
+        col.addView(countSub);
+        col.setOnClickListener(v -> tap(d));
+        return col;
     }
 
     /** the dhikr inside his cream arch, sized so the longest record in the book still fits */
@@ -172,46 +193,49 @@ public class AdhkarChapterActivity extends BaseActivity {
         return col;
     }
 
-    /** his cream pill: the check, the words, and the thin bar under them */
+    /** his cream pill: the words inside it, the thin bar under them, the check at its end */
     private View progressPill(final Adhkar.Dhikr d) {
-        LinearLayout row = Ui.row(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(row, this, 16, 4, 14, 4);
+        FrameLayout pill = new FrameLayout(this);
 
-        LinearLayout words = Ui.column(this);
-        words.setGravity(Gravity.CENTER_VERTICAL);
-
-        progressWords = Ui.text(this, "", 12.5f, R.color.brand, false);
+        progressWords = Ui.text(this, "", 12f, R.color.brand, false);
         progressWords.setTypeface(Ui.naskh(this));
         progressWords.setGravity(Gravity.CENTER);
         progressWords.setSingleLine(true);
-        progressWords.setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1,
+        progressWords.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
-        words.addView(progressWords);
+        FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wlp.leftMargin = Ui.dp(this, 40);
+        wlp.rightMargin = Ui.dp(this, 40);
+        wlp.gravity = Gravity.CENTER;
+        pill.addView(progressWords, wlp);
 
         FrameLayout track = new FrameLayout(this);
         track.setBackground(Ui.round(this, R.color.divider, 999));
         progressBar = new View(this);
         progressBar.setBackground(Ui.round(this, R.color.brand, 999));
         track.addView(progressBar, new FrameLayout.LayoutParams(0, Ui.dp(this, 4)));
-        Ui.margin(track, this, 6, 3, 6, 0);
-        words.addView(track, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4)));
-
-        row.addView(words, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4));
+        tlp.leftMargin = Ui.dp(this, 46);
+        tlp.rightMargin = Ui.dp(this, 46);
+        tlp.gravity = Gravity.BOTTOM;
+        tlp.bottomMargin = Ui.dp(this, 6);
+        pill.addView(track, tlp);
 
         checkIcon = new ImageView(this);
         checkIcon.setImageResource(R.drawable.i3_check);
-        checkIcon.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
         checkIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         checkIcon.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
         checkIcon.setBackground(Ui.round(this, R.color.brand, 999));
-        Ui.margin(checkIcon, this, 8, 0, 0, 0);
-        row.addView(checkIcon, new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)));
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                Ui.dp(this, 30), Ui.dp(this, 30));
+        clp.gravity = Gravity.CENTER_VERTICAL | Gravity.RIGHT;
+        clp.rightMargin = Ui.dp(this, 8);
+        pill.addView(checkIcon, clp);
 
-        row.setOnClickListener(v -> tap(d));
-        return row;
+        pill.setOnClickListener(v -> tap(d));
+        return pill;
     }
 
     /** the wide purple button at the bottom: «التالي» */
@@ -248,7 +272,6 @@ public class AdhkarChapterActivity extends BaseActivity {
     private ImageView roundButton(int icon, boolean live, String label, View.OnClickListener click) {
         ImageView iv = new ImageView(this);
         iv.setImageResource(icon);
-        iv.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         iv.setBackground(Ui.stroked(this, R.color.surface, 999, R.color.gold, 1.5f));
@@ -315,16 +338,26 @@ public class AdhkarChapterActivity extends BaseActivity {
         boolean finished = Adhkar.Progress.done(this, d);
         if (d.target > 0) {
             ring.set(done, d.target);
+            // the number is its own text on top of the ring; his screen opens on ١, never on ٠
+            ring.setCustom("", "");
+            if (countBig != null) {
+                countBig.setText(Digits.ar(Math.max(1, done)));
+                countSub.setText("من " + Digits.ar(d.target));
+            }
             progressWords.setText("تم التسبيح " + Digits.ar(done) + " مرة من "
                     + Digits.ar(d.target));
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);
         } else {
-            ring.setCustom(finished ? "\u2713" : "تم", "");
+            ring.setCustom("", "");
+            if (countBig != null) {
+                countBig.setText(finished ? "\u2713" : "تم");
+                countSub.setText("");
+            }
             progressWords.setText(finished ? "تمّ" : "اضغط لتُتمّ الذكر");
             setBar(finished ? 1f : 0f);
         }
-        if (checkIcon != null) checkIcon.setAlpha(finished ? 1f : 0.25f);
+        if (checkIcon != null) checkIcon.setAlpha(finished ? 1f : 0.55f);
     }
 
     /** the thin bar under the words, filled to the share of the count that is done */

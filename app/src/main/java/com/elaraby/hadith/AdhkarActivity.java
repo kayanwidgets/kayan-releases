@@ -36,7 +36,7 @@ public class AdhkarActivity extends BaseActivity {
             {0.4470f, 0.0980f}, {0.5580f, 0.0980f}, {0.6680f, 0.0980f}};
     private static final float[] STRIP = {0.1280f, 0.7970f, 0.7440f, 0.0680f};
     private static final float[] NAV = {0.03f, 0.8800f, 0.94f, 0.0900f};
-    private static final float[] HEAD = {0.10f, 0.2960f, 0.80f, 0.0640f};
+    private static final float[] HEAD = {0.10f, 0.2880f, 0.80f, 0.0880f};
 
     private static final String[] TILE_LABELS = {
             "أذكار المساء", "أذكار الصباح", "أذكار النوم",
@@ -92,7 +92,7 @@ public class AdhkarActivity extends BaseActivity {
     private View headText() {
         LinearLayout head = Ui.column(this);
         head.setGravity(Gravity.CENTER);
-        TextView t = Ui.text(this, "مكتبة الأذكار", 19, R.color.header_title, true);
+        TextView t = Ui.text(this, "مكتبة الأذكار", 17, R.color.header_title, true);
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);

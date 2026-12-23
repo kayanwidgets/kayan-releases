@@ -100,11 +100,11 @@ public class RingView extends View {
         // stacked, as the mockup has it: the count big and centred, «من ٣٣» small under it
         String big = bigText != null ? bigText : Digits.ar(done);
         String sub = bigText != null ? subText : "من " + Digits.ar(total);
-        num.setTextSize(size * (bigText != null ? 0.26f : 0.34f));
-        small.setTextSize(size * 0.15f);
-        canvas.drawText(big, cx, cy + num.getTextSize() * 0.30f, num);
+        num.setTextSize(size * (bigText != null ? 0.30f : 0.34f));
+        small.setTextSize(size * 0.13f);
+        canvas.drawText(big, cx, cy + num.getTextSize() * 0.18f, num);
         if (sub != null && !sub.isEmpty()) {
-            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.24f + small.getTextSize() * 1.10f,
+            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.18f + small.getTextSize() * 1.05f,
                     small);
         }
     }

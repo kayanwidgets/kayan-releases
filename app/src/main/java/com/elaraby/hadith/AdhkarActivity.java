@@ -1,5 +1,6 @@
 package com.elaraby.hadith;
 
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
@@ -10,24 +11,32 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.elaraby.hadith.data.Adhkar;
-import com.elaraby.hadith.ui.Ui;
 import com.elaraby.hadith.ui.BaseActivity;
-
+import com.elaraby.hadith.ui.Ui;
 
 /**
- * مكتبة الأذكار — his new library screen: the night arch at the top, the title under it, the
- * search field, the six tiles in his checkerboard of purple and cream, then أذكار اليوم and the
- * mosque band along the foot.
+ * مكتبة الأذكار — his empty library template is the whole ground of this screen: the arched night
+ * header, the cream body, the search frame, the six empty slots, the strip and the five nav
+ * circles are all one picture he drew. This class only puts live text and his own illustrations
+ * into the boxes he left empty, at the positions measured from his file.
  *
- * Every picture here is cut from the sheets and the design he sent. Nothing is drawn by hand:
- * the tiles carry his illustrations, the arch is his own night scene with the cream outside it
- * keyed to transparency, and the band is his panorama from the second screen of his drawing.
+ * Template: 625x1254 as it arrived, screen area inside its frame 569x1217, so it is drawn at about
+ * 1.9x on a 1080-wide screen. That is soft, and it is reported as soft rather than sharpened.
  */
 public class AdhkarActivity extends BaseActivity {
+
+    // ---- boxes measured from his template, as fractions of the screen area ----
+    private static final float[] SEARCH = {0.0668f, 0.3739f, 0.8821f, 0.0665f};
+    private static final float[] SLOT_L = {0.0562f, 0f, 0.4323f, 0f};
+    private static final float[] SLOT_R = {0.5079f, 0f, 0.4410f, 0f};
+    private static final float[][] ROWS = {
+            {0.4478f, 0.1027f}, {0.5596f, 0.1027f}, {0.6705f, 0.0995f}};
+    private static final float[] STRIP = {0.0668f, 0.7724f, 0.8821f, 0.1068f};
+    private static final float[] NAV = {0.02f, 0.8880f, 0.96f, 0.0980f};
+    private static final float[] HEAD = {0.08f, 0.2450f, 0.84f, 0.1050f};
 
     private static final String[] TILE_LABELS = {
             "أذكار المساء", "أذكار الصباح", "أذكار النوم",
@@ -38,10 +47,6 @@ public class AdhkarActivity extends BaseActivity {
             R.drawable.adhkar_tile_mosque, R.drawable.adhkar_tile_hands,
             R.drawable.adhkar_tile_beads};
 
-    /** his checkerboard: purple, cream / cream, purple / purple, cream */
-    private static final boolean[] TILE_PURPLE = {true, false, false, true, true, false};
-
-    /** the book keeps one chapter for morning and evening together: 27 */
     private static final int CH_SABAH_MASAA = 27;
     private static final int CH_SLEEP = 28;
     private static final int CH_AFTER_PRAYER = 25;
@@ -63,121 +68,80 @@ public class AdhkarActivity extends BaseActivity {
     }
 
     private View build() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.TRANSPARENT);
+        Frac frame = new Frac(this);
+        frame.setBackgroundColor(Ui.color(this, R.color.bg));
 
-        LinearLayout page = Ui.column(this);
-        page.addView(header());
+        ImageView ground = new ImageView(this);
+        ground.setImageResource(R.drawable.adhkar_library_ground);
+        ground.setScaleType(ImageView.ScaleType.FIT_XY);
+        frame.addFull(ground);
 
-        LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 16, 2, 16, 0);
-        body.addView(searchField());
-        Ui.spacer(this, 16);
-        body.addView(grid());
-        Ui.spacer(this, 14);
-        body.addView(todayStrip());
-        Ui.spacer(this, 6);
-        page.addView(body);
-
-        page.addView(Ui.domeBand(this, R.drawable.adhkar_band_new, 92));
-        scroll.addView(page);
-        return scroll;
+        frame.add(headText(), HEAD);
+        frame.add(searchHint(), SEARCH);
+        for (int i = 0; i < 6; i++) {
+            float[] col = (i % 2 == 0) ? SLOT_L : SLOT_R;
+            float[] row = ROWS[i / 2];
+            frame.add(tile(i), new float[]{col[0], row[0], col[2], row[1]});
+        }
+        frame.add(todayStrip(), STRIP);
+        frame.add(navBar(), NAV);
+        return frame;
     }
 
-    /** his arch, his title, and the line under it */
-    private View header() {
+    /** the empty cream panel his template leaves under the arch is for the title */
+    private View headText() {
         LinearLayout head = Ui.column(this);
-        head.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        ImageView arch = new ImageView(this);
-        arch.setImageResource(R.drawable.adhkar_arch_header);
-        arch.setScaleType(ImageView.ScaleType.FIT_XY);
-        arch.setAdjustViewBounds(false);
-        int w = getResources().getDisplayMetrics().widthPixels;
-        head.addView(arch, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(w * 315f / 523f)));
-
-        TextView title = Ui.text(this, "مكتبة الأذكار", 30, R.color.header_title, true);
-        title.setTypeface(Ui.naskh(this));
-        title.setGravity(Gravity.CENTER);
-        Ui.margin(title, this, 0, 6, 0, 0);
-        head.addView(title);
-
-        TextView sub = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 15, R.color.brand_light, false);
-        sub.setTypeface(Ui.naskh(this));
-        sub.setGravity(Gravity.CENTER);
-        Ui.margin(sub, this, 0, 2, 0, 6);
-        head.addView(sub);
+        head.setGravity(Gravity.CENTER);
+        TextView t = Ui.text(this, "مكتبة الأذكار", 23, R.color.header_title, true);
+        t.setTypeface(Ui.naskh(this));
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        head.addView(t, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView s = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 12.5f, R.color.brand_light, false);
+        s.setTypeface(Ui.naskh(this));
+        s.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Ui.dp(this, 2);
+        head.addView(s, slp);
         return head;
     }
 
-    /** his white rounded field, the glass on the right in Arabic */
-    private View searchField() {
-        LinearLayout field = Ui.row(this);
-        field.setGravity(Gravity.CENTER_VERTICAL);
-        field.setBackground(Ui.stroked(this, R.color.surface, 26, R.color.gold_edge, 1));
-        Ui.pad(field, this, 16, 13, 16, 13);
-
-        ImageView glass = Ui.icon(this, R.drawable.i3_search, 21);
-        field.addView(glass);
-
+    /** his search frame, with the placeholder where an Arabic reader starts */
+    private View searchHint() {
         TextView hint = Ui.text(this, "ابحث عن ذكر ...", 15, R.color.text_muted, false);
         hint.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        hp.setMarginStart(Ui.dp(this, 10));
-        field.addView(hint, hp);
-
-        field.setOnClickListener(v -> {
+        hint.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 52), 0);
+        hint.setOnClickListener(v -> {
             Intent i = new Intent(this, AdhkarChaptersActivity.class);
             i.putExtra(AdhkarChaptersActivity.EXTRA_SEARCH, true);
             startActivity(i);
         });
-        return field;
-    }
-
-    /** two columns of three, in the order his drawing has them */
-    private View grid() {
-        LinearLayout grid = Ui.column(this);
-        for (int r = 0; r < 3; r++) {
-            LinearLayout row = Ui.row(this);
-            row.setGravity(Gravity.CENTER);
-            for (int c = 0; c < 2; c++) {
-                final int which = r * 2 + c;
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        0, Ui.dp(this, 104), 1f);
-                int gap = Ui.dp(this, 6);
-                lp.setMargins(gap, gap, gap, gap);
-                row.addView(tile(which), lp);
-            }
-            grid.addView(row);
-        }
-        return grid;
+        return hint;
     }
 
     private View tile(final int which) {
         LinearLayout tile = Ui.column(this);
         tile.setGravity(Gravity.CENTER);
-        if (TILE_PURPLE[which]) {
-            tile.setBackground(Ui.gradient(this, R.color.brand, R.color.brand_light, 18, true));
-        } else {
-            tile.setBackground(Ui.stroked(this, R.color.surface, 18, R.color.gold_edge, 1));
-        }
-        Ui.pad(tile, this, 8, 8, 8, 8);
 
         ImageView art = new ImageView(this);
         art.setImageResource(TILE_ART[which]);
         art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        art.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), 0);
         tile.addView(art, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        TextView label = Ui.text(this, TILE_LABELS[which], 14,
-                TILE_PURPLE[which] ? R.color.on_brand : R.color.brand, true);
+        TextView label = Ui.text(this, TILE_LABELS[which], 13.5f, R.color.brand, true);
         label.setGravity(Gravity.CENTER);
         label.setTypeface(Ui.naskh(this));
-        Ui.margin(label, this, 0, 2, 0, 2);
-        tile.addView(label);
+        label.setMaxLines(2);
+        label.setAutoSizeTextTypeUniformWithConfiguration(9, 14, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Ui.dp(this, 8);
+        tile.addView(label, lp);
 
         tile.setOnClickListener(v -> open(which));
         return tile;
@@ -203,63 +167,122 @@ public class AdhkarActivity extends BaseActivity {
         startActivity(i);
     }
 
-    /** his دعاء tile narrows the chapter list to the book's supplication chapters */
     private void list(boolean duasOnly) {
         Intent i = new Intent(this, AdhkarChaptersActivity.class);
         i.putExtra(AdhkarChaptersActivity.EXTRA_DUAS, duasOnly);
         startActivity(i);
     }
 
-    /** أذكار اليوم: his strip, with the arrows moving through the day's sections */
+    /** أذكار اليوم in his empty strip */
     private View todayStrip() {
-        LinearLayout strip = Ui.row(this);
-        strip.setGravity(Gravity.CENTER_VERTICAL);
-        strip.setBackground(Ui.stroked(this, R.color.surface, 20, R.color.gold_edge, 1));
-        Ui.pad(strip, this, 10, 8, 10, 8);
-
-        ImageView prev = arrow(R.drawable.ic_back);
-        prev.setOnClickListener(v -> cycle(-1));
-        strip.addView(prev);
-
         LinearLayout words = Ui.column(this);
         words.setGravity(Gravity.CENTER);
         TextView t = Ui.text(this, "أذكار اليوم", 15, R.color.brand, true);
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         words.addView(t);
-        TextView s = Ui.text(this, subtitle(), 11.5f, R.color.text_muted, false);
+        TextView s = Ui.text(this, "معنا نعيش مع ذكر الله · " + TILE_LABELS[today], 11,
+                R.color.text_muted, false);
         s.setTypeface(Ui.naskh(this));
         s.setGravity(Gravity.CENTER);
         words.addView(s);
-        strip.addView(words, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageView next = arrow(R.drawable.ic_back);
-        next.setRotation(180f);
-        next.setOnClickListener(v -> cycle(1));
-        strip.addView(next);
-
-        strip.setOnClickListener(v -> open(today));
-        return strip;
+        words.setOnClickListener(v -> open(today));
+        return words;
     }
 
-    private String subtitle() {
-        return "معنا نعيش مع ذكر الله · " + TILE_LABELS[today];
+    /**
+     * His five circles. The three that have a screen behind them are wired; «عن التطبيق» and
+     * «معلومات» are drawn as his design has them and do nothing until he says where they go.
+     */
+    private View navBar() {
+        LinearLayout bar = Ui.row(this);
+        bar.setGravity(Gravity.CENTER);
+        int[] icons = {R.drawable.i3_settings, R.drawable.i3_bookmark, R.drawable.i3_home,
+                R.drawable.i3_book_open, R.drawable.i3_badge};
+        String[] names = {"الإعدادات", "المفضلة", "الرئيسية", "عن التطبيق", "معلومات"};
+        for (int i = 0; i < 5; i++) {
+            final int which = i;
+            LinearLayout cell = Ui.column(this);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+
+            ImageView ic = new ImageView(this);
+            ic.setImageResource(icons[i]);
+            ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            cell.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+
+            TextView tv = Ui.text(this, names[i], 9.5f, R.color.on_brand, false);
+            tv.setGravity(Gravity.CENTER);
+            tv.setMaxLines(2);
+            tv.setAutoSizeTextTypeUniformWithConfiguration(6, 10, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            cell.addView(tv);
+
+            if (i == 2) {
+                // his raised middle circle sits higher than the row
+                cell.setTranslationY(-Ui.dp(this, 10));
+            }
+            cell.setOnClickListener(v -> {
+                if (which == 0) openTab(TAB_SETTINGS);
+                else if (which == 1) openTab(TAB_FAV);
+                else if (which == 2) openTab(TAB_HOME);
+            });
+            bar.addView(cell, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        return bar;
     }
 
-    private void cycle(int step) {
-        today = (today + step + TILE_LABELS.length) % TILE_LABELS.length;
-        setScreen(build(), false);
-    }
+    /**
+     * A frame that places children by fractions of its own size, so every box sits where his
+     * template draws it whatever the screen measures.
+     */
+    private static class Frac extends FrameLayout {
+        Frac(Context c) { super(c); }
 
-    private ImageView arrow(int icon) {
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(icon);
-        iv.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9));
-        iv.setBackground(Ui.round(this, R.color.brand, 999));
-        iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
-        return iv;
+        private final java.util.List<float[]> rects = new java.util.ArrayList<>();
+
+        void addFull(View v) {
+            super.addView(v, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+
+        void add(View v, float[] r) {
+            rects.add(r);
+            super.addView(v);
+        }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
+            setMeasuredDimension(w, h);
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (i == 0) {
+                    child.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+                            MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+                } else {
+                    float[] r = rects.get(i - 1);
+                    child.measure(
+                            MeasureSpec.makeMeasureSpec(Math.round(r[2] * w), MeasureSpec.EXACTLY),
+                            MeasureSpec.makeMeasureSpec(Math.round(r[3] * h), MeasureSpec.EXACTLY));
+                }
+            }
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int w = r - l, h = b - t;
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (i == 0) {
+                    child.layout(0, 0, w, h);
+                } else {
+                    float[] rc = rects.get(i - 1);
+                    int x = Math.round(rc[0] * w), y = Math.round(rc[1] * h);
+                    child.layout(x, y, x + child.getMeasuredWidth(),
+                            y + child.getMeasuredHeight());
+                }
+            }
+        }
     }
 }

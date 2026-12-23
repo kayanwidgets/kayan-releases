@@ -347,6 +347,18 @@ function openingWords(t, n) {
   return (t || '').trim().split(/\s+/).slice(0, n).join(' ');
 }
 
+/* the card title: the opening of the matn, marked with an ellipsis when it is cut */
+function dtitle(h) {
+  const whole = (h.m || h.t || '').trim();
+  let o = openingWords(whole, 7);
+  if (o.length < whole.length) {
+    o = o.replace(/[،:؛]\s*$/, '');
+    o = o + '…';
+  }
+  if (o.startsWith('«') && !o.endsWith('»') && !o.endsWith('…')) o = o.slice(1).trim();
+  return o;
+}
+
 async function hadith(id) {
   const c = id.split(':')[0];
   const d = await loadBook(c);

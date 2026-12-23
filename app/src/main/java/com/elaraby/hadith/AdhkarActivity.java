@@ -161,15 +161,15 @@ public class AdhkarActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         cp.setMarginStart(Ui.dp(this, 14));
         card.addView(col, cp);
+        // the ring carries the two numbers; the words beside it say which set they are
         col.addView(Ui.text(this, "إنجاز أذكار اليوم", 15, R.color.text_primary, true));
-        TextView set = Ui.text(this, "أذكار الصباح والمساء · " + Digits.ar(done) + " من "
-                + Digits.ar(total), 12, R.color.text_muted, false);
+        TextView set = Ui.text(this, "أذكار الصباح والمساء", 12.5f, R.color.text_muted, false);
         Ui.margin(set, this, 0, 4, 0, 0);
         col.addView(set);
-        TextView all = Ui.text(this, Digits.ar(Adhkar.dhikrCount()) + " ذكرًا في "
-                + Digits.ar(Adhkar.chapterCount()) + " بابًا", 11.5f, R.color.text_muted, false);
-        Ui.margin(all, this, 0, 2, 0, 0);
-        col.addView(all);
+        TextView today = Ui.text(this, done >= total && total > 0 ? "أتممتها اليوم"
+                : done == 0 ? "لم تبدأ بعد" : "بدأت", 11.5f, R.color.brand, false);
+        Ui.margin(today, this, 0, 4, 0, 0);
+        col.addView(today);
         return card;
     }
 
@@ -184,7 +184,18 @@ public class AdhkarActivity extends BaseActivity {
             row.addView(pill(theme));
         }
         h.addView(row);
-        return h;
+        FrameLayout wrap = new FrameLayout(this);
+        wrap.addView(h, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        View fade = new View(this);
+        fade.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Ui.color(this, R.color.bg), 0x00FFFFFF}));
+        FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(
+                Ui.dp(this, 26), ViewGroup.LayoutParams.MATCH_PARENT);
+        fp.gravity = Gravity.START;
+        wrap.addView(fade, fp);
+        return wrap;
     }
 
     private View pill(final String name) {
@@ -219,7 +230,8 @@ public class AdhkarActivity extends BaseActivity {
                     }
                 }
                 View tile = Cards.tile(this, icons[i + k], theme,
-                        Digits.ar(chapters) + " بابًا · " + Digits.ar(dhikr) + " ذكرًا", v -> {
+                        com.elaraby.hadith.data.ArabicText.babs(chapters) + " · "
+                                + com.elaraby.hadith.data.ArabicText.adhkar(dhikr), v -> {
                             selected = theme;
                             setScreen(build(), false);
                         });
@@ -238,7 +250,7 @@ public class AdhkarActivity extends BaseActivity {
 
     private View row(final Adhkar.Chapter ch) {
         int done = Adhkar.Progress.doneIn(this, ch);
-        String sub = Digits.ar(ch.dhikrCount()) + " ذكرًا";
+        String sub = com.elaraby.hadith.data.ArabicText.adhkar(ch.dhikrCount());
         if (done > 0) sub += " · تمّ " + Digits.ar(done);
         String theme = Adhkar.themeOf(ch.num);
         if (theme != null) sub += " · " + theme;

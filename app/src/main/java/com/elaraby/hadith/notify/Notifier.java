@@ -105,14 +105,26 @@ public final class Notifier {
         if (!force && !Plan.master(c)) return;
         String type = Plan.KIND_EXTRA.equals(kind) ? Plan.extraType(c, index) : Plan.TYPE_RANDOM;
         Hadith h = UniqueHadith.next(c, type);
-        if (h == null) return;   // no data: stay silent rather than alert with nothing
+
+        // a prayer alert carries a ذكر: أذكار الصباح after Fajr, أذكار المساء after Maghrib,
+        // and أذكار ما بعد الصلاة after the other three. With no adhkar data it falls back to
+        // the hadith it used before, so the alarm is never empty.
+        Pick pick = Plan.KIND_PRAYER.equals(kind) ? pickDhikr(c, index) : null;
+        if (h == null && pick == null) return;   // no data: stay silent rather than alert with nothing
 
         String title = title(c, kind, index);
-        String body = h.text;
+        String body = pick != null ? pick.dhikr.text : h.text;
         String shortBody = body.length() > 220 ? body.substring(0, 220).trim() + "…" : body;
 
-        Intent open = new Intent(c, HadithDetailActivity.class);
-        open.putExtra(HadithDetailActivity.EXTRA_ID, h.id);
+        Intent open;
+        if (pick != null) {
+            open = new Intent(c, com.elaraby.hadith.AdhkarChapterActivity.class);
+            open.putExtra(com.elaraby.hadith.AdhkarChapterActivity.EXTRA_CHAPTER, pick.chapter);
+            open.putExtra(com.elaraby.hadith.AdhkarChapterActivity.EXTRA_INDEX, pick.index);
+        } else {
+            open = new Intent(c, HadithDetailActivity.class);
+            open.putExtra(HadithDetailActivity.EXTRA_ID, h.id);
+        }
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
@@ -133,9 +145,17 @@ public final class Notifier {
             b.setFullScreenIntent(pi, true);
             b.setCategory(Notification.CATEGORY_ALARM);
         }
+        String big = body;
+        if (pick != null) {
+            StringBuilder sb = new StringBuilder(body.trim());
+            if (pick.dhikr.countText != null) sb.append("\n").append(pick.dhikr.countText.trim());
+            if (pick.dhikr.grade != null) sb.append("\n").append(pick.dhikr.grade);
+            if (pick.dhikr.reference != null) sb.append("\n").append(pick.dhikr.reference.trim());
+            big = sb.toString();
+        }
         b.setContentTitle(title)
                 .setContentText(shortBody)
-                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setStyle(new Notification.BigTextStyle().bigText(big))
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
@@ -174,6 +194,48 @@ public final class Notifier {
     /** «جرّب الإشعار»: a real reminder, right now, down the same road as a scheduled one. */
     public static void testNow(Context c) {
         show(c, Plan.KIND_EXTRA, 0, true);
+    }
+
+    /** the dhikr a prayer alert carries, and where to open it */
+    public static final class Pick {
+        public final int chapter;
+        public final int index;
+        public final com.elaraby.hadith.data.Adhkar.Dhikr dhikr;
+
+        Pick(int chapter, int index, com.elaraby.hadith.data.Adhkar.Dhikr dhikr) {
+            this.chapter = chapter;
+            this.index = index;
+            this.dhikr = dhikr;
+        }
+    }
+
+    /**
+     * Fajr and Maghrib carry the morning and evening adhkar (ch. 27, the book's one chapter for
+     * both). The other three carry the after-salah adhkar (ch. 25), leaving out the two records
+     * the dataset itself marks for Fajr or Maghrib only. The choice moves on with the day, so
+     * the same prayer does not always show the same line.
+     */
+    public static Pick pickDhikr(Context c, int prayer) {
+        try {
+            com.elaraby.hadith.data.Adhkar.load(c);
+            int chap = (prayer == 0 || prayer == 3) ? 27 : 25;   // 0 Fajr, 3 Maghrib
+            com.elaraby.hadith.data.Adhkar.Chapter ch = com.elaraby.hadith.data.Adhkar.chapter(chap);
+            if (ch == null || ch.items.isEmpty()) return null;
+            java.util.List<Integer> pool = new java.util.ArrayList<>();
+            for (int i = 0; i < ch.items.size(); i++) {
+                com.elaraby.hadith.data.Adhkar.Dhikr d = ch.items.get(i);
+                if (d.isInstruction()) continue;
+                if (chap == 25 && ("dhikr-082".equals(d.id) || "dhikr-083".equals(d.id))) continue;
+                pool.add(i);
+            }
+            if (pool.isEmpty()) return null;
+            java.util.Calendar k = java.util.Calendar.getInstance();
+            int day = k.get(java.util.Calendar.DAY_OF_YEAR);
+            int at = pool.get((day + prayer) % pool.size());
+            return new Pick(chap, at, ch.items.get(at));
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     static int notifId(String kind, int index) {

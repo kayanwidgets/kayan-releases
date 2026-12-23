@@ -134,8 +134,10 @@ public class AdhkarChapterActivity extends BaseActivity {
             View line = Ui.divider(this);
             Ui.margin(line, this, 0, 14, 0, 10);
             card.addView(line);
-            TextView r = Ui.text(this, d.reference.trim(), 11.5f, R.color.text_muted, false);
-            r.setLineSpacing(Ui.dp(this, 4), 1f);
+            // the reference is a citation he may need to read: not a footnote size
+            TextView r = Ui.text(this, d.reference.trim(), 13, R.color.text_primary, false);
+            r.setAlpha(0.78f);
+            r.setLineSpacing(Ui.dp(this, 6), 1f);
             card.addView(r);
         }
         return card;

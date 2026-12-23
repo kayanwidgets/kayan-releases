@@ -99,4 +99,24 @@ public final class ArabicText {
         }
         try { return Integer.parseInt(sb.toString()); } catch (Exception e) { return -1; }
     }
+
+    /**
+     * Arabic counts the way Arabic counts: one has no numeral, two is a dual, three to ten take
+     * the plural, eleven and above take the singular accusative.
+     */
+    public static String count(int n, String one, String two, String few, String many) {
+        if (n == 1) return one;
+        if (n == 2) return two;
+        int m = n % 100;
+        if (m >= 3 && m <= 10) return com.elaraby.hadith.tasbih.Digits.ar(n) + " " + few;
+        return com.elaraby.hadith.tasbih.Digits.ar(n) + " " + many;
+    }
+
+    public static String babs(int n) {
+        return count(n, "باب واحد", "بابان", "أبواب", "بابًا");
+    }
+
+    public static String adhkar(int n) {
+        return count(n, "ذكر واحد", "ذكران", "أذكار", "ذكرًا");
+    }
 }

@@ -359,9 +359,10 @@ public class MainActivity extends BaseActivity {
         alp.setMarginStart(Ui.dp(this, 12));
         adhkar.addView(acol, alp);
         acol.addView(Ui.text(this, "الأذكار", 15, R.color.brand, true));
-        acol.addView(Ui.text(this, com.elaraby.hadith.tasbih.Digits.ar(com.elaraby.hadith.data.Adhkar.dhikrCount())
-                + " ذكرًا في " + com.elaraby.hadith.tasbih.Digits.ar(com.elaraby.hadith.data.Adhkar.chapterCount())
-                + " بابًا", 11.5f, R.color.text_muted, false));
+        acol.addView(Ui.text(this, com.elaraby.hadith.data.ArabicText.adhkar(
+                com.elaraby.hadith.data.Adhkar.dhikrCount()) + " في "
+                + com.elaraby.hadith.data.ArabicText.babs(com.elaraby.hadith.data.Adhkar.chapterCount()),
+                11.5f, R.color.text_muted, false));
         adhkar.setOnClickListener(v -> startActivity(new Intent(this, AdhkarActivity.class)));
         b.addView(adhkar);
         Ui.spacer(this, 12);

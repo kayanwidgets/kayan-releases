@@ -31,6 +31,37 @@ public class MainActivity extends BaseActivity {
             repo = null;
         }
         setScreen(build(), true);
+        askCityOnce();
+    }
+
+    /**
+     * One question on the first launch, and only one: which city's prayer times? A man in
+     * Riyadh must not be handed Cairo's times without being told. Skipping is allowed and
+     * leaves the card saying القاهرة plainly, which is the city the times are computed for.
+     */
+    private void askCityOnce() {
+        final android.content.SharedPreferences p =
+                getSharedPreferences("settings", MODE_PRIVATE);
+        if (p.getBoolean("city_asked", false)) return;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.city_ask_title))
+                .setMessage(getString(R.string.city_ask_body))
+                .setPositiveButton(getString(R.string.city_ask_pick), (d, w) -> {
+                    p.edit().putBoolean("city_asked", true).apply();
+                    android.content.Intent i = new android.content.Intent(this, SettingsActivity.class);
+                    i.putExtra(SettingsActivity.EXTRA_PICK_CITY, true);
+                    startActivity(i);
+                })
+                .setNeutralButton(getString(R.string.city_ask_here), (d, w) -> {
+                    p.edit().putBoolean("city_asked", true).apply();
+                    android.content.Intent i = new android.content.Intent(this, SettingsActivity.class);
+                    i.putExtra(SettingsActivity.EXTRA_USE_LOCATION, true);
+                    startActivity(i);
+                })
+                .setNegativeButton(getString(R.string.city_ask_skip), (d, w) ->
+                        p.edit().putBoolean("city_asked", true).apply())
+                .setCancelable(true)
+                .show();
     }
 
     @Override

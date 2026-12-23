@@ -51,6 +51,11 @@
     <string name="sharh_other_source">شرح من مصدر آخر</string>
     <string name="sharh_credit_muslim">المنهاج شرح صحيح مسلم — النووي</string>
     <string name="sharh_credit_bukhari">فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني</string>
+    <string name="city_ask_title">أين تصلي؟</string>
+    <string name="city_ask_body">مواقيت الصلاة تُحسب لمدينتك. اختر مدينتك أو استخدم موقعك، وإن تجاوزت الآن فالتطبيق يحسبها للقاهرة ويمكنك تغييرها من الإعدادات.</string>
+    <string name="city_ask_pick">اختر المدينة</string>
+    <string name="city_ask_here">استخدم موقعي</string>
+    <string name="city_ask_skip">تجاوز</string>
     <string name="exact_alarm_title">السماح بالتنبيهات في وقتها</string>
     <string name="exact_alarm_hint">أندرويد يؤخّر التنبيه إن لم تُمنح هذه الصلاحية. اضغط لفتح الإعداد ومنحها</string>
     <string name="sharh2">الشرح الثاني</string>

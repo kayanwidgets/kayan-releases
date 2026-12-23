@@ -38,12 +38,21 @@ import java.util.Locale;
 
 public class SettingsActivity extends BaseActivity {
 
+    /** A first-run question sends the user here for one of these two. */
+    public static final String EXTRA_PICK_CITY = "pick_city";
+    public static final String EXTRA_USE_LOCATION = "use_location";
+
     private LinearLayout notifBody;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setScreen(build(), true);
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_PICK_CITY, false)) {
+            pickPlace();
+        } else if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_USE_LOCATION, false)) {
+            useMyLocation();
+        }
     }
 
     @Override

@@ -85,6 +85,14 @@ public class AdhkarShots extends ReviewShots {
             ch.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 24);
             render(launch(AdhkarChapterActivity.class, ch, mode), "ADHKAR-" + tag + "-dhikr", -1);
 
+            // a record the book gives a count for, with three taps made: the ring's number must draw
+            com.elaraby.hadith.data.Adhkar.load(RuntimeEnvironment.getApplication());
+            com.elaraby.hadith.data.Adhkar.Dhikr d77 =
+                    com.elaraby.hadith.data.Adhkar.byId("dhikr-077");
+            for (int t = 0; t < 3; t++) {
+                com.elaraby.hadith.data.Adhkar.Progress.tap(
+                        RuntimeEnvironment.getApplication(), d77);
+            }
             Intent ch2 = new Intent(RuntimeEnvironment.getApplication(), AdhkarChapterActivity.class);
             ch2.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 25);
             ch2.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 3);

@@ -86,14 +86,21 @@ public class RingView extends View {
         // clockwise from the top, so a full day closes on itself
         if (sweep > 0f) canvas.drawArc(box, -90f, sweep, false, arc);
 
-        num.setTextSize(size * 0.30f);
-        small.setTextSize(size * 0.15f);
+        num.setTextSize(size * 0.36f);
+        small.setTextSize(size * 0.16f);
         float cx = w / 2f, cy = h / 2f;
-        String big = bigText != null ? bigText : Digits.ar(done);
-        String sub = subText != null ? subText : "من " + Digits.ar(total);
-        canvas.drawText(big, cx, cy + num.getTextSize() * 0.18f, num);
-        if (sub != null && !sub.isEmpty()) {
-            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.72f, small);
+        if (bigText != null) {
+            // «تم» for a dhikr the book gives no count for
+            canvas.drawText(bigText, cx, cy + num.getTextSize() * 0.18f, num);
+            if (subText != null && !subText.isEmpty()) {
+                canvas.drawText(subText, cx, cy + num.getTextSize() * 0.72f, small);
+            }
+            return;
         }
+        // one line, «٣ من ٣٣»: a lone Arabic-Indic zero is a dot, and a dot alone in a ring reads
+        // as a missing glyph rather than as a count
+        num.setTextSize(size * 0.21f);
+        canvas.drawText(Digits.ar(done) + " من " + Digits.ar(total), cx,
+                cy + num.getTextSize() * 0.34f, num);
     }
 }

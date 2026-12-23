@@ -119,4 +119,25 @@ public final class ArabicText {
     public static String adhkar(int n) {
         return count(n, "ذكر واحد", "ذكران", "أذكار", "ذكرًا");
     }
+
+    /**
+     * 26 of the 293 reference strings came out of an HTML export with a space pushed between a
+     * letter and its own haraka, which leaves a stray mark on the line. This attaches such a
+     * mark to its letter. It never joins two letters, so it cannot merge two words: the wider
+     * corruption in those 26 strings needs the source text, not a guess.
+     */
+    public static String repairSpacing(String in) {
+        if (in == null || in.isEmpty()) return in;
+        String s = in.replace("\u0640", "");
+        StringBuilder out = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == ' ' && i + 1 < s.length()) {
+                char next = s.charAt(i + 1);
+                if (next >= 0x064B && next <= 0x0652) continue;
+            }
+            out.append(ch);
+        }
+        return out.toString();
+    }
 }

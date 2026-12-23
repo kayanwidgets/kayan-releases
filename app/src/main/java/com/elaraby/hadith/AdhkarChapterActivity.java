@@ -37,6 +37,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     private String titleOverride;
     private RingView ring;
     private TextView donePill;
+    private ImageView checkIcon;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,9 +104,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         donePill = Ui.text(this, "تم التسبيح", 15, R.color.text_primary, true);
         donePill.setGravity(Gravity.CENTER);
         pill.addView(donePill);
-        ImageView check = Ui.icon(this, R.drawable.i3_check, 22);
-        Ui.margin(check, this, 8, 0, 0, 0);
-        pill.addView(check);
+        checkIcon = Ui.icon(this, R.drawable.i3_check, 22);
+        Ui.margin(checkIcon, this, 8, 0, 0, 0);
+        pill.addView(checkIcon);
         pill.setOnClickListener(v -> tap(d));
         Ui.pad(pill, this, 18, 12, 18, 12);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(
@@ -178,9 +179,11 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER);
         Ui.pad(row, this, 18, 10, 18, 2);
-        String ref = d.reference == null ? "" : d.reference.trim();
+        String ref = d.reference == null ? ""
+                : com.elaraby.hadith.data.ArabicText.repairSpacing(d.reference.trim());
         if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
-        TextView t = Ui.text(this, ref.isEmpty() ? "" : "( " + ref + " )", 12, R.color.gold, false);
+        TextView t = Ui.text(this, ref.isEmpty() ? "" : "( " + ref + " )", 13, R.color.gold, false);
+        t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         t.setLineSpacing(Ui.dp(this, 4), 1f);
         t.setMaxLines(4);
@@ -266,11 +269,13 @@ public class AdhkarChapterActivity extends BaseActivity {
             int n = Adhkar.Progress.taps(this, d.id);
             boolean done = n >= d.target;
             ring.set(n, d.target);
-            donePill.setText(done ? "تمّ ✓" : "تم التسبيح");
+            donePill.setText(done ? "تمّ" : "تم التسبيح");
+            if (checkIcon != null) checkIcon.setVisibility(done ? View.VISIBLE : View.GONE);
         } else {
             boolean done = Adhkar.Progress.done(this, d);
             ring.setCustom(done ? "\u2713" : "تم", "");
-            donePill.setText(done ? "تمّ ✓" : "تم التسبيح");
+            donePill.setText(done ? "تمّ" : "تم التسبيح");
+            if (checkIcon != null) checkIcon.setVisibility(done ? View.VISIBLE : View.GONE);
         }
     }
 

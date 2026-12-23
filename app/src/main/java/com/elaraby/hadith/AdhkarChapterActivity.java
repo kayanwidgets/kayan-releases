@@ -90,7 +90,7 @@ public class AdhkarChapterActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         TextView label = Ui.text(this, "", 10.5f, R.color.text_muted, false);
         label.setGravity(Gravity.CENTER);
-        counter.addView(ringBox, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
+        counter.addView(ringBox, new LinearLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 150)));
 
         View gapR = new View(this);
         counter.addView(gapR, new LinearLayout.LayoutParams(0, 1, 1f));

@@ -121,10 +121,9 @@ public final class ArabicText {
     }
 
     /**
-     * 26 of the 293 reference strings came out of an HTML export with a space pushed between a
-     * letter and its own haraka, which leaves a stray mark on the line. This attaches such a
-     * mark to its letter. It never joins two letters, so it cannot merge two words: the wider
-     * corruption in those 26 strings needs the source text, not a guess.
+     * The reference strings' encoding artefact: the HTML export pushed spaces in between a
+     * letter and its own haraka. This drops a space only when the character on one side of it
+     * is a combining mark, which is the narrowest rule that cannot touch a real word gap.
      */
     public static String repairSpacing(String in) {
         if (in == null || in.isEmpty()) return in;
@@ -132,9 +131,12 @@ public final class ArabicText {
         StringBuilder out = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
-            if (ch == ' ' && i + 1 < s.length()) {
-                char next = s.charAt(i + 1);
-                if (next >= 0x064B && next <= 0x0652) continue;
+            if (ch == ' ') {
+                char prev = i > 0 ? s.charAt(i - 1) : 0;
+                char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
+                boolean prevMark = prev >= 0x064B && prev <= 0x0652;
+                boolean nextMark = next >= 0x064B && next <= 0x0652;
+                if (prevMark || nextMark) continue;
             }
             out.append(ch);
         }

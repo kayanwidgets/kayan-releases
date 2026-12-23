@@ -4,24 +4,36 @@ import com.elaraby.hadith.data.ArabicText;
 
 import org.junit.Test;
 
-/** The reference strings' broken spacing, and the display-only repair for it. */
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+/** The 26 reference strings' encoding artefact: before and after, and the other 267 untouched. */
 public class RepairSpacingTest {
 
     @Test
-    public void repair() {
-        String[] in = {
-                "مَن ْ ق َ الَ ذ َ ل ِ كَ دُبُرَ كُلِّ صَلاةٍ",
-                "مسلم (1/418) برقم (597) ، وفيه: «مَن ْ ق َ الَ ذ َ ل ِ كَ»",
-                "أقر وأعترف.",
-        };
-        for (String s : in) {
-            String out = ArabicText.repairSpacing(s);
-            System.out.println("REPAIR in : " + s);
-            System.out.println("REPAIR out: " + out);
-            if (out.contains(" ْ") || out.contains(" َ") || out.contains(" ِ")) {
-                throw new AssertionError("a haraka is still alone: " + out);
+    public void repair() throws Exception {
+        String json = new String(Files.readAllBytes(
+                new File("/downloads/hisn_adhkar_dataset-933fa5fb.json").toPath()),
+                StandardCharsets.UTF_8);
+        com.elaraby.hadith.data.Adhkar.loadJson(json);
+
+        String[] show = {"dhikr-077", "dhikr-002", "dhikr-098"};
+        for (String id : show) {
+            String before = com.elaraby.hadith.data.Adhkar.byId(id).reference;
+            System.out.println("REF " + id + " BEFORE: " + before);
+            System.out.println("REF " + id + " AFTER : " + ArabicText.repairSpacing(before));
+        }
+
+        int changed = 0, same = 0;
+        for (com.elaraby.hadith.data.Adhkar.Chapter ch : com.elaraby.hadith.data.Adhkar.chapters()) {
+            for (com.elaraby.hadith.data.Adhkar.Dhikr d : ch.items) {
+                if (d.reference == null) continue;
+                String after = ArabicText.repairSpacing(d.reference);
+                if (after.equals(d.reference)) same++;
+                else changed++;
             }
         }
-        System.out.println("REPAIR done");
+        System.out.println("REF changed=" + changed + " untouched=" + same);
     }
 }

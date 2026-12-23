@@ -179,9 +179,8 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER);
         Ui.pad(row, this, 18, 10, 18, 2);
-        // the reference exactly as the dataset has it: rejoining the split words would be an
-        // edit to the book's own wording, and a corrupted PDF is not a source to repair it from
-        String ref = d.reference == null ? "" : d.reference.trim();
+        // the dataset's own wording, unrepaired; the only decision here is where the line stops
+        String ref = com.elaraby.hadith.data.ReferenceText.display(d);
         if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
         TextView t = Ui.text(this, ref.isEmpty() ? "" : "( " + ref + " )", 13, R.color.gold, false);
         t.setTypeface(Ui.naskh(this));

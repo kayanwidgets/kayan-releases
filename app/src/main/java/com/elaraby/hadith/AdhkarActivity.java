@@ -172,13 +172,16 @@ public class AdhkarActivity extends BaseActivity {
         return box;
     }
 
+    /** the divider is the owner's own ornament, cut from his mockup */
     private View ruleStrip() {
-        View v = new View(this);
-        v.setBackground(new Ornaments.Rule(Ui.color(this, R.color.gold)));
+        ImageView v = new ImageView(this);
+        v.setImageResource(R.drawable.adhkar_divider);
+        v.setScaleType(ImageView.ScaleType.FIT_XY);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 16));
-        p.leftMargin = Ui.dp(this, 60);
-        p.rightMargin = Ui.dp(this, 60);
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 14));
+        p.leftMargin = Ui.dp(this, 10);
+        p.rightMargin = Ui.dp(this, 10);
+        p.topMargin = Ui.dp(this, 2);
         v.setLayoutParams(p);
         return v;
     }
@@ -223,16 +226,12 @@ public class AdhkarActivity extends BaseActivity {
         Ui.pad(card, this, 12, 12, 12, 12);
 
         FrameLayout thumb = new FrameLayout(this);
-        CircleImage photo = new CircleImage(this, CARD_THUMBS[which]);
-        FrameLayout.LayoutParams ph = new FrameLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64));
-        ph.gravity = Gravity.CENTER;
-        thumb.addView(photo, ph);
-        View ring = new View(this);
-        ring.setBackground(Ornaments.ring(this, R.color.gold));
-        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(Ui.dp(this, 70), Ui.dp(this, 70));
-        rp.gravity = Gravity.CENTER;
-        thumb.addView(ring, rp);
-        card.addView(thumb, new LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)));
+        ImageView photo = new ImageView(this);
+        photo.setImageResource(CARD_THUMBS[which]);
+        photo.setScaleType(ImageView.ScaleType.FIT_XY);
+        thumb.addView(photo, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        card.addView(thumb, new LinearLayout.LayoutParams(Ui.dp(this, 116), Ui.dp(this, 46)));
 
         LinearLayout col = Ui.column(this);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,

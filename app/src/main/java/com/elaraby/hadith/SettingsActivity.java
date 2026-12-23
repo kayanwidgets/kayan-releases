@@ -95,8 +95,7 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout aboutCard = card();
         aboutCard.addView(settingRow(getString(R.string.share_app), null, v -> shareApp()));
         aboutCard.addView(Ui.divider(this));
-        aboutCard.addView(settingRow(getString(R.string.rate_app), null, v -> rateApp()));
-        aboutCard.addView(Ui.divider(this));
+        // «تقييم التطبيق» stays out until the app is on a store: there is no link to open yet
         aboutCard.addView(settingRow(getString(R.string.privacy), null, v -> showPrivacy()));
         aboutCard.addView(Ui.divider(this));
         aboutCard.addView(settingRow(getString(R.string.about), versionName(), v -> showAbout()));
@@ -241,14 +240,6 @@ public class SettingsActivity extends BaseActivity {
         startActivity(Intent.createChooser(i, getString(R.string.share_app)));
     }
 
-    private void rateApp() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
-        } catch (Exception e) {
-            startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
-        }
-    }
 
     private void showPrivacy() {
         new AlertDialog.Builder(this)

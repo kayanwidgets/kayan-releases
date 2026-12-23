@@ -74,8 +74,14 @@ public final class Adhkar {
             type = t == null ? "dhikr" : t;
             String x = str(o, "text");
             text = x == null ? "" : x;
-            countText = str(o, "count");
-            target = parseTarget(countText);
+            String c = str(o, "count");
+            if (c == null || c.trim().isEmpty()) c = buriedCount(text);
+            countText = c;
+            int tgt = parseTarget(countText);
+            // The book says a dhikr with no printed repetition once, so the target is one.
+            // Only an instruction or a closing line has no counter at all.
+            if (tgt == 0 && !isInstruction()) tgt = 1;
+            target = tgt;
             reference = str(o, "reference");
             Object g = o.get("grading");
             Map<String, Object> gm = g instanceof Map ? (Map<String, Object>) g : null;
@@ -92,6 +98,37 @@ public final class Adhkar {
         private static int num(Map<String, Object> o, String k) {
             Object v = o.get(k);
             return v instanceof Double ? ((Double) v).intValue() : 0;
+        }
+
+        /**
+         * A few records carry the book's count inside the text instead of the count field:
+         * a trailing parenthesis («(يفعلُ ذلك ثلاث مرات)») or a bracketed note («[ثلاثاً]»).
+         * Read it from there rather than leaving a real count off the screen.
+         */
+        private static String buriedCount(String text) {
+            if (text == null) return null;
+            int close = text.lastIndexOf(')');
+            if (close > 0) {
+                int open = text.lastIndexOf('(', close);
+                if (open >= 0 && isRepetition(text.substring(open + 1, close)))
+                    return text.substring(open + 1, close);
+            }
+            int br = text.indexOf(']');
+            if (br > 0) {
+                int bo = text.lastIndexOf('[', br);
+                if (bo >= 0 && isRepetition(text.substring(bo + 1, br)))
+                    return text.substring(bo + 1, br);
+            }
+            return null;
+        }
+
+        private static boolean isRepetition(String s) {
+            String n = norm(s);
+            if (n.contains("مره") || n.contains("مرات") || n.contains("مرتين")) return true;
+            // A bracketed bare numeral: «[ثلاثاً]».
+            for (String tok : n.split("[^\\p{L}]+"))
+                if (WORDS.containsKey(tok)) return true;
+            return false;
         }
 
         /** An instruction or a closing line is not a dhikr: no counter, no «تم». */
@@ -228,6 +265,13 @@ public final class Adhkar {
     public static int parseTarget(String countText) {
         if (countText == null) return 0;
         String[] toks = norm(countText).split("[^\\p{L}]+");
+        // The export sometimes splits a numeral with a space («ثَ لاثَ»); rejoin it.
+        for (int i = 0; i < toks.length - 1; i++) {
+            if ("ث".equals(toks[i]) && toks[i + 1].startsWith("لاث")) {
+                toks[i] = "ثلاث";
+                toks[i + 1] = toks[i + 1].length() > 4 ? toks[i + 1].substring(4) : "";
+            }
+        }
         for (String t : toks) if ("او".equals(t)) return 0;   // two counts offered: no target
         int unit = 0, tens = 0, hundred = 0, thousand = 0;
         for (String tok : toks) {

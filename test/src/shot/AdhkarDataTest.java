@@ -40,7 +40,7 @@ public class AdhkarDataTest {
         want.put("dhikr-101", 3);
         want.put("dhikr-102", 3);
         want.put("dhikr-106", 100);
-        want.put("dhikr-107", 0);
+        want.put("dhikr-107", 1);   // two counts offered: at least once, never zero
         want.put("dhikr-108", 100);
         want.put("dhikr-109", 3);
         want.put("dhikr-111", 100);
@@ -50,6 +50,9 @@ public class AdhkarDataTest {
         want.put("dhikr-133", 3);
         want.put("dhikr-151", 3);
         want.put("dhikr-171", 7);
+        want.put("dhikr-091", 3);   // count buried in the text
+        want.put("dhikr-117", 3);   // count buried in the text
+        want.put("dhikr-075", 3);   // count in a bracketed note
         int withCount = 0, withTarget = 0;
         for (Adhkar.Chapter ch : Adhkar.chapters()) {
             for (Adhkar.Dhikr d : ch.items) {
@@ -63,8 +66,14 @@ public class AdhkarDataTest {
             }
         }
         System.out.println("ADHKAR withCount=" + withCount + " withTarget=" + withTarget);
-        assertEquals(20, withCount);
-        assertEquals(19, withTarget);
+        assertEquals(24, withCount);   // the three buried counts, plus dhikr-074 whose text also carries one
+        assertEquals(24, withTarget);
+
+        int noTarget = 0;
+        for (Adhkar.Chapter ch : Adhkar.chapters())
+            for (Adhkar.Dhikr d : ch.items)
+                if (!d.isInstruction() && d.target < 1) noTarget++;
+        assertEquals("every dhikr has a target of at least one", 0, noTarget);
 
         int stranded = 0;
         Map<Integer, String> seen = new LinkedHashMap<>();

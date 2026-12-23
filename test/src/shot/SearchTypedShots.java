@@ -52,7 +52,12 @@ public class SearchTypedShots extends ReviewShots {
         in.requestFocus();
         ShadowLooper.idleMainLooper();
         // type it a letter at a time, as the keyboard does
-        String q = "الصلاة";
+        String q = System.getProperty("q", "الصلاة");
+        String qf = System.getProperty("qfile", "");
+        if (!qf.isEmpty()) {
+            q = new String(java.nio.file.Files.readAllBytes(new java.io.File(qf).toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8).trim();
+        }
         for (int k = 1; k <= q.length(); k++) {
             in.setText(q.substring(0, k));
             in.setSelection(k);
@@ -74,7 +79,7 @@ public class SearchTypedShots extends ReviewShots {
         int[] px = new int[bmp.getWidth() * bmp.getHeight()];
         bmp.getPixels(px, 0, bmp.getWidth(), 0, 0, bmp.getWidth(), bmp.getHeight());
         int dark = 0;
-        for (int y = 165; y < 305; y++) {
+        for (int y = 140; y < 380; y++) {
             for (int x = 420; x < 1020; x++) {
                 int c = px[y * bmp.getWidth() + x];
                 int lum = ((c >> 16 & 0xff) + (c >> 8 & 0xff) + (c & 0xff)) / 3;
@@ -82,8 +87,12 @@ public class SearchTypedShots extends ReviewShots {
             }
         }
         System.out.println("TYPED " + TAG + " scrollX=" + in.getScrollX()
-                + " width=" + in.getWidth()
-                + " lineWidth=" + (in.getLayout() == null ? -1 : in.getLayout().getLineWidth(0))
+                + " w=" + in.getWidth() + " h=" + in.getHeight()
+                + " lines=" + (in.getLayout() == null ? -1 : in.getLayout().getLineCount())
+                + " lineWidths=" + (in.getLayout() == null ? "-"
+                    : in.getLayout().getLineWidth(0) + "/" + (in.getLayout().getLineCount() > 1
+                        ? in.getLayout().getLineWidth(1) : 0f))
+                + " boxTop=" + in.getTop() + " boxBottom=" + in.getBottom()
                 + " darkPixelsInField=" + dark);
     }
 }

@@ -120,7 +120,8 @@ public class SearchActivity extends BaseActivity {
 
         FrameLayout box = new FrameLayout(this);
         box.setBackground(Ui.stroked(this, R.color.surface, 16, R.color.divider, 1));
-        LinearLayout.LayoutParams bp = Ui.lp(0, Ui.dp(this, 48));
+        box.setMinimumHeight(Ui.dp(this, 48));
+        LinearLayout.LayoutParams bp = Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT);
         bp.weight = 1f;
         bp.setMarginStart(Ui.dp(this, 10));
 
@@ -129,27 +130,31 @@ public class SearchActivity extends BaseActivity {
         input.setHintTextColor(Ui.color(this, R.color.text_muted));
         input.setTextColor(Ui.color(this, R.color.text_primary));
         input.setTextSize(14);
-        input.setTypeface(Ui.cairo(this));
         input.setBackground(null);
-        // This is the field from 0.7.1, the build that drew his text, with nothing added to
-        // its scrolling. Every scroll call I put here (a reset on each keystroke, a forced
-        // non-scrolling line) was a change to the one path that decides whether the letters
-        // are drawn at all, and 0.7.2 came back with a field that showed only its caret.
-        // RIGHT, not START: the query starts at the right edge whatever the system language
-        // is, and unlike a layout-direction flip this cannot touch the field's scroll maths.
+        // The field never scrolls: it wraps. A single-line EditText keeps a horizontal scroll
+        // offset, and that offset is the only way the letters can end up outside the drawn
+        // area, which is exactly what 0.7.2 did (caret visible, nothing else). With wrapping
+        // and no horizontal scrolling there is no offset anywhere in the drawing path, and a
+        // query longer than the field stays readable to its last letter.
         input.setSingleLine(true);
+        input.setHorizontallyScrolling(false);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        // after the wrapping calls, not before: they re-apply the input type, which puts the
+        // default typeface back and drops Cairo
+        input.setTypeface(Ui.cairo(this));
+        // RIGHT, not START: the query starts at the right edge whatever the system language is
         input.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         // the field carries no icon of its own; the text sits inside its own padding,
         // clear of the clear button's lane, so a long query stays readable while typing
-        input.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
+        input.setPadding(Ui.dp(this, 18), Ui.dp(this, 8), Ui.dp(this, 18), Ui.dp(this, 8));
         LinearLayout field = Ui.row(this);
         field.setGravity(Gravity.CENTER_VERTICAL);
         box.addView(field, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        input.setMinHeight(Ui.dp(this, 48));
         field.addView(input, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         ImageView clear = Ui.icon(this, R.drawable.i3_close, 20);
         clear.setOnClickListener(v -> {
@@ -167,7 +172,7 @@ public class SearchActivity extends BaseActivity {
         // the clear button gets its own lane beside the text, not a layer on top of it:
         // laid over the field it cut into the first characters of the query
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 44), ViewGroup.LayoutParams.MATCH_PARENT);
+                Ui.dp(this, 44), Ui.dp(this, 48));
         field.addView(clear, clp);
 
         bar.addView(box, bp);

@@ -34,7 +34,7 @@ public class UpdateStripShots extends ReviewShots {
             }
             Updater.Info info = new Updater.Info();
             info.versionCode = 99;
-            info.versionName = "0.7.4";
+            info.versionName = "0.7.3";
             a.showUpdateStrip(info);
             ShadowLooper.idleMainLooper();
             shoot(a, ThemeManager.LIGHT.equals(theme) ? "UPD-strip-light" : "UPD-strip-dark");

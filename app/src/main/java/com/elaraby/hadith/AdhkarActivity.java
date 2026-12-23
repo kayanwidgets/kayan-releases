@@ -37,6 +37,9 @@ public class AdhkarActivity extends BaseActivity {
     private int chip = 0;
 
     @Override
+    protected boolean wantsDomeBand() { return true; }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Adhkar.load(this);

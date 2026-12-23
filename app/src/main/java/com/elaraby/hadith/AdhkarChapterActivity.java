@@ -61,6 +61,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         setScreen(build(), false);
     }
 
+    @Override
+    protected boolean wantsDomeBand() { return true; }
+
     private Adhkar.Dhikr item() {
         return ch.items.get(index);
     }
@@ -156,6 +159,12 @@ public class AdhkarChapterActivity extends BaseActivity {
     private View hero(Adhkar.Dhikr d) {
         FrameLayout frame = new FrameLayout(this);
         int w = getResources().getDisplayMetrics().widthPixels;
+        // His night scene from the cover he sent, cropped above the title plate: the arch sits on it.
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.adhkar_night);
+        art.setScaleType(ImageView.ScaleType.FIT_XY);
+        frame.addView(art, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(w * 635f / 1024f)));
 
         LinearLayout arch = Ui.column(this);
         arch.setGravity(Gravity.CENTER);

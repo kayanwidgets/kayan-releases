@@ -16,6 +16,23 @@ import com.elaraby.hadith.R;
 /** Small view kit: spacing, type, rounded surfaces, icons. */
 public final class Ui {
 
+    /**
+     * The page ground with his dome band along the bottom edge, cut from his mockup: the same
+     * violet silhouette in both themes, so the page reads as his and not as a flat fill.
+     */
+    public static android.graphics.drawable.Drawable pageWithBand(Context c) {
+        android.graphics.drawable.Drawable ground =
+                new android.graphics.drawable.ColorDrawable(color(c, R.color.bg));
+        android.graphics.drawable.Drawable band =
+                c.getResources().getDrawable(R.drawable.adhkar_dome_band, c.getTheme());
+        band.setAlpha(235);
+        android.graphics.drawable.LayerDrawable ld =
+                new android.graphics.drawable.LayerDrawable(
+                        new android.graphics.drawable.Drawable[]{ground, band});
+        ld.setLayerGravity(1, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        return ld;
+    }
+
     private static Typeface cairo, naskh, display, title;
 
     private Ui() {}

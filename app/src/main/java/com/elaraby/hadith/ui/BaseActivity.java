@@ -55,9 +55,23 @@ public abstract class BaseActivity extends Activity {
     }
 
     /** Wraps content above the bottom navigation bar. */
+    /** Screens whose page carries his dome band along the bottom edge. */
+    protected boolean wantsDomeBand() { return false; }
+
     protected void setScreen(View content, boolean withNav) {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.color(this, R.color.bg));
+        if (wantsDomeBand()) {
+            // his dome band, pinned to the bottom of the screen behind everything else
+            android.widget.ImageView band = new android.widget.ImageView(this);
+            band.setImageResource(R.drawable.adhkar_dome_band);
+            band.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+            band.setAlpha(0.9f);
+            FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 74));
+            bp.gravity = android.view.Gravity.BOTTOM;
+            root.addView(band, bp);
+        }
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
         if (withNav) cp.bottomMargin = Ui.dp(this, 76);

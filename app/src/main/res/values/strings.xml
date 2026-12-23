@@ -51,6 +51,8 @@
     <string name="sharh_other_source">شرح من مصدر آخر</string>
     <string name="sharh_credit_muslim">المنهاج شرح صحيح مسلم — النووي</string>
     <string name="sharh_credit_bukhari">فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني</string>
+    <string name="exact_alarm_title">السماح بالتنبيهات في وقتها</string>
+    <string name="exact_alarm_hint">أندرويد يؤخّر التنبيه إن لم تُمنح هذه الصلاحية. اضغط لفتح الإعداد ومنحها</string>
     <string name="sharh2">الشرح الثاني</string>
     <string name="sharh_credit_umdat">عمدة القاري شرح صحيح البخاري — بدر الدين العيني</string>
     <string name="sharh2_edition">نصّ الطبعة كما ورد في المكتبة الشاملة، وترقيمها موافق للمطبوع</string>

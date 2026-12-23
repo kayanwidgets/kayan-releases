@@ -121,9 +121,10 @@ public final class ArabicText {
     }
 
     /**
-     * The reference strings' encoding artefact: the HTML export pushed spaces in between a
-     * letter and its own haraka. This drops a space only when the character on one side of it
-     * is a combining mark, which is the narrowest rule that cannot touch a real word gap.
+     * The reference strings' encoding artefact: the HTML export pushed a space between a letter
+     * and its own haraka, leaving a stray mark on the line. Only the space BEFORE a mark is
+     * dropped: dropping the one after it too merges the words, which is worse than the gaps.
+     * The 26 strings this touches still need the printed wording; that repair is separate.
      */
     public static String repairSpacing(String in) {
         if (in == null || in.isEmpty()) return in;
@@ -131,12 +132,9 @@ public final class ArabicText {
         StringBuilder out = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
-            if (ch == ' ') {
-                char prev = i > 0 ? s.charAt(i - 1) : 0;
-                char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
-                boolean prevMark = prev >= 0x064B && prev <= 0x0652;
-                boolean nextMark = next >= 0x064B && next <= 0x0652;
-                if (prevMark || nextMark) continue;
+            if (ch == ' ' && i + 1 < s.length()) {
+                char next = s.charAt(i + 1);
+                if (next >= 0x064B && next <= 0x0652) continue;
             }
             out.append(ch);
         }

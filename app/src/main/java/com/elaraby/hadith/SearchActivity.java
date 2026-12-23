@@ -131,11 +131,15 @@ public class SearchActivity extends BaseActivity {
         input.setTextSize(14);
         input.setTypeface(Ui.cairo(this));
         input.setBackground(null);
+        // This is the field from 0.7.1, the build that drew his text, with nothing added to
+        // its scrolling. Every scroll call I put here (a reset on each keystroke, a forced
+        // non-scrolling line) was a change to the one path that decides whether the letters
+        // are drawn at all, and 0.7.2 came back with a field that showed only its caret.
+        // RIGHT, not START: the query starts at the right edge whatever the system language
+        // is, and unlike a layout-direction flip this cannot touch the field's scroll maths.
         input.setSingleLine(true);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        input.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        // the field is RTL whatever the system language is: the query starts at the right
-        input.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        input.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         // the field carries no icon of its own; the text sits inside its own padding,
         // clear of the clear button's lane, so a long query stays readable while typing
         input.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
@@ -274,14 +278,6 @@ public class SearchActivity extends BaseActivity {
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
                 if (clearBtn != null) clearBtn.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
-                // text set from code, or typed, can leave the field scrolled past its own
-                // line; once it has a width, bring the start of the line back into view
-                input.post(() -> {
-                    if (input.getLayout() != null && input.getWidth() > 0
-                            && input.getLayout().getLineWidth(0) <= input.getWidth()) {
-                        input.scrollTo(0, 0);
-                    }
-                });
                 main.removeCallbacks(pending);
                 main.postDelayed(pending, 220);
             }

@@ -325,7 +325,16 @@ public final class Updater {
      * The quiet launch check: at most once a day, off the main thread, and it says nothing at
      * all when there is no update or no connection. Only a newer version earns a dialog.
      */
+    /** Told about a newer version so the screen can offer it its own way (a strip, not a dialog). */
+    public interface FoundUpdate {
+        void onNewer(Info info);
+    }
+
     public static void autoCheck(final Activity a) {
+        autoCheck(a, null);
+    }
+
+    public static void autoCheck(final Activity a, final FoundUpdate found) {
         if (!enabled() || a == null) return;
         final SharedPreferences p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
@@ -337,7 +346,8 @@ public final class Updater {
             if (error != null || info == null) return;              // silent: nothing to say
             if (info.versionCode <= currentVersionCode(host)) return;
             if (host.isFinishing() || host.isDestroyed()) return;
-            promptAndInstall(host, info);
+            if (found != null) found.onNewer(info);
+            else promptAndInstall(host, info);
         });
     }
 
@@ -350,6 +360,44 @@ public final class Updater {
                 .setPositiveButton(R.string.update_now, (d, w) -> downloadAndInstall(a, info))
                 .setNegativeButton(R.string.update_later, null)
                 .show();
+    }
+
+    /** Where a screen reports a download it started itself. */
+    public interface InstallProgress {
+        void onPercent(int percent);
+
+        void onFailed(String message);
+    }
+
+    /**
+     * Download the APK and hand it to the system installer from inside this app. The app is
+     * the install source, so Android asks for "install unknown apps" once and every later
+     * update is a single confirmation tap. Nothing here routes the file through a browser or
+     * a file manager: that is what makes Android treat it as a new source and ask again.
+     */
+    public static void fetchAndInstall(final Activity a, final Info info,
+                                       final InstallProgress cb) {
+        download(a, info, new DownloadCallback() {
+            @Override public void onProgress(int percent) {
+                if (cb != null) cb.onPercent(percent);
+            }
+
+            @Override public void onDone(File apk, String error) {
+                if (a.isFinishing()) return;
+                if (error != null || apk == null) {
+                    if (cb != null) cb.onFailed(errorText(a, error));
+                    return;
+                }
+                if (!canInstall(a)) {
+                    // the system will not take the APK yet: send him to that one row, keep the file
+                    pendingApk = apk;
+                    Toast.makeText(a, R.string.update_perm, Toast.LENGTH_LONG).show();
+                    askInstallPermission(a);
+                    return;
+                }
+                install(a, apk);
+            }
+        });
     }
 
     private static void downloadAndInstall(final Activity a, final Info info) {

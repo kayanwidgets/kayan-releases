@@ -21,6 +21,9 @@ import com.elaraby.hadith.ui.Ui;
 public class MainActivity extends BaseActivity {
 
     private HadithRepository repo;
+    private LinearLayout updateStrip;
+    private TextView updateStripText;
+    private TextView updateStripButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,8 +35,9 @@ public class MainActivity extends BaseActivity {
         }
         setScreen(build(), true);
         askCityOnce();
-        // once a day at most, off the main thread, and silent unless there is a newer build
-        com.elaraby.hadith.net.Updater.autoCheck(this);
+        // once a day at most, off the main thread, and silent unless there is a newer build:
+        // a newer one gets a strip at the top of this screen, one tap from installing
+        com.elaraby.hadith.net.Updater.autoCheck(this, this::showUpdateStrip);
     }
 
     /**
@@ -71,6 +75,74 @@ public class MainActivity extends BaseActivity {
         return TAB_HOME;
     }
 
+    /**
+     * One strip, one button, at the top of the home screen. Tapping it downloads the APK
+     * inside this app and opens the system installer; Android still asks for its own single
+     * confirmation, which no app can skip. Silent unless there is a newer version.
+     */
+    private View updateStripView() {
+        updateStrip = Ui.row(this);
+        updateStrip.setGravity(Gravity.CENTER_VERTICAL);
+        updateStrip.setBackground(Ui.stroked(this, R.color.surface_alt, 16, R.color.gold_edge, 1));
+        Ui.pad(updateStrip, this, 12, 10, 12, 10);
+
+        updateStripText = Ui.text(this, "", 13, R.color.text_primary, true);
+        updateStripText.setGravity(Gravity.CENTER_VERTICAL);
+        updateStrip.addView(updateStripText,
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        updateStripButton = Ui.text(this, getString(R.string.update_strip_btn), 13,
+                R.color.on_brand, true);
+        updateStripButton.setGravity(Gravity.CENTER);
+        updateStripButton.setBackground(Ui.round(this, R.color.brand, 14));
+        updateStripButton.setPadding(Ui.dp(this, 18), Ui.dp(this, 8),
+                Ui.dp(this, 18), Ui.dp(this, 8));
+        LinearLayout.LayoutParams blp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.setMarginStart(Ui.dp(this, 10));
+        updateStrip.addView(updateStripButton, blp);
+
+        LinearLayout.LayoutParams slp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.leftMargin = Ui.dp(this, 14);
+        slp.rightMargin = Ui.dp(this, 14);
+        slp.topMargin = Ui.dp(this, 8);
+        updateStrip.setLayoutParams(slp);
+        updateStrip.setVisibility(View.GONE);
+        return updateStrip;
+    }
+
+    /** public so the render test can show the strip without a network */
+    public void showUpdateStrip(final com.elaraby.hadith.net.Updater.Info info) {
+        if (updateStrip == null || info == null) return;
+        updateStripText.setText(getString(R.string.update_strip, info.versionName));
+        updateStrip.setVisibility(View.VISIBLE);
+        updateStripButton.setOnClickListener(v -> startUpdate(info));
+    }
+
+    private void startUpdate(final com.elaraby.hadith.net.Updater.Info info) {
+        updateStripText.setText(getString(R.string.update_strip_downloading, 0));
+        updateStripButton.setEnabled(false);
+        com.elaraby.hadith.net.Updater.fetchAndInstall(this, info,
+                new com.elaraby.hadith.net.Updater.InstallProgress() {
+                    @Override public void onPercent(int percent) {
+                        if (updateStripText == null) return;
+                        if (percent == com.elaraby.hadith.net.Updater.PROGRESS_RETRY) {
+                            updateStripText.setText(getString(R.string.update_reconnecting));
+                        } else if (percent >= 0) {
+                            updateStripText.setText(
+                                    getString(R.string.update_strip_downloading, percent));
+                        }
+                    }
+
+                    @Override public void onFailed(String message) {
+                        if (updateStripText == null) return;
+                        updateStripText.setText(getString(R.string.update_strip_failed));
+                        updateStripButton.setEnabled(true);
+                    }
+                });
+    }
+
     private View build() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -79,6 +151,8 @@ public class MainActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         // the artwork is full-bleed to the very top, under the status bar
         page.setPadding(0, 0, 0, 0);
+        // the update strip sits above everything, and is invisible until there is something to say
+        page.addView(updateStripView());
         page.addView(header());
         page.addView(body());
         scroll.addView(page);

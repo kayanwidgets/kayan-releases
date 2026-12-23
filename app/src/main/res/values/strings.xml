@@ -172,6 +172,10 @@
     <string name="update_err_sha">الملف اللي نزل مش سليم، هننزّله من الأول لما تحاول تاني.</string>
     <string name="update_err_space">المساحة على الموبايل مش كفاية للتنزيل. فضّي شوية وجرّب تاني.</string>
     <string name="update_err_file">مش قادر يكتب الملف على الموبايل. جرّب تاني.</string>
+    <string name="update_strip">الإصدار %1$s جاهز. تحديث بضغطة.</string>
+    <string name="update_strip_btn">حدّث</string>
+    <string name="update_strip_downloading">بينزّل… %1$d٪</string>
+    <string name="update_strip_failed">التنزيل وقف. اضغط «حدّث» وجرّب تاني.</string>
     <string name="update_perm">فعّل «تثبيت التطبيقات من مصادر غير معروفة» للتطبيق ده، وبعدين جرّب تاني</string>
     <!-- topics -->
     <string name="topics_title">الموضوعات</string>

@@ -41,6 +41,17 @@ public class SearchKbShots extends ReviewShots {
         ShadowLooper.idleMainLooper();
         shoot(a, "SRCH-kb-open", 1440);
         shoot(a, "SRCH-kb-open-tight", 1200);
+
+        // a long query: the whole thing must be readable, to its last letter
+        Intent j = new Intent(RuntimeEnvironment.getApplication(), SearchActivity.class);
+        j.putExtra(SearchActivity.EXTRA_QUERY, "الصلاة على النبي محمد صلى الله عليه وسلم");
+        SearchActivity b = launch(SearchActivity.class, j, ThemeManager.LIGHT);
+        for (int k = 0; k < 6; k++) {
+            ShadowLooper.idleMainLooper();
+            Thread.sleep(300);
+        }
+        ShadowLooper.idleMainLooper();
+        shoot(b, "SRCH-kb-long", 1440);
     }
 
     private void shoot(SearchActivity a, String name, int height) throws Exception {
@@ -58,6 +69,16 @@ public class SearchKbShots extends ReviewShots {
         FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"));
         bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
         out.close();
-        System.out.println("KB shot " + name + " at " + height);
+        int[] px = new int[bmp.getWidth() * bmp.getHeight()];
+        bmp.getPixels(px, 0, bmp.getWidth(), 0, 0, bmp.getWidth(), bmp.getHeight());
+        int dark = 0, x0 = 420, x1 = 1020, y0 = 165, y1 = 305;
+        for (int y = y0; y < y1 && y < bmp.getHeight(); y++) {
+            for (int x = x0; x < x1; x++) {
+                int c = px[y * bmp.getWidth() + x];
+                int lum = ((c >> 16 & 0xff) + (c >> 8 & 0xff) + (c & 0xff)) / 3;
+                if (lum < 120) dark++;
+            }
+        }
+        System.out.println("KB shot " + name + " at " + height + " darkPixelsInField=" + dark);
     }
 }

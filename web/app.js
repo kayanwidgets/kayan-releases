@@ -1192,7 +1192,290 @@ function cityList(s) {
   fill();
 }
 
-const TABS = { '':'home', home:'home', search:'search', fav:'fav', settings:'settings', more:'settings' };
+/* ---------------------------------------------------------------- الأذكار
+   قسم الأذكار في نسخة الويب: مكتبة، أبواب، وشاشة ذكر واحدة بعدّاد خرز.
+   كل النصوص تُقرأ من data/adhkar.json نفسه الذي يقرأه تطبيق الأندرويد، ولا
+   يُكتب هنا أي نص ديني. العدّاد يُحفظ في localStorage لكل يوم على حدة. */
+
+var ADHKAR = null, adhkarPending = null;
+
+function loadAdhkar() {
+  if (!adhkarPending) {
+    adhkarPending = fetch('data/adhkar.json')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { ADHKAR = d; return d; });
+  }
+  return adhkarPending;
+}
+
+function adhDayKey() {
+  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+function adhStore() {
+  try { return JSON.parse(localStorage.getItem('adhkar_done') || '{}'); } catch (e) { return {}; }
+}
+function adhPut(a) {
+  var keys = Object.keys(a).sort();
+  while (keys.length > 400) delete a[keys.shift()];
+  localStorage.setItem('adhkar_done', JSON.stringify(a));
+}
+function adhTaps(id) {
+  var day = adhStore()[adhDayKey()] || {};
+  return day[id] || 0;
+}
+function adhSetTaps(id, taps) {
+  var a = adhStore(), k = adhDayKey();
+  a[k] = a[k] || {};
+  if (taps > 0) a[k][id] = taps; else delete a[k][id];
+  adhPut(a);
+}
+function adhDoneToday() {
+  var day = adhStore()[adhDayKey()] || {}, n = 0;
+  Object.keys(day).forEach(function (id) { if (day[id] > 0) n++; });
+  return n;
+}
+
+/* عدد التكرار من نص الكتاب، بنفس قواعد Adhkar.parseTarget في الأندرويد:
+   لا هدف حين يذكر الكتاب عددين («عشر مرات، أو مرة عند الكسل»). */
+var ADH_W = null;
+function adhNorm(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647');
+}
+function adhWords() {
+  if (ADH_W) return ADH_W;
+  ADH_W = {};
+  function w(kind, value, words) {
+    for (var i = 0; i < words.length; i++) ADH_W[adhNorm(words[i])] = { k: kind, v: value };
+  }
+  w(1, 1, ['واحدة', 'أحد', 'إحدى']);
+  w(1, 2, ['مرتين', 'مرتان', 'اثنتين', 'اثنتان', 'اثنين']);
+  w(1, 3, ['ثلاث', 'ثلاثا', 'ثلاثة']);
+  w(1, 4, ['أربع', 'أربعا', 'أربعة']);
+  w(1, 5, ['خمس', 'خمسا', 'خمسة']);
+  w(1, 6, ['ست', 'ستا', 'ستة']);
+  w(1, 7, ['سبع', 'سبعا', 'سبعة']);
+  w(1, 8, ['ثمان', 'ثماني', 'ثمانيا', 'ثمانية']);
+  w(1, 9, ['تسع', 'تسعا', 'تسعة']);
+  w(1, 10, ['عشر', 'عشرة', 'عشرا']);
+  w(2, 20, ['عشرون']);
+  w(2, 30, ['ثلاثين']);
+  w(2, 40, ['أربعين']);
+  w(2, 50, ['خمسين']);
+  w(2, 60, ['ستين']);
+  w(2, 70, ['سبعين']);
+  w(2, 80, ['ثمانين']);
+  w(2, 90, ['تسعين']);
+  w(3, 100, ['مائة', 'مئة']);
+  w(3, 200, ['مائتين']);
+  w(4, 1000, ['ألف']);
+  return ADH_W;
+}
+function adhTarget(txt) {
+  if (!txt) return 0;
+  adhWords();
+  var toks = adhNorm(txt).split(/[^\u0621-\u064A]+/);
+  for (var i = 0; i < toks.length - 1; i++) {
+    if (toks[i] === 'ث' && toks[i + 1].indexOf('لاث') === 0) {
+      toks[i] = 'ثلاث';
+      toks[i + 1] = toks[i + 1].slice(4);
+    }
+  }
+  for (var j = 0; j < toks.length; j++) if (toks[j] === 'او') return 0;
+  var u = 0, t = 0, h = 0, th = 0;
+  toks.forEach(function (tok) {
+    if (!tok) return;
+    var k = tok;
+    if (!ADH_W[k] && k.charAt(0) === 'و' && k.length > 1) k = k.slice(1);
+    var e = ADH_W[k];
+    if (!e) return;
+    if (e.k === 1) u = Math.max(u, e.v);
+    else if (e.k === 2) t = Math.max(t, e.v);
+    else if (e.k === 3) h = Math.max(h, e.v);
+    else th = Math.max(th, e.v);
+  });
+  return th * 1000 + h + t + u;
+}
+
+/* حلقة الخرز: نفس هندسة BeadRing.java المعتمدة (٣٣ حبة، فاصل ذهبي كل ١١،
+   هالة على الحبة الحالية، الشرابة أسفل الحلقة). المقاس نسبةً من عرض الشاشة
+   كما في الموك المعتمد. */
+var ADH_BOX = 140;
+function adhRingSvg(taps, target, done) {
+  var N = 33, BOX = ADH_BOX, C = BOX / 2;
+  var R = C - BOX * 0.0955;
+  var beadR = Math.PI * R / N * 0.96, sepR = beadR * 1.28;
+  var filled = done ? N : (taps % N || (taps > 0 ? N : 0));
+  var out = '<svg viewBox="0 0 ' + BOX + ' ' + BOX + '" aria-hidden="true">';
+  if (done) out += '<circle cx="' + C + '" cy="' + C + '" r="' + (R + sepR * 0.9).toFixed(2) +
+    '" fill="none" stroke="var(--gold)" stroke-opacity=".42" stroke-width="2"/>';
+  for (var i = 0; i < N; i++) {
+    var a = -Math.PI / 2 + 2 * Math.PI * i / N;
+    var x = C + Math.cos(a) * R, y = C + Math.sin(a) * R;
+    if (i % 11 === 10) {
+      out += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + sepR.toFixed(2) +
+        '" fill="var(--gold)"/>';
+      continue;
+    }
+    var on = i < filled, cur = !done && i === filled - 1;
+    if (cur) out += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' +
+      (beadR * 1.85).toFixed(2) + '" fill="rgba(242,203,85,.26)"/>';
+    var fill = (cur || done) ? '#FFE9A8' : (on ? '#B98BF0' : '#8B5CD6');
+    var rim = (cur || done) ? 'var(--gold)' : 'rgba(255,255,255,.35)';
+    out += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + beadR.toFixed(2) +
+      '" fill="' + fill + '" stroke="' + rim + '" stroke-width="1"/>';
+    out += '<circle cx="' + (x - beadR * 0.3).toFixed(2) + '" cy="' + (y - beadR * 0.34).toFixed(2) +
+      '" r="' + (beadR * 0.34).toFixed(2) + '" fill="rgba(255,255,255,.75)"/>';
+  }
+  return out + '</svg>';
+}
+function adhRingMid(taps, target, done) {
+  var shown = taps > 0 ? ar(taps) : '';
+  var mark = done ? '<div class="adh-mark">تم بفضل الله</div>'
+    : '<div class="adh-hint">اضغط للعدّ</div>';
+  return '<div class="adh-mid-in">' +
+    '<div class="adh-num">' + shown + '</div>' +
+    (target > 0 ? '<div class="adh-of">من ' + ar(target) + '</div>' : '') + mark + '</div>';
+}
+
+/* ---------------------------------------------------------------- المكتبة */
+async function adhkarView() {
+  var d = await loadAdhkar();
+  var chs = d.chapters || [], recs = d.adhkar || [];
+  function nOf(num) { var n = 0; recs.forEach(function (a) { if (a.chapter === num) n++; }); return n; }
+  var sab = null;
+  chs.forEach(function (c) { if (c.num === 27) sab = c; });
+  var sabN = sab ? nOf(sab.num) : 0;
+  var done = adhDoneToday();
+  var rows = chs.map(function (c) {
+    return '<a class="adh-ch" href="#/adhkar/c/' + c.num + '">' +
+      '<span class="n">' + ar(c.num) + '</span>' +
+      '<span class="t">' + esc(c.title) + '</span>' +
+      '<span class="c">' + ar(nOf(c.num)) + '</span></a>';
+  }).join('');
+  view.innerHTML =
+    '<div class="adh-hero"><img src="icons/header.webp" alt="">' +
+      '<div class="adh-hero-t">الأذكار</div>' +
+      '<div class="adh-hero-s">حصن المسلم · ' + ar(chs.length) + ' بابًا · ' + ar(recs.length) + ' ذكرًا</div>' +
+    '</div>' +
+    '<div class="adh-body">' +
+      (sab ? '<a class="adh-big" href="#/adhkar/c/' + sab.num + '">' +
+        '<div class="bt">' + esc(sab.title) + '</div>' +
+        '<div class="bs">' + ar(sabN) + ' ذكرًا · ' + (done > 0 ? ('أنجزت ' + ar(done) + ' اليوم') : 'لم تبدأ بعد اليوم') + '</div>' +
+        '<span class="bar"><i style="width:' + Math.min(100, Math.round(done * 100 / Math.max(1, sabN))) + '%"></i></span>' +
+        '<span class="chev"></span></a>' : '') +
+      '<div class="adh-search"><img src="icons/i3_search.png" alt="">' +
+        '<input id="adhq" placeholder="ابحث في الأبواب"></div>' +
+      '<div class="adh-list" id="adhl">' + rows + '</div>' +
+    '</div>';
+  var box = $('#adhq');
+  box.oninput = function () {
+    var q = norm(box.value);
+    $$('#adhl .adh-ch').forEach(function (el) {
+      var hit = !q || norm(el.querySelector('.t').textContent).indexOf(q) >= 0;
+      el.style.display = hit ? '' : 'none';
+    });
+  };
+}
+
+/* ---------------------------------------------------------------- باب */
+async function adhkarChapter(num) {
+  var d = await loadAdhkar();
+  var ch = null, recs = [];
+  (d.chapters || []).forEach(function (c) { if (c.num === num) ch = c; });
+  (d.adhkar || []).forEach(function (a) { if (a.chapter === num) recs.push(a); });
+  if (!ch) { location.hash = '#/adhkar'; return; }
+  var rows = recs.map(function (a, i) {
+    var t = adhTarget(a.count), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
+    return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + '">' +
+      '<span class="n">' + ar(i + 1) + '</span>' +
+      '<span class="tx"><span class="t">' + esc(a.text) + '</span>' +
+      (a.count ? '<span class="cnt">' + esc(a.count) + '</span>' : '') + '</span>' +
+      (done ? '<span class="ok">✓</span>' : '') + '</a>';
+  }).join('');
+  view.innerHTML = topbar(ch.title) + '<div class="adh-body adh-rows">' + rows + '</div>';
+  wireBack();
+}
+
+/* ---------------------------------------------------------------- ذكر واحد */
+async function adhkarDhikr(id) {
+  var d = await loadAdhkar();
+  var recs = d.adhkar || [], a = null;
+  recs.forEach(function (x) { if (x.id === id) a = x; });
+  if (!a) { location.hash = '#/adhkar'; return; }
+  var sib = recs.filter(function (x) { return x.chapter === a.chapter; });
+  var i = sib.indexOf(a);
+  var prev = i > 0 ? sib[i - 1] : null, next = i >= 0 && i < sib.length - 1 ? sib[i + 1] : null;
+  var t = adhTarget(a.count);
+  view.innerHTML = topbar(a.chapter_title || 'الأذكار') +
+    '<div class="adh-card">' +
+      '<div class="adh-text">' + esc(a.text) + '</div>' +
+      (a.evening_text ? '<div class="adh-eve"><div class="et">' + esc(a.evening_text) + '</div>' +
+        '<div class="es">صيغة المساء — من الأصل المطبوع</div></div>' : '') +
+      (a.reference ? '<div class="adh-hair"></div><div class="adh-src" id="src"><b>المصدر</b>' +
+        '<span class="t">' + esc(a.reference) + '</span><span class="cv">▾</span></div>' : '') +
+    '</div>' +
+    '<div class="adh-mid">' +
+      '<button class="adh-cbtn" id="share"><span class="d"><img src="icons/i3_share.png" alt=""></span><span>مشاركة</span></button>' +
+      '<div class="adh-ringwrap">' +
+        '<button class="adh-ring" id="ring" aria-label="عدّ الذكر"></button>' +
+        '<div class="adh-remain" id="remain"></div>' +
+      '</div>' +
+      '<button class="adh-cbtn" id="listen"><span class="d"><img src="icons/i3_volume_on.png" alt=""></span><span>استمع للذكر</span></button>' +
+    '</div>' +
+    '<button class="adh-donebtn" id="finish">تم التسبيح</button>' +
+    '<div class="adh-nav">' +
+      (prev ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(prev.id) + '"><span class="cv">›</span>السابق</a>'
+            : '<span class="nb off">السابق</span>') +
+      (next ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(next.id) + '">التالي<span class="cv">‹</span></a>'
+            : '<span class="nb off">التالي</span>') +
+    '</div>';
+
+  function paint() {
+    var taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
+    $('#ring').innerHTML = adhRingSvg(taps, t, done) + adhRingMid(taps, t, done);
+    $('#remain').innerHTML = (t > 0 && !done) ? ('باقي ' + ar(Math.max(0, t - taps))) : '';
+  }
+  paint();
+
+  $('#ring').onclick = function () {
+    var taps = adhTaps(a.id) + 1;
+    if (t > 0 && taps > t) taps = 1;          // a finished round starts over on the next tap
+    adhSetTaps(a.id, taps);
+    paint();
+  };
+  $('#share').onclick = function () {
+    var txt = a.text + (a.reference ? '\n\nالمصدر: ' + a.reference : '') + '\n\n— من تطبيق هدي النبي ﷺ';
+    if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); }
+    else if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(function () { toast('تم نسخ الذكر'); },
+        function () { toast('تعذر النسخ'); });
+    } else toast('المشاركة غير متاحة في هذا المتصفح');
+  };
+  $('#listen').onclick = function () { toast('الاستماع غير متاح في نسخة الويب بعد'); };
+  $('#finish').onclick = function () {
+    var taps = adhTaps(a.id);
+    adhSetTaps(a.id, t > 0 ? Math.max(taps, t) : Math.max(1, taps));
+    toast('تم التسبيح');
+    if (next) setTimeout(function () { location.hash = '#/adhkar/d/' + encodeURIComponent(next.id); }, 320);
+    else paint();
+  };
+  var src = $('#src');
+  if (src) src.onclick = function () { src.classList.toggle('open'); };
+  wireBack();
+}
+
+async function adhkarRoute(parts) {
+  if (parts[1] === 'c' && parts[2]) return adhkarChapter(parseInt(parts[2], 10));
+  if (parts[1] === 'd' && parts[2]) return adhkarDhikr(decodeURIComponent(parts[2]));
+  return adhkarView();
+}
+
+const TABS = { '':'home', home:'home', search:'search', fav:'fav', adhkar:'adhkar', settings:'settings', more:'settings' };
 
 async function route() {
   const h = location.hash || '#/home';
@@ -1215,6 +1498,7 @@ async function route() {
     else if (parts[0] === 'wird') await wird();
     else if (parts[0] === 'tasbih') tasbihView();
     else if (parts[0] === 'settings' || parts[0] === 'more') settingsView();
+    else if (parts[0] === 'adhkar') await adhkarRoute(parts);
     else if (parts[0] === 'sources') sourcesView();
     else await home();
   } catch (e) {

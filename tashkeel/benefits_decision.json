@@ -1,0 +1,4129 @@
+{
+ "accept": [
+  {
+   "hadith": "bukhari:5240",
+   "he": "65960",
+   "overlap": 1.0,
+   "score": 0.814
+  },
+  {
+   "hadith": "bukhari:6099",
+   "he": "8299",
+   "overlap": 1.0,
+   "score": 0.818
+  },
+  {
+   "hadith": "muslim:68.34",
+   "he": "3598",
+   "overlap": 1.0,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:72.27",
+   "he": "3596",
+   "overlap": 0.857,
+   "score": 0.603
+  },
+  {
+   "hadith": "muslim:13.46",
+   "he": "65977",
+   "overlap": 0.917,
+   "score": 0.77
+  },
+  {
+   "hadith": "bukhari:3504",
+   "he": "65709",
+   "overlap": 1.0,
+   "score": 0.701
+  },
+  {
+   "hadith": "muslim:25.7",
+   "he": "10908",
+   "overlap": 1.0,
+   "score": 0.837
+  },
+  {
+   "hadith": "bukhari:4481",
+   "he": "65241",
+   "overlap": 0.917,
+   "score": 0.846
+  },
+  {
+   "hadith": "bukhari:418",
+   "he": "65467",
+   "overlap": 0.889,
+   "score": 0.765
+  },
+  {
+   "hadith": "bukhari:1169",
+   "he": "3440",
+   "overlap": 1.0,
+   "score": 0.81
+  },
+  {
+   "hadith": "bukhari:1997",
+   "he": "65518",
+   "overlap": 0.8,
+   "score": 0.727
+  },
+  {
+   "hadith": "bukhari:852",
+   "he": "65465",
+   "overlap": 1.0,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:33",
+   "he": "65123",
+   "overlap": 1.0,
+   "score": 0.706
+  },
+  {
+   "hadith": "muslim:18.18",
+   "he": "58075",
+   "overlap": 1.0,
+   "score": 0.811
+  },
+  {
+   "hadith": "muslim:105.10",
+   "he": "65618",
+   "overlap": 0.875,
+   "score": 0.71
+  },
+  {
+   "hadith": "bukhari:1539",
+   "he": "65631",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:1773",
+   "he": "65626",
+   "overlap": 0.857,
+   "score": 0.74
+  },
+  {
+   "hadith": "bukhari:1080",
+   "he": "65538",
+   "overlap": 0.875,
+   "score": 0.837
+  },
+  {
+   "hadith": "bukhari:740",
+   "he": "65442",
+   "overlap": 0.917,
+   "score": 0.833
+  },
+  {
+   "hadith": "muslim:3.53",
+   "he": "66277",
+   "overlap": 0.8,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:28.48",
+   "he": "65165",
+   "overlap": 1.0,
+   "score": 0.703
+  },
+  {
+   "hadith": "bukhari:6651",
+   "he": "2951",
+   "overlap": 0.8,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:210.5",
+   "he": "65716",
+   "overlap": 0.9,
+   "score": 0.792
+  },
+  {
+   "hadith": "muslim:32.28",
+   "he": "6383",
+   "overlap": 0.8,
+   "score": 0.809
+  },
+  {
+   "hadith": "bukhari:1502",
+   "he": "65592",
+   "overlap": 0.857,
+   "score": 0.84
+  },
+  {
+   "hadith": "muslim:297",
+   "he": "8344",
+   "overlap": 0.882,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:244.4",
+   "he": "10113",
+   "overlap": 0.8,
+   "score": 0.711
+  },
+  {
+   "hadith": "bukhari:1909",
+   "he": "65492",
+   "overlap": 0.857,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:4918",
+   "he": "3573",
+   "overlap": 0.8,
+   "score": 0.835
+  },
+  {
+   "hadith": "muslim:38.28",
+   "he": "6370",
+   "overlap": 0.889,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:31.2",
+   "he": "8386",
+   "overlap": 0.8,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:7142",
+   "he": "6382",
+   "overlap": 1.0,
+   "score": 0.828
+  },
+  {
+   "hadith": "bukhari:201",
+   "he": "8387",
+   "overlap": 0.857,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:1912",
+   "he": "65495",
+   "overlap": 1.0,
+   "score": 0.615
+  },
+  {
+   "hadith": "bukhari:4528",
+   "he": "58097",
+   "overlap": 0.818,
+   "score": 0.837
+  },
+  {
+   "hadith": "bukhari:1383",
+   "he": "65196",
+   "overlap": 1.0,
+   "score": 0.837
+  },
+  {
+   "hadith": "muslim:132.17",
+   "he": "6041",
+   "overlap": 0.857,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:6549",
+   "he": "8343",
+   "overlap": 0.905,
+   "score": 0.84
+  },
+  {
+   "hadith": "bukhari:3364",
+   "he": "8346",
+   "overlap": 0.824,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:1102",
+   "he": "5207",
+   "overlap": 1.0,
+   "score": 0.809
+  },
+  {
+   "hadith": "muslim:8.17",
+   "he": "3755",
+   "overlap": 1.0,
+   "score": 0.821
+  },
+  {
+   "hadith": "muslim:216.2",
+   "he": "5470",
+   "overlap": 0.8,
+   "score": 0.698
+  },
+  {
+   "hadith": "muslim:137.7",
+   "he": "5218",
+   "overlap": 0.857,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:472",
+   "he": "7186",
+   "overlap": 0.923,
+   "score": 0.782
+  },
+  {
+   "hadith": "muslim:138.14",
+   "he": "6366",
+   "overlap": 0.889,
+   "score": 0.79
+  },
+  {
+   "hadith": "muslim:17.65",
+   "he": "6331",
+   "overlap": 1.0,
+   "score": 0.759
+  },
+  {
+   "hadith": "muslim:22.55",
+   "he": "8341",
+   "overlap": 0.842,
+   "score": 0.788
+  },
+  {
+   "hadith": "bukhari:6442",
+   "he": "3653",
+   "overlap": 0.8,
+   "score": 0.794
+  },
+  {
+   "hadith": "muslim:285.3",
+   "he": "5436",
+   "overlap": 1.0,
+   "score": 0.727
+  },
+  {
+   "hadith": "muslim:56.36",
+   "he": "5460",
+   "overlap": 0.846,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:68.34",
+   "he": "3056",
+   "overlap": 1.0,
+   "score": 0.827
+  },
+  {
+   "hadith": "bukhari:5458",
+   "he": "4828",
+   "overlap": 1.0,
+   "score": 0.789
+  },
+  {
+   "hadith": "bukhari:2098",
+   "he": "65277",
+   "overlap": 0.938,
+   "score": 0.806
+  },
+  {
+   "hadith": "bukhari:526",
+   "he": "3656",
+   "overlap": 0.842,
+   "score": 0.819
+  },
+  {
+   "hadith": "bukhari:1314",
+   "he": "3554",
+   "overlap": 0.923,
+   "score": 0.849
+  },
+  {
+   "hadith": "bukhari:1190",
+   "he": "65090",
+   "overlap": 0.833,
+   "score": 0.684
+  },
+  {
+   "hadith": "bukhari:4462",
+   "he": "3306",
+   "overlap": 0.941,
+   "score": 0.812
+  },
+  {
+   "hadith": "muslim:7.18",
+   "he": "4944",
+   "overlap": 1.0,
+   "score": 0.81
+  },
+  {
+   "hadith": "muslim:301",
+   "he": "8342",
+   "overlap": 0.8,
+   "score": 0.788
+  },
+  {
+   "hadith": "bukhari:5997",
+   "he": "5440",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:2259",
+   "he": "4250",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:2595",
+   "he": "4250",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:6020",
+   "he": "4250",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:37.46",
+   "he": "3369",
+   "overlap": 1.0,
+   "score": 0.81
+  },
+  {
+   "hadith": "bukhari:5073",
+   "he": "6044",
+   "overlap": 1.0,
+   "score": 0.78
+  },
+  {
+   "hadith": "muslim:6.21",
+   "he": "6044",
+   "overlap": 1.0,
+   "score": 0.78
+  },
+  {
+   "hadith": "muslim:48.13",
+   "he": "4438",
+   "overlap": 1.0,
+   "score": 0.786
+  },
+  {
+   "hadith": "bukhari:1315",
+   "he": "3109",
+   "overlap": 0.857,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:364",
+   "he": "4220",
+   "overlap": 0.833,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:39.12",
+   "he": "5813",
+   "overlap": 1.0,
+   "score": 0.774
+  },
+  {
+   "hadith": "muslim:37",
+   "he": "6765",
+   "overlap": 0.8,
+   "score": 0.709
+  },
+  {
+   "hadith": "muslim:68.3",
+   "he": "10051",
+   "overlap": 1.0,
+   "score": 0.829
+  },
+  {
+   "hadith": "bukhari:829",
+   "he": "3089",
+   "overlap": 0.923,
+   "score": 0.791
+  },
+  {
+   "hadith": "bukhari:3166",
+   "he": "64637",
+   "overlap": 0.875,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:18.11",
+   "he": "3711",
+   "overlap": 0.8,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:73.31",
+   "he": "5878",
+   "overlap": 0.952,
+   "score": 0.817
+  },
+  {
+   "hadith": "muslim:31.32",
+   "he": "66242",
+   "overlap": 1.0,
+   "score": 0.645
+  },
+  {
+   "hadith": "bukhari:1876",
+   "he": "65687",
+   "overlap": 0.833,
+   "score": 0.696
+  },
+  {
+   "hadith": "muslim:13.41",
+   "he": "66020",
+   "overlap": 0.857,
+   "score": 0.83
+  },
+  {
+   "hadith": "bukhari:5769",
+   "he": "66004",
+   "overlap": 1.0,
+   "score": 0.686
+  },
+  {
+   "hadith": "muslim:350.2",
+   "he": "64665",
+   "overlap": 0.8,
+   "score": 0.842
+  },
+  {
+   "hadith": "muslim:45.3",
+   "he": "10028",
+   "overlap": 0.857,
+   "score": 0.791
+  },
+  {
+   "hadith": "bukhari:1196",
+   "he": "65408",
+   "overlap": 1.0,
+   "score": 0.738
+  },
+  {
+   "hadith": "bukhari:16",
+   "he": "65115",
+   "overlap": 0.923,
+   "score": 0.829
+  },
+  {
+   "hadith": "bukhari:6941",
+   "he": "65115",
+   "overlap": 0.923,
+   "score": 0.829
+  },
+  {
+   "hadith": "muslim:67",
+   "he": "65115",
+   "overlap": 0.857,
+   "score": 0.727
+  },
+  {
+   "hadith": "bukhari:1474",
+   "he": "65617",
+   "overlap": 1.0,
+   "score": 0.734
+  },
+  {
+   "hadith": "bukhari:7072",
+   "he": "66246",
+   "overlap": 0.818,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:27.48",
+   "he": "65184",
+   "overlap": 1.0,
+   "score": 0.618
+  },
+  {
+   "hadith": "bukhari:7117",
+   "he": "65138",
+   "overlap": 1.0,
+   "score": 0.772
+  },
+  {
+   "hadith": "muslim:60.40",
+   "he": "65138",
+   "overlap": 1.0,
+   "score": 0.721
+  },
+  {
+   "hadith": "muslim:114.4",
+   "he": "65459",
+   "overlap": 1.0,
+   "score": 0.821
+  },
+  {
+   "hadith": "bukhari:100",
+   "he": "10118",
+   "overlap": 0.889,
+   "score": 0.804
+  },
+  {
+   "hadith": "muslim:13.59",
+   "he": "10118",
+   "overlap": 0.944,
+   "score": 0.819
+  },
+  {
+   "hadith": "bukhari:4591",
+   "he": "65294",
+   "overlap": 0.889,
+   "score": 0.809
+  },
+  {
+   "hadith": "bukhari:3863",
+   "he": "66311",
+   "overlap": 1.0,
+   "score": 0.652
+  },
+  {
+   "hadith": "bukhari:651",
+   "he": "65743",
+   "overlap": 0.923,
+   "score": 0.815
+  },
+  {
+   "hadith": "bukhari:1166",
+   "he": "65762",
+   "overlap": 1.0,
+   "score": 0.809
+  },
+  {
+   "hadith": "muslim:62.9",
+   "he": "65763",
+   "overlap": 0.8,
+   "score": 0.849
+  },
+  {
+   "hadith": "bukhari:2270",
+   "he": "66163",
+   "overlap": 0.833,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:2227",
+   "he": "66163",
+   "overlap": 0.818,
+   "score": 0.787
+  },
+  {
+   "hadith": "bukhari:1749",
+   "he": "4448",
+   "overlap": 0.812,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:124.15",
+   "he": "4221",
+   "overlap": 0.8,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:5352",
+   "he": "5805",
+   "overlap": 1.0,
+   "score": 0.815
+  },
+  {
+   "hadith": "muslim:65.30",
+   "he": "8886",
+   "overlap": 0.875,
+   "score": 0.683
+  },
+  {
+   "hadith": "muslim:47.34",
+   "he": "65711",
+   "overlap": 0.8,
+   "score": 0.806
+  },
+  {
+   "hadith": "bukhari:690",
+   "he": "6097",
+   "overlap": 0.8,
+   "score": 0.848
+  },
+  {
+   "hadith": "muslim:198.2",
+   "he": "6097",
+   "overlap": 0.8,
+   "score": 0.784
+  },
+  {
+   "hadith": "bukhari:5813",
+   "he": "66042",
+   "overlap": 1.0,
+   "score": 0.755
+  },
+  {
+   "hadith": "bukhari:2853",
+   "he": "6395",
+   "overlap": 1.0,
+   "score": 0.844
+  },
+  {
+   "hadith": "muslim:238.5",
+   "he": "65400",
+   "overlap": 0.846,
+   "score": 0.84
+  },
+  {
+   "hadith": "bukhari:1591",
+   "he": "65679",
+   "overlap": 1.0,
+   "score": 0.691
+  },
+  {
+   "hadith": "bukhari:5177",
+   "he": "58113",
+   "overlap": 1.0,
+   "score": 0.829
+  },
+  {
+   "hadith": "muslim:147",
+   "he": "6209",
+   "overlap": 0.933,
+   "score": 0.79
+  },
+  {
+   "hadith": "muslim:33.50",
+   "he": "65137",
+   "overlap": 1.0,
+   "score": 0.849
+  },
+  {
+   "hadith": "bukhari:2998",
+   "he": "65875",
+   "overlap": 1.0,
+   "score": 0.722
+  },
+  {
+   "hadith": "muslim:69.25",
+   "he": "65706",
+   "overlap": 0.818,
+   "score": 0.682
+  },
+  {
+   "hadith": "muslim:266.2",
+   "he": "65437",
+   "overlap": 1.0,
+   "score": 0.645
+  },
+  {
+   "hadith": "bukhari:2826",
+   "he": "5461",
+   "overlap": 0.923,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:5787",
+   "he": "66386",
+   "overlap": 1.0,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:6552",
+   "he": "65179",
+   "overlap": 1.0,
+   "score": 0.787
+  },
+  {
+   "hadith": "muslim:8.65",
+   "he": "65179",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:7.38",
+   "he": "66207",
+   "overlap": 1.0,
+   "score": 0.714
+  },
+  {
+   "hadith": "muslim:40.21",
+   "he": "2987",
+   "overlap": 1.0,
+   "score": 0.6
+  },
+  {
+   "hadith": "muslim:59",
+   "he": "5478",
+   "overlap": 1.0,
+   "score": 0.769
+  },
+  {
+   "hadith": "bukhari:6405",
+   "he": "5516",
+   "overlap": 1.0,
+   "score": 0.833
+  },
+  {
+   "hadith": "muslim:132.5",
+   "he": "11299",
+   "overlap": 1.0,
+   "score": 0.78
+  },
+  {
+   "hadith": "bukhari:786",
+   "he": "5275",
+   "overlap": 0.8,
+   "score": 0.821
+  },
+  {
+   "hadith": "muslim:346",
+   "he": "5457",
+   "overlap": 0.853,
+   "score": 0.849
+  },
+  {
+   "hadith": "bukhari:7118",
+   "he": "11216",
+   "overlap": 0.875,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:42.47",
+   "he": "11216",
+   "overlap": 0.875,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:105.3",
+   "he": "65364",
+   "overlap": 1.0,
+   "score": 0.679
+  },
+  {
+   "hadith": "bukhari:6532",
+   "he": "66398",
+   "overlap": 0.818,
+   "score": 0.784
+  },
+  {
+   "hadith": "bukhari:4156",
+   "he": "65254",
+   "overlap": 1.0,
+   "score": 0.625
+  },
+  {
+   "hadith": "muslim:70.25",
+   "he": "5483",
+   "overlap": 0.864,
+   "score": 0.761
+  },
+  {
+   "hadith": "bukhari:3063",
+   "he": "65797",
+   "overlap": 0.867,
+   "score": 0.811
+  },
+  {
+   "hadith": "bukhari:3557",
+   "he": "65694",
+   "overlap": 0.8,
+   "score": 0.806
+  },
+  {
+   "hadith": "muslim:96.32",
+   "he": "5488",
+   "overlap": 0.818,
+   "score": 0.83
+  },
+  {
+   "hadith": "muslim:259.4",
+   "he": "65262",
+   "overlap": 0.857,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:7289",
+   "he": "65215",
+   "overlap": 1.0,
+   "score": 0.754
+  },
+  {
+   "hadith": "muslim:149.6",
+   "he": "65271",
+   "overlap": 0.917,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:6483",
+   "he": "65357",
+   "overlap": 0.87,
+   "score": 0.825
+  },
+  {
+   "hadith": "bukhari:103",
+   "he": "65214",
+   "overlap": 1.0,
+   "score": 0.838
+  },
+  {
+   "hadith": "bukhari:929",
+   "he": "10551",
+   "overlap": 0.826,
+   "score": 0.843
+  },
+  {
+   "hadith": "muslim:96.8",
+   "he": "66400",
+   "overlap": 1.0,
+   "score": 0.64
+  },
+  {
+   "hadith": "bukhari:614",
+   "he": "10635",
+   "overlap": 1.0,
+   "score": 0.821
+  },
+  {
+   "hadith": "bukhari:6005",
+   "he": "66269",
+   "overlap": 0.857,
+   "score": 0.678
+  },
+  {
+   "hadith": "bukhari:494",
+   "he": "65434",
+   "overlap": 1.0,
+   "score": 0.825
+  },
+  {
+   "hadith": "muslim:245.2",
+   "he": "65434",
+   "overlap": 1.0,
+   "score": 0.821
+  },
+  {
+   "hadith": "bukhari:6410",
+   "he": "10416",
+   "overlap": 0.875,
+   "score": 0.81
+  },
+  {
+   "hadith": "bukhari:7455",
+   "he": "65328",
+   "overlap": 1.0,
+   "score": 0.815
+  },
+  {
+   "hadith": "muslim:19.4",
+   "he": "10109",
+   "overlap": 0.8,
+   "score": 0.782
+  },
+  {
+   "hadith": "bukhari:3501",
+   "he": "66186",
+   "overlap": 0.8,
+   "score": 0.786
+  },
+  {
+   "hadith": "bukhari:3359",
+   "he": "66112",
+   "overlap": 1.0,
+   "score": 0.789
+  },
+  {
+   "hadith": "bukhari:3411",
+   "he": "11179",
+   "overlap": 0.857,
+   "score": 0.839
+  },
+  {
+   "hadith": "muslim:288.3",
+   "he": "66394",
+   "overlap": 1.0,
+   "score": 0.727
+  },
+  {
+   "hadith": "bukhari:6581",
+   "he": "65181",
+   "overlap": 0.812,
+   "score": 0.817
+  },
+  {
+   "hadith": "bukhari:1903",
+   "he": "66270",
+   "overlap": 0.833,
+   "score": 0.806
+  },
+  {
+   "hadith": "bukhari:4464",
+   "he": "10837",
+   "overlap": 0.833,
+   "score": 0.811
+  },
+  {
+   "hadith": "bukhari:985",
+   "he": "5400",
+   "overlap": 0.857,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:713",
+   "he": "66356",
+   "overlap": 0.857,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:7521",
+   "he": "65072",
+   "overlap": 0.929,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:648",
+   "he": "11286",
+   "overlap": 0.8,
+   "score": 0.784
+  },
+  {
+   "hadith": "bukhari:2485",
+   "he": "65396",
+   "overlap": 0.9,
+   "score": 0.84
+  },
+  {
+   "hadith": "muslim:87.31",
+   "he": "66272",
+   "overlap": 1.0,
+   "score": 0.778
+  },
+  {
+   "hadith": "bukhari:1880",
+   "he": "10560",
+   "overlap": 1.0,
+   "score": 0.807
+  },
+  {
+   "hadith": "muslim:12.36",
+   "he": "58229",
+   "overlap": 0.889,
+   "score": 0.79
+  },
+  {
+   "hadith": "bukhari:6589",
+   "he": "65171",
+   "overlap": 1.0,
+   "score": 0.684
+  },
+  {
+   "hadith": "bukhari:2335",
+   "he": "66170",
+   "overlap": 0.833,
+   "score": 0.753
+  },
+  {
+   "hadith": "muslim:332",
+   "he": "65178",
+   "overlap": 0.889,
+   "score": 0.807
+  },
+  {
+   "hadith": "muslim:58.3",
+   "he": "10030",
+   "overlap": 0.867,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:552",
+   "he": "65397",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:200.3",
+   "he": "65397",
+   "overlap": 1.0,
+   "score": 0.72
+  },
+  {
+   "hadith": "muslim:44.41",
+   "he": "65175",
+   "overlap": 0.8,
+   "score": 0.688
+  },
+  {
+   "hadith": "bukhari:1077",
+   "he": "11242",
+   "overlap": 0.889,
+   "score": 0.82
+  },
+  {
+   "hadith": "muslim:26.9",
+   "he": "65761",
+   "overlap": 0.846,
+   "score": 0.848
+  },
+  {
+   "hadith": "muslim:69.23",
+   "he": "66071",
+   "overlap": 0.8,
+   "score": 0.606
+  },
+  {
+   "hadith": "bukhari:3390",
+   "he": "10996",
+   "overlap": 1.0,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:131.26",
+   "he": "65156",
+   "overlap": 1.0,
+   "score": 0.618
+  },
+  {
+   "hadith": "muslim:234",
+   "he": "65157",
+   "overlap": 1.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:3402",
+   "he": "10995",
+   "overlap": 0.875,
+   "score": 0.794
+  },
+  {
+   "hadith": "muslim:166.13",
+   "he": "8900",
+   "overlap": 0.818,
+   "score": 0.84
+  },
+  {
+   "hadith": "muslim:70.4",
+   "he": "65928",
+   "overlap": 1.0,
+   "score": 0.691
+  },
+  {
+   "hadith": "muslim:201.8",
+   "he": "65957",
+   "overlap": 0.917,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:3444",
+   "he": "10993",
+   "overlap": 0.9,
+   "score": 0.79
+  }
+ ],
+ "reject": [
+  {
+   "hadith": "bukhari:6190",
+   "he": "65975",
+   "overlap": 0.188,
+   "score": 0.697
+  },
+  {
+   "hadith": "bukhari:6762",
+   "he": "65985",
+   "overlap": 0.0,
+   "score": 0.821
+  },
+  {
+   "hadith": "muslim:69.26",
+   "he": "5512",
+   "overlap": 0.167,
+   "score": 0.75
+  },
+  {
+   "hadith": "bukhari:2996",
+   "he": "3553",
+   "overlap": 0.059,
+   "score": 0.603
+  },
+  {
+   "hadith": "muslim:5.57",
+   "he": "5343",
+   "overlap": 0.167,
+   "score": 0.829
+  },
+  {
+   "hadith": "muslim:138.24",
+   "he": "3715",
+   "overlap": 0.0,
+   "score": 0.69
+  },
+  {
+   "hadith": "muslim:1.2",
+   "he": "4563",
+   "overlap": 0.16,
+   "score": 0.747
+  },
+  {
+   "hadith": "muslim:57.27",
+   "he": "66521",
+   "overlap": 0.133,
+   "score": 0.776
+  },
+  {
+   "hadith": "muslim:108.6",
+   "he": "65266",
+   "overlap": 0.0,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:144.5",
+   "he": "6259",
+   "overlap": 0.0,
+   "score": 0.717
+  },
+  {
+   "hadith": "bukhari:3735",
+   "he": "65700",
+   "overlap": 0.167,
+   "score": 0.759
+  },
+  {
+   "hadith": "muslim:89.27",
+   "he": "5798",
+   "overlap": 0.125,
+   "score": 0.667
+  },
+  {
+   "hadith": "muslim:144.18",
+   "he": "5348",
+   "overlap": 0.167,
+   "score": 0.837
+  },
+  {
+   "hadith": "muslim:33.50",
+   "he": "11217",
+   "overlap": 0.154,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:2457",
+   "he": "5474",
+   "overlap": 0.0,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:6250",
+   "he": "66098",
+   "overlap": 0.167,
+   "score": 0.836
+  },
+  {
+   "hadith": "muslim:227",
+   "he": "5335",
+   "overlap": 0.053,
+   "score": 0.653
+  },
+  {
+   "hadith": "bukhari:5674",
+   "he": "5472",
+   "overlap": 0.125,
+   "score": 0.821
+  },
+  {
+   "hadith": "muslim:16.38",
+   "he": "64643",
+   "overlap": 0.0,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:727",
+   "he": "11301",
+   "overlap": 0.167,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:2.58",
+   "he": "66302",
+   "overlap": 0.0,
+   "score": 0.725
+  },
+  {
+   "hadith": "muslim:231.7",
+   "he": "5907",
+   "overlap": 0.167,
+   "score": 0.658
+  }
+ ],
+ "review": [
+  {
+   "hadith": "muslim:60.36",
+   "he": "65912",
+   "overlap": 0.762,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:4110",
+   "he": "65780",
+   "overlap": 0.75,
+   "score": 0.689
+  },
+  {
+   "hadith": "bukhari:143",
+   "he": "65701",
+   "overlap": 0.286,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:5651",
+   "he": "65983",
+   "overlap": 0.524,
+   "score": 0.77
+  },
+  {
+   "hadith": "muslim:19.22",
+   "he": "5847",
+   "overlap": 0.4,
+   "score": 0.825
+  },
+  {
+   "hadith": "muslim:82.26",
+   "he": "6988",
+   "overlap": 0.5,
+   "score": 0.846
+  },
+  {
+   "hadith": "bukhari:776",
+   "he": "10916",
+   "overlap": 0.647,
+   "score": 0.842
+  },
+  {
+   "hadith": "muslim:144.8",
+   "he": "65519",
+   "overlap": 0.667,
+   "score": 0.744
+  },
+  {
+   "hadith": "bukhari:2475",
+   "he": "66239",
+   "overlap": 0.2,
+   "score": 0.726
+  },
+  {
+   "hadith": "muslim:65.9",
+   "he": "66518",
+   "overlap": 0.656,
+   "score": 0.845
+  },
+  {
+   "hadith": "muslim:60.9",
+   "he": "5656",
+   "overlap": 0.364,
+   "score": 0.797
+  },
+  {
+   "hadith": "muslim:77.26",
+   "he": "5797",
+   "overlap": 0.714,
+   "score": 0.705
+  },
+  {
+   "hadith": "muslim:20.47",
+   "he": "5888",
+   "overlap": 0.714,
+   "score": 0.7
+  },
+  {
+   "hadith": "bukhari:1275",
+   "he": "3698",
+   "overlap": 0.75,
+   "score": 0.792
+  },
+  {
+   "hadith": "muslim:163",
+   "he": "2997",
+   "overlap": 0.667,
+   "score": 0.552
+  },
+  {
+   "hadith": "bukhari:5090",
+   "he": "65940",
+   "overlap": 0.333,
+   "score": 0.769
+  },
+  {
+   "hadith": "muslim:56.31",
+   "he": "5787",
+   "overlap": 0.462,
+   "score": 0.778
+  },
+  {
+   "hadith": "muslim:123.14",
+   "he": "5773",
+   "overlap": 0.636,
+   "score": 0.78
+  },
+  {
+   "hadith": "muslim:10.43",
+   "he": "58258",
+   "overlap": 0.571,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:56.20",
+   "he": "65988",
+   "overlap": 0.562,
+   "score": 0.81
+  },
+  {
+   "hadith": "muslim:51.2",
+   "he": "66049",
+   "overlap": 0.545,
+   "score": 0.744
+  },
+  {
+   "hadith": "muslim:105.14",
+   "he": "65947",
+   "overlap": 0.4,
+   "score": 0.6
+  },
+  {
+   "hadith": "bukhari:4409",
+   "he": "5885",
+   "overlap": 0.491,
+   "score": 0.827
+  },
+  {
+   "hadith": "muslim:5.35",
+   "he": "5885",
+   "overlap": 0.5,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:1295",
+   "he": "5885",
+   "overlap": 0.538,
+   "score": 0.847
+  },
+  {
+   "hadith": "muslim:29.44",
+   "he": "4817",
+   "overlap": 0.579,
+   "score": 0.782
+  },
+  {
+   "hadith": "muslim:155.11",
+   "he": "4560",
+   "overlap": 0.286,
+   "score": 0.706
+  },
+  {
+   "hadith": "muslim:101.2",
+   "he": "65827",
+   "overlap": 0.538,
+   "score": 0.775
+  },
+  {
+   "hadith": "muslim:29.48",
+   "he": "65141",
+   "overlap": 0.667,
+   "score": 0.839
+  },
+  {
+   "hadith": "muslim:64.48",
+   "he": "3298",
+   "overlap": 0.583,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:4133",
+   "he": "65531",
+   "overlap": 0.316,
+   "score": 0.848
+  },
+  {
+   "hadith": "muslim:250.8",
+   "he": "65053",
+   "overlap": 0.417,
+   "score": 0.811
+  },
+  {
+   "hadith": "bukhari:12",
+   "he": "5808",
+   "overlap": 0.375,
+   "score": 0.846
+  },
+  {
+   "hadith": "bukhari:28",
+   "he": "5808",
+   "overlap": 0.375,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:6236",
+   "he": "5808",
+   "overlap": 0.333,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:739",
+   "he": "65441",
+   "overlap": 0.375,
+   "score": 0.741
+  },
+  {
+   "hadith": "muslim:105.21",
+   "he": "58122",
+   "overlap": 0.333,
+   "score": 0.682
+  },
+  {
+   "hadith": "bukhari:2118",
+   "he": "4812",
+   "overlap": 0.714,
+   "score": 0.835
+  },
+  {
+   "hadith": "muslim:25.31",
+   "he": "4714",
+   "overlap": 0.357,
+   "score": 0.582
+  },
+  {
+   "hadith": "bukhari:5031",
+   "he": "5658",
+   "overlap": 0.636,
+   "score": 0.836
+  },
+  {
+   "hadith": "bukhari:4686",
+   "he": "5811",
+   "overlap": 0.667,
+   "score": 0.826
+  },
+  {
+   "hadith": "muslim:46.43",
+   "he": "3342",
+   "overlap": 0.5,
+   "score": 0.675
+  },
+  {
+   "hadith": "bukhari:4627",
+   "he": "65303",
+   "overlap": 0.643,
+   "score": 0.811
+  },
+  {
+   "hadith": "bukhari:2926",
+   "he": "65023",
+   "overlap": 0.417,
+   "score": 0.827
+  },
+  {
+   "hadith": "bukhari:6579",
+   "he": "65030",
+   "overlap": 0.5,
+   "score": 0.775
+  },
+  {
+   "hadith": "muslim:514",
+   "he": "65407",
+   "overlap": 0.636,
+   "score": 0.739
+  },
+  {
+   "hadith": "bukhari:6378",
+   "he": "65704",
+   "overlap": 0.333,
+   "score": 0.706
+  },
+  {
+   "hadith": "muslim:141.16",
+   "he": "65704",
+   "overlap": 0.5,
+   "score": 0.732
+  },
+  {
+   "hadith": "bukhari:6344",
+   "he": "65704",
+   "overlap": 0.5,
+   "score": 0.791
+  },
+  {
+   "hadith": "muslim:159.7",
+   "he": "65525",
+   "overlap": 0.5,
+   "score": 0.606
+  },
+  {
+   "hadith": "muslim:449",
+   "he": "65677",
+   "overlap": 0.5,
+   "score": 0.739
+  },
+  {
+   "hadith": "muslim:62",
+   "he": "65018",
+   "overlap": 0.273,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:3803",
+   "he": "65853",
+   "overlap": 0.765,
+   "score": 0.74
+  },
+  {
+   "hadith": "muslim:249",
+   "he": "65111",
+   "overlap": 0.5,
+   "score": 0.814
+  },
+  {
+   "hadith": "bukhari:7115",
+   "he": "65022",
+   "overlap": 0.571,
+   "score": 0.786
+  },
+  {
+   "hadith": "muslim:93",
+   "he": "3361",
+   "overlap": 0.273,
+   "score": 0.769
+  },
+  {
+   "hadith": "bukhari:6593",
+   "he": "65031",
+   "overlap": 0.25,
+   "score": 0.698
+  },
+  {
+   "hadith": "bukhari:2273",
+   "he": "65608",
+   "overlap": 0.636,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:5416",
+   "he": "65816",
+   "overlap": 0.286,
+   "score": 0.826
+  },
+  {
+   "hadith": "muslim:203.8",
+   "he": "65642",
+   "overlap": 0.7,
+   "score": 0.75
+  },
+  {
+   "hadith": "bukhari:1682",
+   "he": "65657",
+   "overlap": 0.778,
+   "score": 0.824
+  },
+  {
+   "hadith": "muslim:20.35",
+   "he": "2953",
+   "overlap": 0.605,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:70.2",
+   "he": "3030",
+   "overlap": 0.222,
+   "score": 0.826
+  },
+  {
+   "hadith": "bukhari:6257",
+   "he": "66276",
+   "overlap": 0.75,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:149.14",
+   "he": "3360",
+   "overlap": 0.5,
+   "score": 0.676
+  },
+  {
+   "hadith": "bukhari:638",
+   "he": "65871",
+   "overlap": 0.667,
+   "score": 0.755
+  },
+  {
+   "hadith": "muslim:60.35",
+   "he": "5824",
+   "overlap": 0.778,
+   "score": 0.788
+  },
+  {
+   "hadith": "bukhari:4742",
+   "he": "65066",
+   "overlap": 0.75,
+   "score": 0.849
+  },
+  {
+   "hadith": "muslim:6",
+   "he": "65076",
+   "overlap": 0.222,
+   "score": 0.7
+  },
+  {
+   "hadith": "muslim:321",
+   "he": "65186",
+   "overlap": 0.583,
+   "score": 0.835
+  },
+  {
+   "hadith": "bukhari:3841",
+   "he": "66277",
+   "overlap": 0.7,
+   "score": 0.747
+  },
+  {
+   "hadith": "muslim:88.11",
+   "he": "11231",
+   "overlap": 0.556,
+   "score": 0.839
+  },
+  {
+   "hadith": "muslim:99.3",
+   "he": "65083",
+   "overlap": 0.2,
+   "score": 0.84
+  },
+  {
+   "hadith": "bukhari:2821",
+   "he": "5790",
+   "overlap": 0.652,
+   "score": 0.819
+  },
+  {
+   "hadith": "muslim:12.66",
+   "he": "65118",
+   "overlap": 0.714,
+   "score": 0.781
+  },
+  {
+   "hadith": "bukhari:6858",
+   "he": "58244",
+   "overlap": 0.667,
+   "score": 0.811
+  },
+  {
+   "hadith": "muslim:101.28",
+   "he": "5832",
+   "overlap": 0.667,
+   "score": 0.815
+  },
+  {
+   "hadith": "bukhari:5590",
+   "he": "66286",
+   "overlap": 0.259,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:1443.2",
+   "he": "5834",
+   "overlap": 0.406,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:625",
+   "he": "65714",
+   "overlap": 0.611,
+   "score": 0.791
+  },
+  {
+   "hadith": "bukhari:1069",
+   "he": "11238",
+   "overlap": 0.6,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:1.35",
+   "he": "2938",
+   "overlap": 0.4,
+   "score": 0.787
+  },
+  {
+   "hadith": "muslim:37.25",
+   "he": "2963",
+   "overlap": 0.364,
+   "score": 0.829
+  },
+  {
+   "hadith": "bukhari:3801",
+   "he": "65836",
+   "overlap": 0.3,
+   "score": 0.825
+  },
+  {
+   "hadith": "bukhari:39",
+   "he": "5795",
+   "overlap": 0.273,
+   "score": 0.735
+  },
+  {
+   "hadith": "bukhari:335",
+   "he": "3503",
+   "overlap": 0.464,
+   "score": 0.845
+  },
+  {
+   "hadith": "muslim:9.46",
+   "he": "2936",
+   "overlap": 0.556,
+   "score": 0.708
+  },
+  {
+   "hadith": "bukhari:2928",
+   "he": "11222",
+   "overlap": 0.714,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:53.30",
+   "he": "2951",
+   "overlap": 0.696,
+   "score": 0.842
+  },
+  {
+   "hadith": "muslim:122.19",
+   "he": "8915",
+   "overlap": 0.5,
+   "score": 0.783
+  },
+  {
+   "hadith": "bukhari:2140",
+   "he": "5919",
+   "overlap": 0.714,
+   "score": 0.817
+  },
+  {
+   "hadith": "muslim:96.20",
+   "he": "8925",
+   "overlap": 0.519,
+   "score": 0.817
+  },
+  {
+   "hadith": "muslim:72.33",
+   "he": "10849",
+   "overlap": 0.6,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:3277",
+   "he": "65491",
+   "overlap": 0.625,
+   "score": 0.578
+  },
+  {
+   "hadith": "muslim:74.3",
+   "he": "8904",
+   "overlap": 0.556,
+   "score": 0.783
+  },
+  {
+   "hadith": "muslim:103.24",
+   "he": "8951",
+   "overlap": 0.25,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:5478",
+   "he": "2956",
+   "overlap": 0.28,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:163.9",
+   "he": "2752",
+   "overlap": 0.7,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:7293",
+   "he": "8945",
+   "overlap": 0.5,
+   "score": 0.7
+  },
+  {
+   "hadith": "bukhari:71",
+   "he": "5518",
+   "overlap": 0.692,
+   "score": 0.817
+  },
+  {
+   "hadith": "bukhari:2223",
+   "he": "2976",
+   "overlap": 0.7,
+   "score": 0.824
+  },
+  {
+   "hadith": "muslim:212.4",
+   "he": "6208",
+   "overlap": 0.667,
+   "score": 0.735
+  },
+  {
+   "hadith": "bukhari:560",
+   "he": "3516",
+   "overlap": 0.364,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:2992",
+   "he": "6207",
+   "overlap": 0.579,
+   "score": 0.804
+  },
+  {
+   "hadith": "muslim:33.52",
+   "he": "2954",
+   "overlap": 0.4,
+   "score": 0.807
+  },
+  {
+   "hadith": "bukhari:1699",
+   "he": "3132",
+   "overlap": 0.625,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:362.2",
+   "he": "3132",
+   "overlap": 0.625,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:492",
+   "he": "65690",
+   "overlap": 0.778,
+   "score": 0.714
+  },
+  {
+   "hadith": "muslim:95",
+   "he": "4309",
+   "overlap": 0.375,
+   "score": 0.629
+  },
+  {
+   "hadith": "bukhari:3475",
+   "he": "2955",
+   "overlap": 0.516,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:8.34",
+   "he": "2955",
+   "overlap": 0.5,
+   "score": 0.787
+  },
+  {
+   "hadith": "muslim:24.37",
+   "he": "3667",
+   "overlap": 0.524,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:1422",
+   "he": "4719",
+   "overlap": 0.409,
+   "score": 0.781
+  },
+  {
+   "hadith": "bukhari:4519",
+   "he": "2755",
+   "overlap": 0.375,
+   "score": 0.833
+  },
+  {
+   "hadith": "muslim:41.2",
+   "he": "3574",
+   "overlap": 0.467,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:6841",
+   "he": "2948",
+   "overlap": 0.297,
+   "score": 0.834
+  },
+  {
+   "hadith": "bukhari:3635",
+   "he": "2948",
+   "overlap": 0.324,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:3461",
+   "he": "3686",
+   "overlap": 0.429,
+   "score": 0.769
+  },
+  {
+   "hadith": "muslim:24.22",
+   "he": "2977",
+   "overlap": 0.722,
+   "score": 0.846
+  },
+  {
+   "hadith": "bukhari:688",
+   "he": "6075",
+   "overlap": 0.65,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:13.4",
+   "he": "6272",
+   "overlap": 0.65,
+   "score": 0.63
+  },
+  {
+   "hadith": "muslim:56.2",
+   "he": "3730",
+   "overlap": 0.769,
+   "score": 0.815
+  },
+  {
+   "hadith": "muslim:129",
+   "he": "3438",
+   "overlap": 0.286,
+   "score": 0.656
+  },
+  {
+   "hadith": "bukhari:4701",
+   "he": "65319",
+   "overlap": 0.681,
+   "score": 0.709
+  },
+  {
+   "hadith": "muslim:240",
+   "he": "3272",
+   "overlap": 0.615,
+   "score": 0.809
+  },
+  {
+   "hadith": "muslim:23.2",
+   "he": "8377",
+   "overlap": 0.667,
+   "score": 0.667
+  },
+  {
+   "hadith": "muslim:171.9",
+   "he": "4525",
+   "overlap": 0.429,
+   "score": 0.771
+  },
+  {
+   "hadith": "muslim:105.23",
+   "he": "6761",
+   "overlap": 0.462,
+   "score": 0.766
+  },
+  {
+   "hadith": "bukhari:691",
+   "he": "3086",
+   "overlap": 0.75,
+   "score": 0.805
+  },
+  {
+   "hadith": "bukhari:5101",
+   "he": "6077",
+   "overlap": 0.447,
+   "score": 0.847
+  },
+  {
+   "hadith": "bukhari:6102",
+   "he": "3153",
+   "overlap": 0.625,
+   "score": 0.826
+  },
+  {
+   "hadith": "muslim:33.2",
+   "he": "6263",
+   "overlap": 0.375,
+   "score": 0.634
+  },
+  {
+   "hadith": "muslim:16.59",
+   "he": "3373",
+   "overlap": 0.4,
+   "score": 0.837
+  },
+  {
+   "hadith": "muslim:23.53",
+   "he": "3908",
+   "overlap": 0.571,
+   "score": 0.781
+  },
+  {
+   "hadith": "bukhari:6675",
+   "he": "3044",
+   "overlap": 0.667,
+   "score": 0.7
+  },
+  {
+   "hadith": "muslim:31.17",
+   "he": "3753",
+   "overlap": 0.7,
+   "score": 0.741
+  },
+  {
+   "hadith": "muslim:80",
+   "he": "3480",
+   "overlap": 0.467,
+   "score": 0.64
+  },
+  {
+   "hadith": "muslim:32.46",
+   "he": "6211",
+   "overlap": 0.571,
+   "score": 0.744
+  },
+  {
+   "hadith": "bukhari:1351",
+   "he": "3462",
+   "overlap": 0.393,
+   "score": 0.843
+  },
+  {
+   "hadith": "bukhari:1523",
+   "he": "65276",
+   "overlap": 0.579,
+   "score": 0.733
+  },
+  {
+   "hadith": "bukhari:5734",
+   "he": "3161",
+   "overlap": 0.526,
+   "score": 0.804
+  },
+  {
+   "hadith": "muslim:70.24",
+   "he": "5326",
+   "overlap": 0.333,
+   "score": 0.841
+  },
+  {
+   "hadith": "bukhari:1265",
+   "he": "3180",
+   "overlap": 0.611,
+   "score": 0.795
+  },
+  {
+   "hadith": "bukhari:851",
+   "he": "3483",
+   "overlap": 0.417,
+   "score": 0.781
+  },
+  {
+   "hadith": "muslim:6.73",
+   "he": "3768",
+   "overlap": 0.409,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:380",
+   "he": "3324",
+   "overlap": 0.619,
+   "score": 0.785
+  },
+  {
+   "hadith": "muslim:266.3",
+   "he": "3324",
+   "overlap": 0.636,
+   "score": 0.797
+  },
+  {
+   "hadith": "muslim:107.29",
+   "he": "5351",
+   "overlap": 0.5,
+   "score": 0.646
+  },
+  {
+   "hadith": "muslim:63.15",
+   "he": "3071",
+   "overlap": 0.5,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:2554",
+   "he": "5819",
+   "overlap": 0.353,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:20.36",
+   "he": "5819",
+   "overlap": 0.25,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:21.50",
+   "he": "3636",
+   "overlap": 0.389,
+   "score": 0.827
+  },
+  {
+   "hadith": "muslim:16.32",
+   "he": "2933",
+   "overlap": 0.475,
+   "score": 0.821
+  },
+  {
+   "hadith": "bukhari:6488",
+   "he": "3581",
+   "overlap": 0.333,
+   "score": 0.724
+  },
+  {
+   "hadith": "bukhari:3256",
+   "he": "8351",
+   "overlap": 0.25,
+   "score": 0.825
+  },
+  {
+   "hadith": "muslim:11.59",
+   "he": "8351",
+   "overlap": 0.24,
+   "score": 0.825
+  },
+  {
+   "hadith": "bukhari:4903",
+   "he": "3861",
+   "overlap": 0.5,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:1.68",
+   "he": "3861",
+   "overlap": 0.462,
+   "score": 0.804
+  },
+  {
+   "hadith": "muslim:121",
+   "he": "6361",
+   "overlap": 0.333,
+   "score": 0.632
+  },
+  {
+   "hadith": "muslim:218",
+   "he": "5430",
+   "overlap": 0.667,
+   "score": 0.763
+  },
+  {
+   "hadith": "muslim:57.42",
+   "he": "5280",
+   "overlap": 0.667,
+   "score": 0.6
+  },
+  {
+   "hadith": "muslim:8.66",
+   "he": "8350",
+   "overlap": 0.556,
+   "score": 0.742
+  },
+  {
+   "hadith": "bukhari:6092",
+   "he": "3060",
+   "overlap": 0.5,
+   "score": 0.81
+  },
+  {
+   "hadith": "bukhari:5196",
+   "he": "3745",
+   "overlap": 0.538,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:6547",
+   "he": "3745",
+   "overlap": 0.538,
+   "score": 0.835
+  },
+  {
+   "hadith": "bukhari:1490",
+   "he": "6073",
+   "overlap": 0.389,
+   "score": 0.841
+  },
+  {
+   "hadith": "bukhari:2659",
+   "he": "5861",
+   "overlap": 0.538,
+   "score": 0.825
+  },
+  {
+   "hadith": "muslim:208.3",
+   "he": "65281",
+   "overlap": 0.545,
+   "score": 0.689
+  },
+  {
+   "hadith": "bukhari:6060",
+   "he": "5734",
+   "overlap": 0.714,
+   "score": 0.826
+  },
+  {
+   "hadith": "muslim:67.33",
+   "he": "5734",
+   "overlap": 0.714,
+   "score": 0.809
+  },
+  {
+   "hadith": "bukhari:2449",
+   "he": "5438",
+   "overlap": 0.231,
+   "score": 0.649
+  },
+  {
+   "hadith": "bukhari:528",
+   "he": "4968",
+   "overlap": 0.333,
+   "score": 0.81
+  },
+  {
+   "hadith": "bukhari:6247",
+   "he": "5659",
+   "overlap": 0.5,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:70",
+   "he": "3082",
+   "overlap": 0.562,
+   "score": 0.78
+  },
+  {
+   "hadith": "muslim:164.12",
+   "he": "6469",
+   "overlap": 0.375,
+   "score": 0.65
+  },
+  {
+   "hadith": "bukhari:4046",
+   "he": "3194",
+   "overlap": 0.75,
+   "score": 0.847
+  },
+  {
+   "hadith": "bukhari:2079",
+   "he": "66126",
+   "overlap": 0.583,
+   "score": 0.804
+  },
+  {
+   "hadith": "bukhari:403",
+   "he": "3009",
+   "overlap": 0.688,
+   "score": 0.795
+  },
+  {
+   "hadith": "bukhari:4491",
+   "he": "3009",
+   "overlap": 0.688,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:7251",
+   "he": "3009",
+   "overlap": 0.688,
+   "score": 0.796
+  },
+  {
+   "hadith": "bukhari:4830",
+   "he": "8284",
+   "overlap": 0.625,
+   "score": 0.781
+  },
+  {
+   "hadith": "bukhari:1258",
+   "he": "1751",
+   "overlap": 0.556,
+   "score": 0.835
+  },
+  {
+   "hadith": "muslim:36.10",
+   "he": "1751",
+   "overlap": 0.519,
+   "score": 0.731
+  },
+  {
+   "hadith": "bukhari:2766",
+   "he": "3331",
+   "overlap": 0.278,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:6857",
+   "he": "3331",
+   "overlap": 0.278,
+   "score": 0.831
+  },
+  {
+   "hadith": "muslim:145",
+   "he": "3331",
+   "overlap": 0.278,
+   "score": 0.727
+  },
+  {
+   "hadith": "bukhari:245",
+   "he": "3063",
+   "overlap": 0.667,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:3118",
+   "he": "5331",
+   "overlap": 0.5,
+   "score": 0.722
+  },
+  {
+   "hadith": "bukhari:3697",
+   "he": "65697",
+   "overlap": 0.7,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:5136",
+   "he": "6088",
+   "overlap": 0.75,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:64.21",
+   "he": "6088",
+   "overlap": 0.75,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:2654",
+   "he": "2941",
+   "overlap": 0.35,
+   "score": 0.796
+  },
+  {
+   "hadith": "bukhari:3603",
+   "he": "3156",
+   "overlap": 0.222,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:116.7",
+   "he": "4963",
+   "overlap": 0.375,
+   "score": 0.772
+  },
+  {
+   "hadith": "bukhari:5991",
+   "he": "3854",
+   "overlap": 0.667,
+   "score": 0.613
+  },
+  {
+   "hadith": "muslim:62.22",
+   "he": "3481",
+   "overlap": 0.2,
+   "score": 0.744
+  },
+  {
+   "hadith": "bukhari:7442",
+   "he": "8285",
+   "overlap": 0.763,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:2811",
+   "he": "3868",
+   "overlap": 0.4,
+   "score": 0.613
+  },
+  {
+   "hadith": "muslim:24.45",
+   "he": "3387",
+   "overlap": 0.667,
+   "score": 0.829
+  },
+  {
+   "hadith": "muslim:125.6",
+   "he": "5814",
+   "overlap": 0.333,
+   "score": 0.633
+  },
+  {
+   "hadith": "muslim:17.5",
+   "he": "3348",
+   "overlap": 0.286,
+   "score": 0.807
+  },
+  {
+   "hadith": "muslim:101.17",
+   "he": "4235",
+   "overlap": 0.333,
+   "score": 0.806
+  },
+  {
+   "hadith": "bukhari:7047",
+   "he": "6604",
+   "overlap": 0.606,
+   "score": 0.803
+  },
+  {
+   "hadith": "bukhari:3559",
+   "he": "5803",
+   "overlap": 0.286,
+   "score": 0.791
+  },
+  {
+   "hadith": "bukhari:735",
+   "he": "3095",
+   "overlap": 0.667,
+   "score": 0.835
+  },
+  {
+   "hadith": "muslim:186",
+   "he": "3138",
+   "overlap": 0.529,
+   "score": 0.75
+  },
+  {
+   "hadith": "muslim:92.23",
+   "he": "2990",
+   "overlap": 0.455,
+   "score": 0.831
+  },
+  {
+   "hadith": "bukhari:7045",
+   "he": "3285",
+   "overlap": 0.75,
+   "score": 0.826
+  },
+  {
+   "hadith": "bukhari:25",
+   "he": "4211",
+   "overlap": 0.438,
+   "score": 0.821
+  },
+  {
+   "hadith": "muslim:36",
+   "he": "4211",
+   "overlap": 0.375,
+   "score": 0.763
+  },
+  {
+   "hadith": "bukhari:6474",
+   "he": "3475",
+   "overlap": 0.2,
+   "score": 0.75
+  },
+  {
+   "hadith": "muslim:46.37",
+   "he": "4310",
+   "overlap": 0.517,
+   "score": 0.781
+  },
+  {
+   "hadith": "muslim:235.2",
+   "he": "3220",
+   "overlap": 0.75,
+   "score": 0.677
+  },
+  {
+   "hadith": "bukhari:5681",
+   "he": "66073",
+   "overlap": 0.444,
+   "score": 0.698
+  },
+  {
+   "hadith": "muslim:63.2",
+   "he": "3079",
+   "overlap": 0.333,
+   "score": 0.696
+  },
+  {
+   "hadith": "bukhari:4642",
+   "he": "3155",
+   "overlap": 0.545,
+   "score": 0.842
+  },
+  {
+   "hadith": "muslim:59.3",
+   "he": "3078",
+   "overlap": 0.278,
+   "score": 0.694
+  },
+  {
+   "hadith": "bukhari:6953",
+   "he": "66511",
+   "overlap": 0.25,
+   "score": 0.633
+  },
+  {
+   "hadith": "muslim:81.19",
+   "he": "66385",
+   "overlap": 0.762,
+   "score": 0.795
+  },
+  {
+   "hadith": "bukhari:1950",
+   "he": "65504",
+   "overlap": 0.625,
+   "score": 0.846
+  },
+  {
+   "hadith": "muslim:4.36",
+   "he": "5831",
+   "overlap": 0.769,
+   "score": 0.804
+  },
+  {
+   "hadith": "muslim:107.10",
+   "he": "65565",
+   "overlap": 0.333,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:2552",
+   "he": "66183",
+   "overlap": 0.7,
+   "score": 0.819
+  },
+  {
+   "hadith": "bukhari:908",
+   "he": "65744",
+   "overlap": 0.75,
+   "score": 0.711
+  },
+  {
+   "hadith": "muslim:89.24",
+   "he": "65812",
+   "overlap": 0.7,
+   "score": 0.767
+  },
+  {
+   "hadith": "muslim:6.64",
+   "he": "3355",
+   "overlap": 0.636,
+   "score": 0.791
+  },
+  {
+   "hadith": "bukhari:5894",
+   "he": "65808",
+   "overlap": 0.333,
+   "score": 0.848
+  },
+  {
+   "hadith": "muslim:9.65",
+   "he": "3718",
+   "overlap": 0.714,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:3567",
+   "he": "65810",
+   "overlap": 0.75,
+   "score": 0.766
+  },
+  {
+   "hadith": "muslim:99.32",
+   "he": "3053",
+   "overlap": 0.533,
+   "score": 0.687
+  },
+  {
+   "hadith": "muslim:40.7",
+   "he": "65767",
+   "overlap": 0.308,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:5688",
+   "he": "66076",
+   "overlap": 0.444,
+   "score": 0.739
+  },
+  {
+   "hadith": "muslim:37.50",
+   "he": "8312",
+   "overlap": 0.636,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:5684",
+   "he": "8300",
+   "overlap": 0.583,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:2175",
+   "he": "66127",
+   "overlap": 0.778,
+   "score": 0.745
+  },
+  {
+   "hadith": "bukhari:275",
+   "he": "65733",
+   "overlap": 0.524,
+   "score": 0.819
+  },
+  {
+   "hadith": "bukhari:6412",
+   "he": "5449",
+   "overlap": 0.714,
+   "score": 0.702
+  },
+  {
+   "hadith": "muslim:53.19",
+   "he": "58165",
+   "overlap": 0.429,
+   "score": 0.848
+  },
+  {
+   "hadith": "muslim:5.10",
+   "he": "10036",
+   "overlap": 0.5,
+   "score": 0.551
+  },
+  {
+   "hadith": "muslim:14.34",
+   "he": "65566",
+   "overlap": 0.333,
+   "score": 0.759
+  },
+  {
+   "hadith": "bukhari:5653",
+   "he": "66068",
+   "overlap": 0.286,
+   "score": 0.659
+  },
+  {
+   "hadith": "bukhari:844",
+   "he": "65102",
+   "overlap": 0.6,
+   "score": 0.806
+  },
+  {
+   "hadith": "muslim:88.42",
+   "he": "3219",
+   "overlap": 0.429,
+   "score": 0.696
+  },
+  {
+   "hadith": "bukhari:2518",
+   "he": "66235",
+   "overlap": 0.652,
+   "score": 0.838
+  },
+  {
+   "hadith": "bukhari:1412",
+   "he": "65142",
+   "overlap": 0.636,
+   "score": 0.787
+  },
+  {
+   "hadith": "muslim:1.3",
+   "he": "65004",
+   "overlap": 0.455,
+   "score": 0.831
+  },
+  {
+   "hadith": "muslim:293",
+   "he": "65114",
+   "overlap": 0.68,
+   "score": 0.836
+  },
+  {
+   "hadith": "muslim:37.56",
+   "he": "66228",
+   "overlap": 0.676,
+   "score": 0.786
+  },
+  {
+   "hadith": "bukhari:6120",
+   "he": "66523",
+   "overlap": 0.286,
+   "score": 0.651
+  },
+  {
+   "hadith": "bukhari:627",
+   "he": "65479",
+   "overlap": 0.667,
+   "score": 0.743
+  },
+  {
+   "hadith": "bukhari:6154",
+   "he": "66278",
+   "overlap": 0.25,
+   "score": 0.807
+  },
+  {
+   "hadith": "muslim:41.36",
+   "he": "66101",
+   "overlap": 0.5,
+   "score": 0.64
+  },
+  {
+   "hadith": "bukhari:6179",
+   "he": "66287",
+   "overlap": 0.429,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:3679",
+   "he": "65861",
+   "overlap": 0.346,
+   "score": 0.697
+  },
+  {
+   "hadith": "bukhari:82",
+   "he": "65841",
+   "overlap": 0.429,
+   "score": 0.824
+  },
+  {
+   "hadith": "muslim:1.37",
+   "he": "2945",
+   "overlap": 0.25,
+   "score": 0.746
+  },
+  {
+   "hadith": "bukhari:5678",
+   "he": "66070",
+   "overlap": 0.5,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:897",
+   "he": "65084",
+   "why": "no matn words"
+  },
+  {
+   "hadith": "muslim:314.2",
+   "he": "65088",
+   "overlap": 0.5,
+   "score": 0.708
+  },
+  {
+   "hadith": "muslim:286.2",
+   "he": "65411",
+   "overlap": 0.7,
+   "score": 0.717
+  },
+  {
+   "hadith": "muslim:10.4",
+   "he": "3013",
+   "overlap": 0.4,
+   "score": 0.678
+  },
+  {
+   "hadith": "muslim:454",
+   "he": "65685",
+   "overlap": 0.545,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:5534",
+   "he": "3127",
+   "overlap": 0.562,
+   "score": 0.833
+  },
+  {
+   "hadith": "muslim:146.23",
+   "he": "3127",
+   "overlap": 0.556,
+   "score": 0.847
+  },
+  {
+   "hadith": "bukhari:4",
+   "he": "66304",
+   "overlap": 0.6,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:56.10",
+   "he": "66527",
+   "overlap": 0.682,
+   "score": 0.837
+  },
+  {
+   "hadith": "bukhari:2759",
+   "he": "65291",
+   "overlap": 0.471,
+   "score": 0.778
+  },
+  {
+   "hadith": "bukhari:6943",
+   "he": "4246",
+   "overlap": 0.632,
+   "score": 0.837
+  },
+  {
+   "hadith": "muslim:31.40",
+   "he": "4318",
+   "overlap": 0.545,
+   "score": 0.717
+  },
+  {
+   "hadith": "bukhari:4330",
+   "he": "4458",
+   "overlap": 0.482,
+   "score": 0.849
+  },
+  {
+   "hadith": "muslim:14.58",
+   "he": "4308",
+   "overlap": 0.5,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:5995",
+   "he": "3358",
+   "overlap": 0.714,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:1415",
+   "he": "4245",
+   "overlap": 0.667,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:1358",
+   "he": "65195",
+   "overlap": 0.545,
+   "score": 0.639
+  },
+  {
+   "hadith": "muslim:22.47",
+   "he": "65195",
+   "overlap": 0.625,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:4699",
+   "he": "4206",
+   "overlap": 0.692,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:444",
+   "he": "65091",
+   "overlap": 0.6,
+   "score": 0.646
+  },
+  {
+   "hadith": "bukhari:2977",
+   "he": "65890",
+   "overlap": 0.667,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:1075",
+   "he": "65264",
+   "overlap": 0.5,
+   "score": 0.844
+  },
+  {
+   "hadith": "muslim:68.7",
+   "he": "65092",
+   "overlap": 0.409,
+   "score": 0.611
+  },
+  {
+   "hadith": "bukhari:7280",
+   "he": "4947",
+   "overlap": 0.333,
+   "score": 0.795
+  },
+  {
+   "hadith": "bukhari:735",
+   "he": "10907",
+   "overlap": 0.722,
+   "score": 0.835
+  },
+  {
+   "hadith": "muslim:172.12",
+   "he": "5911",
+   "overlap": 0.5,
+   "score": 0.79
+  },
+  {
+   "hadith": "bukhari:5373",
+   "he": "6103",
+   "overlap": 0.333,
+   "score": 0.727
+  },
+  {
+   "hadith": "bukhari:7116",
+   "he": "65140",
+   "overlap": 0.7,
+   "score": 0.825
+  },
+  {
+   "hadith": "muslim:149.8",
+   "he": "3704",
+   "overlap": 0.688,
+   "score": 0.806
+  },
+  {
+   "hadith": "bukhari:6952",
+   "he": "4236",
+   "overlap": 0.6,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:111.17",
+   "he": "6406",
+   "overlap": 0.562,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:5619",
+   "he": "4221",
+   "overlap": 0.667,
+   "score": 0.805
+  },
+  {
+   "hadith": "bukhari:1442",
+   "he": "3379",
+   "overlap": 0.692,
+   "score": 0.819
+  },
+  {
+   "hadith": "muslim:57.11",
+   "he": "3379",
+   "overlap": 0.692,
+   "score": 0.764
+  },
+  {
+   "hadith": "muslim:21.12",
+   "he": "4508",
+   "overlap": 0.714,
+   "score": 0.684
+  },
+  {
+   "hadith": "muslim:419",
+   "he": "4521",
+   "overlap": 0.375,
+   "score": 0.75
+  },
+  {
+   "hadith": "bukhari:1414",
+   "he": "3118",
+   "overlap": 0.389,
+   "score": 0.812
+  },
+  {
+   "hadith": "muslim:76.25",
+   "he": "3469",
+   "overlap": 0.333,
+   "score": 0.809
+  },
+  {
+   "hadith": "bukhari:1874",
+   "he": "3116",
+   "overlap": 0.667,
+   "score": 0.836
+  },
+  {
+   "hadith": "bukhari:79",
+   "he": "4233",
+   "overlap": 0.229,
+   "score": 0.827
+  },
+  {
+   "hadith": "muslim:15.59",
+   "he": "4233",
+   "overlap": 0.25,
+   "score": 0.798
+  },
+  {
+   "hadith": "muslim:19.26",
+   "he": "3004",
+   "overlap": 0.333,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:7146",
+   "he": "3004",
+   "overlap": 0.368,
+   "score": 0.782
+  },
+  {
+   "hadith": "muslim:34.45",
+   "he": "4244",
+   "overlap": 0.455,
+   "score": 0.778
+  },
+  {
+   "hadith": "muslim:10.29",
+   "he": "65987",
+   "overlap": 0.667,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:2402",
+   "he": "5838",
+   "overlap": 0.667,
+   "score": 0.811
+  },
+  {
+   "hadith": "muslim:36.47",
+   "he": "3354",
+   "overlap": 0.75,
+   "score": 0.685
+  },
+  {
+   "hadith": "bukhari:2463",
+   "he": "6094",
+   "overlap": 0.5,
+   "score": 0.837
+  },
+  {
+   "hadith": "bukhari:3270",
+   "he": "3714",
+   "overlap": 0.6,
+   "score": 0.836
+  },
+  {
+   "hadith": "muslim:205.4",
+   "he": "3714",
+   "overlap": 0.6,
+   "score": 0.786
+  },
+  {
+   "hadith": "muslim:41.16",
+   "he": "58127",
+   "overlap": 0.778,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:2076",
+   "he": "3716",
+   "overlap": 0.2,
+   "score": 0.719
+  },
+  {
+   "hadith": "bukhari:37",
+   "he": "65512",
+   "overlap": 0.6,
+   "score": 0.772
+  },
+  {
+   "hadith": "bukhari:1542",
+   "he": "4544",
+   "overlap": 0.778,
+   "score": 0.815
+  },
+  {
+   "hadith": "bukhari:5803",
+   "he": "4544",
+   "overlap": 0.737,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:103.22",
+   "he": "3037",
+   "overlap": 0.643,
+   "score": 0.843
+  },
+  {
+   "hadith": "bukhari:4731",
+   "he": "3038",
+   "overlap": 0.778,
+   "score": 0.794
+  },
+  {
+   "hadith": "bukhari:1986",
+   "he": "65521",
+   "overlap": 0.267,
+   "score": 0.685
+  },
+  {
+   "hadith": "muslim:78.26",
+   "he": "5796",
+   "overlap": 0.25,
+   "score": 0.725
+  },
+  {
+   "hadith": "muslim:54.21",
+   "he": "2994",
+   "overlap": 0.2,
+   "score": 0.788
+  },
+  {
+   "hadith": "muslim:116.13",
+   "he": "6039",
+   "overlap": 0.696,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:6156",
+   "he": "65962",
+   "overlap": 0.654,
+   "score": 0.685
+  },
+  {
+   "hadith": "bukhari:1145",
+   "he": "65721",
+   "overlap": 0.733,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:4860",
+   "he": "6379",
+   "overlap": 0.5,
+   "score": 0.78
+  },
+  {
+   "hadith": "bukhari:2262",
+   "he": "6219",
+   "overlap": 0.286,
+   "score": 0.822
+  },
+  {
+   "hadith": "muslim:21.44",
+   "he": "65802",
+   "overlap": 0.627,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:4373",
+   "he": "65802",
+   "overlap": 0.688,
+   "score": 0.726
+  },
+  {
+   "hadith": "bukhari:5953",
+   "he": "66108",
+   "overlap": 0.375,
+   "score": 0.598
+  },
+  {
+   "hadith": "muslim:101.18",
+   "he": "66108",
+   "overlap": 0.333,
+   "score": 0.615
+  },
+  {
+   "hadith": "bukhari:4826",
+   "he": "66284",
+   "overlap": 0.375,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:3604",
+   "he": "65710",
+   "overlap": 0.333,
+   "score": 0.615
+  },
+  {
+   "hadith": "muslim:74.29",
+   "he": "65710",
+   "overlap": 0.571,
+   "score": 0.619
+  },
+  {
+   "hadith": "muslim:265.5",
+   "he": "65448",
+   "overlap": 0.6,
+   "score": 0.818
+  },
+  {
+   "hadith": "bukhari:1199",
+   "he": "65471",
+   "overlap": 0.5,
+   "score": 0.614
+  },
+  {
+   "hadith": "muslim:34.6",
+   "he": "65471",
+   "overlap": 0.75,
+   "score": 0.675
+  },
+  {
+   "hadith": "bukhari:6120",
+   "he": "4559",
+   "overlap": 0.286,
+   "score": 0.73
+  },
+  {
+   "hadith": "bukhari:3276",
+   "he": "65013",
+   "overlap": 0.4,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:953",
+   "he": "65481",
+   "overlap": 0.556,
+   "score": 0.582
+  },
+  {
+   "hadith": "muslim:64.36",
+   "he": "66088",
+   "overlap": 0.5,
+   "score": 0.706
+  },
+  {
+   "hadith": "bukhari:3642",
+   "he": "65829",
+   "overlap": 0.29,
+   "score": 0.68
+  },
+  {
+   "hadith": "muslim:4.78",
+   "he": "65144",
+   "overlap": 0.5,
+   "score": 0.718
+  },
+  {
+   "hadith": "muslim:14.4",
+   "he": "10115",
+   "overlap": 0.308,
+   "score": 0.638
+  },
+  {
+   "hadith": "bukhari:2222",
+   "he": "65025",
+   "overlap": 0.333,
+   "score": 0.805
+  },
+  {
+   "hadith": "muslim:242",
+   "he": "65025",
+   "overlap": 0.333,
+   "score": 0.719
+  },
+  {
+   "hadith": "muslim:42.32",
+   "he": "5370",
+   "overlap": 0.333,
+   "score": 0.633
+  },
+  {
+   "hadith": "bukhari:3618",
+   "he": "65834",
+   "overlap": 0.6,
+   "score": 0.815
+  },
+  {
+   "hadith": "bukhari:6630",
+   "he": "65834",
+   "overlap": 0.6,
+   "score": 0.816
+  },
+  {
+   "hadith": "bukhari:2083",
+   "he": "66121",
+   "overlap": 0.5,
+   "score": 0.847
+  },
+  {
+   "hadith": "muslim:9.12",
+   "he": "65548",
+   "overlap": 0.5,
+   "score": 0.732
+  },
+  {
+   "hadith": "bukhari:3303",
+   "he": "66116",
+   "overlap": 0.467,
+   "score": 0.7
+  },
+  {
+   "hadith": "muslim:92",
+   "he": "65708",
+   "overlap": 0.6,
+   "score": 0.677
+  },
+  {
+   "hadith": "muslim:16.57",
+   "he": "65038",
+   "overlap": 0.75,
+   "score": 0.696
+  },
+  {
+   "hadith": "bukhari:3140",
+   "he": "65826",
+   "overlap": 0.467,
+   "score": 0.65
+  },
+  {
+   "hadith": "bukhari:34",
+   "he": "65124",
+   "overlap": 0.286,
+   "score": 0.618
+  },
+  {
+   "hadith": "muslim:106",
+   "he": "65124",
+   "overlap": 0.357,
+   "score": 0.667
+  },
+  {
+   "hadith": "muslim:56.35",
+   "he": "65015",
+   "overlap": 0.769,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:2111",
+   "he": "66123",
+   "overlap": 0.429,
+   "score": 0.836
+  },
+  {
+   "hadith": "muslim:73.22",
+   "he": "58259",
+   "overlap": 0.5,
+   "score": 0.775
+  },
+  {
+   "hadith": "muslim:42.35",
+   "he": "66081",
+   "overlap": 0.714,
+   "score": 0.706
+  },
+  {
+   "hadith": "muslim:10.49",
+   "he": "66285",
+   "overlap": 0.5,
+   "score": 0.69
+  },
+  {
+   "hadith": "muslim:11.4",
+   "he": "65087",
+   "overlap": 0.632,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:2387",
+   "he": "66149",
+   "overlap": 0.667,
+   "score": 0.757
+  },
+  {
+   "hadith": "bukhari:4073",
+   "he": "66337",
+   "overlap": 0.571,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:99.24",
+   "he": "66032",
+   "overlap": 0.786,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:66.30",
+   "he": "4969",
+   "overlap": 0.3,
+   "score": 0.789
+  },
+  {
+   "hadith": "bukhari:6498",
+   "he": "66265",
+   "overlap": 0.714,
+   "score": 0.769
+  },
+  {
+   "hadith": "bukhari:4154",
+   "he": "65786",
+   "overlap": 0.6,
+   "score": 0.775
+  },
+  {
+   "hadith": "bukhari:2340",
+   "he": "66162",
+   "overlap": 0.4,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:2882",
+   "he": "65887",
+   "overlap": 0.5,
+   "score": 0.848
+  },
+  {
+   "hadith": "bukhari:4063",
+   "he": "65846",
+   "overlap": 0.667,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:1082",
+   "he": "65539",
+   "overlap": 0.778,
+   "score": 0.809
+  },
+  {
+   "hadith": "muslim:46",
+   "he": "3417",
+   "overlap": 0.278,
+   "score": 0.63
+  },
+  {
+   "hadith": "muslim:31.39",
+   "he": "5507",
+   "overlap": 0.5,
+   "score": 0.622
+  },
+  {
+   "hadith": "bukhari:3445",
+   "he": "3406",
+   "overlap": 0.375,
+   "score": 0.693
+  },
+  {
+   "hadith": "muslim:39",
+   "he": "3410",
+   "overlap": 0.636,
+   "score": 0.836
+  },
+  {
+   "hadith": "bukhari:3992",
+   "he": "4925",
+   "overlap": 0.5,
+   "score": 0.831
+  },
+  {
+   "hadith": "muslim:19.45",
+   "he": "4970",
+   "overlap": 0.75,
+   "score": 0.807
+  },
+  {
+   "hadith": "bukhari:2892",
+   "he": "2967",
+   "overlap": 0.364,
+   "score": 0.838
+  },
+  {
+   "hadith": "muslim:38.4",
+   "he": "65099",
+   "overlap": 0.552,
+   "score": 0.786
+  },
+  {
+   "hadith": "bukhari:2486",
+   "he": "5543",
+   "overlap": 0.467,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:167.17",
+   "he": "5543",
+   "overlap": 0.467,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:25.52",
+   "he": "5365",
+   "overlap": 0.364,
+   "score": 0.734
+  },
+  {
+   "hadith": "muslim:172",
+   "he": "5910",
+   "overlap": 0.571,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:6064",
+   "he": "5332",
+   "overlap": 0.462,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:290.2",
+   "he": "11297",
+   "overlap": 0.783,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:13.47",
+   "he": "5347",
+   "overlap": 0.4,
+   "score": 0.727
+  },
+  {
+   "hadith": "muslim:62.22",
+   "he": "66190",
+   "overlap": 0.4,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:7038",
+   "he": "66094",
+   "overlap": 0.692,
+   "score": 0.769
+  },
+  {
+   "hadith": "bukhari:2408",
+   "he": "65990",
+   "overlap": 0.667,
+   "score": 0.806
+  },
+  {
+   "hadith": "muslim:104.16",
+   "he": "65996",
+   "overlap": 0.75,
+   "score": 0.68
+  },
+  {
+   "hadith": "bukhari:2522",
+   "he": "2992",
+   "overlap": 0.636,
+   "score": 0.8
+  },
+  {
+   "hadith": "muslim:133",
+   "he": "10572",
+   "overlap": 0.733,
+   "score": 0.78
+  },
+  {
+   "hadith": "muslim:35.8",
+   "he": "5204",
+   "overlap": 0.769,
+   "score": 0.846
+  },
+  {
+   "hadith": "bukhari:3244",
+   "he": "10404",
+   "overlap": 0.778,
+   "score": 0.792
+  },
+  {
+   "hadith": "muslim:52.3",
+   "he": "65371",
+   "overlap": 0.667,
+   "score": 0.833
+  },
+  {
+   "hadith": "bukhari:4507",
+   "he": "65271",
+   "overlap": 0.786,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:1145",
+   "he": "10412",
+   "overlap": 0.4,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:4118",
+   "he": "10557",
+   "overlap": 0.75,
+   "score": 0.83
+  },
+  {
+   "hadith": "bukhari:4950",
+   "he": "65351",
+   "overlap": 0.545,
+   "score": 0.764
+  },
+  {
+   "hadith": "muslim:54.36",
+   "he": "5932",
+   "overlap": 0.286,
+   "score": 0.75
+  },
+  {
+   "hadith": "muslim:290.5",
+   "he": "10623",
+   "overlap": 0.571,
+   "score": 0.837
+  },
+  {
+   "hadith": "muslim:29.19",
+   "he": "66133",
+   "overlap": 0.429,
+   "score": 0.718
+  },
+  {
+   "hadith": "muslim:3.36",
+   "he": "5933",
+   "overlap": 0.454,
+   "score": 0.822
+  },
+  {
+   "hadith": "bukhari:17",
+   "he": "65695",
+   "overlap": 0.75,
+   "score": 0.64
+  },
+  {
+   "hadith": "bukhari:3012",
+   "he": "65889",
+   "overlap": 0.231,
+   "score": 0.716
+  },
+  {
+   "hadith": "bukhari:743",
+   "he": "66403",
+   "overlap": 0.571,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:2321",
+   "he": "66168",
+   "overlap": 0.333,
+   "score": 0.816
+  },
+  {
+   "hadith": "muslim:34.9",
+   "he": "65759",
+   "overlap": 0.375,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:296",
+   "he": "65367",
+   "overlap": 0.6,
+   "score": 0.725
+  },
+  {
+   "hadith": "muslim:72.9",
+   "he": "65556",
+   "overlap": 0.5,
+   "score": 0.808
+  },
+  {
+   "hadith": "muslim:140.8",
+   "he": "65649",
+   "overlap": 0.667,
+   "score": 0.667
+  },
+  {
+   "hadith": "bukhari:7311",
+   "he": "65879",
+   "overlap": 0.667,
+   "score": 0.793
+  },
+  {
+   "hadith": "bukhari:750",
+   "he": "10883",
+   "overlap": 0.333,
+   "score": 0.75
+  },
+  {
+   "hadith": "bukhari:3219",
+   "he": "65233",
+   "overlap": 0.667,
+   "score": 0.694
+  },
+  {
+   "hadith": "bukhari:3372",
+   "he": "66295",
+   "overlap": 0.722,
+   "score": 0.826
+  },
+  {
+   "hadith": "muslim:238",
+   "he": "66295",
+   "overlap": 0.684,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:152.16",
+   "he": "66295",
+   "overlap": 0.684,
+   "score": 0.826
+  },
+  {
+   "hadith": "bukhari:7143",
+   "he": "66187",
+   "overlap": 0.455,
+   "score": 0.824
+  },
+  {
+   "hadith": "bukhari:7426",
+   "he": "5141",
+   "overlap": 0.667,
+   "score": 0.784
+  },
+  {
+   "hadith": "muslim:83.26",
+   "he": "5141",
+   "overlap": 0.75,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:373",
+   "he": "10882",
+   "overlap": 0.28,
+   "score": 0.804
+  },
+  {
+   "hadith": "bukhari:391",
+   "he": "65426",
+   "overlap": 0.636,
+   "score": 0.762
+  },
+  {
+   "hadith": "bukhari:2354",
+   "he": "66166",
+   "overlap": 0.5,
+   "score": 0.733
+  },
+  {
+   "hadith": "bukhari:2359",
+   "he": "66167",
+   "overlap": 0.742,
+   "score": 0.728
+  },
+  {
+   "hadith": "bukhari:1335",
+   "he": "65559",
+   "overlap": 0.571,
+   "score": 0.732
+  },
+  {
+   "hadith": "muslim:24.31",
+   "he": "66037",
+   "overlap": 0.4,
+   "score": 0.744
+  },
+  {
+   "hadith": "bukhari:3532",
+   "he": "10860",
+   "overlap": 0.769,
+   "score": 0.822
+  },
+  {
+   "hadith": "bukhari:5473",
+   "he": "66013",
+   "overlap": 0.714,
+   "score": 0.812
+  },
+  {
+   "hadith": "bukhari:970",
+   "he": "65651",
+   "overlap": 0.692,
+   "score": 0.845
+  },
+  {
+   "hadith": "bukhari:1182",
+   "he": "11249",
+   "overlap": 0.286,
+   "score": 0.625
+  },
+  {
+   "hadith": "bukhari:4388",
+   "he": "65862",
+   "overlap": 0.364,
+   "score": 0.68
+  },
+  {
+   "hadith": "bukhari:1308",
+   "he": "65569",
+   "overlap": 0.75,
+   "score": 0.79
+  },
+  {
+   "hadith": "bukhari:1798",
+   "he": "65543",
+   "overlap": 0.5,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:5032",
+   "he": "10850",
+   "overlap": 0.545,
+   "score": 0.795
+  },
+  {
+   "hadith": "bukhari:4018",
+   "he": "66332",
+   "overlap": 0.615,
+   "score": 0.815
+  },
+  {
+   "hadith": "bukhari:1520",
+   "he": "2759",
+   "overlap": 0.333,
+   "score": 0.78
+  },
+  {
+   "hadith": "bukhari:4497",
+   "he": "3419",
+   "overlap": 0.75,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:2117",
+   "he": "66125",
+   "overlap": 0.5,
+   "score": 0.818
+  },
+  {
+   "hadith": "bukhari:6964",
+   "he": "66125",
+   "overlap": 0.5,
+   "score": 0.82
+  },
+  {
+   "hadith": "bukhari:1390",
+   "he": "5379",
+   "overlap": 0.667,
+   "score": 0.795
+  },
+  {
+   "hadith": "muslim:19.5",
+   "he": "5379",
+   "overlap": 0.562,
+   "score": 0.78
+  },
+  {
+   "hadith": "bukhari:214",
+   "he": "65080",
+   "overlap": 0.375,
+   "score": 0.824
+  },
+  {
+   "hadith": "muslim:3",
+   "he": "65043",
+   "overlap": 0.5,
+   "score": 0.691
+  },
+  {
+   "hadith": "bukhari:823",
+   "he": "10931",
+   "overlap": 0.5,
+   "score": 0.844
+  },
+  {
+   "hadith": "bukhari:4981",
+   "he": "65231",
+   "overlap": 0.769,
+   "score": 0.828
+  },
+  {
+   "hadith": "muslim:55.43",
+   "he": "11227",
+   "overlap": 0.556,
+   "score": 0.808
+  },
+  {
+   "hadith": "muslim:79.7",
+   "he": "11280",
+   "overlap": 0.5,
+   "score": 0.824
+  },
+  {
+   "hadith": "muslim:252.4",
+   "he": "10851",
+   "overlap": 0.433,
+   "score": 0.796
+  },
+  {
+   "hadith": "muslim:265.2",
+   "he": "10870",
+   "overlap": 0.75,
+   "score": 0.808
+  },
+  {
+   "hadith": "bukhari:5447",
+   "he": "66003",
+   "overlap": 0.5,
+   "score": 0.75
+  },
+  {
+   "hadith": "muslim:17.69",
+   "he": "65019",
+   "overlap": 0.286,
+   "score": 0.683
+  },
+  {
+   "hadith": "bukhari:6862",
+   "he": "66203",
+   "overlap": 0.6,
+   "score": 0.758
+  },
+  {
+   "hadith": "muslim:44.42",
+   "he": "65529",
+   "overlap": 0.625,
+   "score": 0.73
+  },
+  {
+   "hadith": "muslim:22.9",
+   "he": "65752",
+   "overlap": 0.583,
+   "score": 0.83
+  },
+  {
+   "hadith": "muslim:3.13",
+   "he": "65772",
+   "overlap": 0.559,
+   "score": 0.701
+  },
+  {
+   "hadith": "bukhari:6502",
+   "he": "66534",
+   "overlap": 0.361,
+   "score": 0.757
+  },
+  {
+   "hadith": "bukhari:2868",
+   "he": "2934",
+   "overlap": 0.529,
+   "score": 0.803
+  },
+  {
+   "hadith": "bukhari:481",
+   "he": "66266",
+   "overlap": 0.571,
+   "score": 0.679
+  },
+  {
+   "hadith": "bukhari:3768",
+   "he": "11178",
+   "overlap": 0.667,
+   "score": 0.841
+  },
+  {
+   "hadith": "bukhari:1140",
+   "he": "11269",
+   "overlap": 0.778,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:6304",
+   "he": "65909",
+   "overlap": 0.75,
+   "score": 0.828
+  },
+  {
+   "hadith": "muslim:235",
+   "he": "66194",
+   "overlap": 0.688,
+   "score": 0.652
+  },
+  {
+   "hadith": "bukhari:4613",
+   "he": "64672",
+   "overlap": 0.75,
+   "score": 0.842
+  },
+  {
+   "hadith": "bukhari:2736",
+   "he": "64673",
+   "overlap": 0.429,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:1407",
+   "he": "66376",
+   "overlap": 0.636,
+   "score": 0.655
+  },
+  {
+   "hadith": "bukhari:6523",
+   "he": "65068",
+   "overlap": 0.714,
+   "score": 0.845
+  },
+  {
+   "hadith": "muslim:54.38",
+   "he": "65068",
+   "overlap": 0.643,
+   "score": 0.769
+  },
+  {
+   "hadith": "bukhari:4760",
+   "he": "65068",
+   "overlap": 0.714,
+   "score": 0.816
+  },
+  {
+   "hadith": "muslim:1.16",
+   "he": "10107",
+   "overlap": 0.5,
+   "score": 0.735
+  },
+  {
+   "hadith": "muslim:131",
+   "he": "65844",
+   "overlap": 0.6,
+   "score": 0.84
+  },
+  {
+   "hadith": "muslim:1.3",
+   "he": "66526",
+   "overlap": 0.455,
+   "score": 0.783
+  },
+  {
+   "hadith": "bukhari:3431",
+   "he": "10994",
+   "overlap": 0.786,
+   "score": 0.84
+  },
+  {
+   "hadith": "bukhari:3482",
+   "he": "58193",
+   "overlap": 0.714,
+   "score": 0.839
+  },
+  {
+   "hadith": "bukhari:3434",
+   "he": "65957",
+   "overlap": 0.545,
+   "score": 0.772
+  },
+  {
+   "hadith": "muslim:56.17",
+   "he": "6046",
+   "overlap": 0.5,
+   "score": 0.781
+  },
+  {
+   "hadith": "muslim:111.27",
+   "he": "6338",
+   "overlap": 0.727,
+   "score": 0.789
+  },
+  {
+   "hadith": "muslim:154.11",
+   "he": "6392",
+   "overlap": 0.636,
+   "score": 0.814
+  },
+  {
+   "hadith": "bukhari:6696",
+   "he": "65935",
+   "overlap": 0.25,
+   "score": 0.8
+  },
+  {
+   "hadith": "bukhari:141",
+   "he": "65955",
+   "overlap": 0.636,
+   "score": 0.769
+  },
+  {
+   "hadith": "muslim:5.8",
+   "he": "65833",
+   "overlap": 0.5,
+   "score": 0.814
+  },
+  {
+   "hadith": "bukhari:2739",
+   "he": "65821",
+   "overlap": 0.636,
+   "score": 0.792
+  },
+  {
+   "hadith": "bukhari:2557",
+   "he": "58192",
+   "overlap": 0.273,
+   "score": 0.789
+  },
+  {
+   "hadith": "bukhari:5195",
+   "he": "65954",
+   "overlap": 0.476,
+   "score": 0.777
+  }
+ ]
+}

@@ -112,7 +112,7 @@ public class SettingsActivity extends BaseActivity {
         aboutCard.addView(settingRow(getString(R.string.about), versionName(), v -> showAbout()));
         if (com.elaraby.hadith.net.Updater.enabled()) {
             aboutCard.addView(Ui.divider(this));
-            aboutCard.addView(settingRow(getString(R.string.update_title), null,
+            aboutCard.addView(settingRow(getString(R.string.update_title), versionWithCode(),
                     v -> checkUpdate()));
         }
         body.addView(aboutCard);
@@ -167,74 +167,26 @@ public class SettingsActivity extends BaseActivity {
                 Toast.makeText(this, R.string.update_latest, Toast.LENGTH_SHORT).show();
                 return;
             }
-            new AlertDialog.Builder(this)
-                    .setTitle(R.string.update_available)
-                    .setMessage(getString(R.string.update_message, info.versionName))
-                    .setPositiveButton(R.string.update_now, (d, w) -> downloadUpdate(info))
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+            com.elaraby.hadith.net.Updater.promptAndInstall(this, info);
         });
-    }
-
-    private void downloadUpdate(com.elaraby.hadith.net.Updater.Info info) {
-        final AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.update_available)
-                .setMessage(getString(R.string.update_downloading, 0))
-                .setCancelable(false)
-                .setNegativeButton(R.string.cancel, null)
-                .create();
-        dialog.show();
-        com.elaraby.hadith.net.Updater.download(this, info, new com.elaraby.hadith.net.Updater.DownloadCallback() {
-            @Override public void onProgress(int percent) {
-                if (percent == com.elaraby.hadith.net.Updater.PROGRESS_RETRY) {
-                    dialog.setMessage(getString(R.string.update_reconnecting));
-                } else if (percent >= 0) {
-                    dialog.setMessage(getString(R.string.update_downloading, percent));
-                }
-            }
-
-            @Override public void onDone(java.io.File apk, String error) {
-                if (isFinishing()) return;
-                dialog.dismiss();
-                if (error != null || apk == null) {
-                    // the updater reports a cause, never a raw system message
-                    new AlertDialog.Builder(SettingsActivity.this)
-                            .setTitle(R.string.update_available)
-                            .setMessage(updateErrorText(error))
-                            .setPositiveButton(R.string.update_retry, (d2, w2) -> downloadUpdate(info))
-                            .setNegativeButton(R.string.cancel, null)
-                            .show();
-                    return;
-                }
-                if (!com.elaraby.hadith.net.Updater.canInstall(SettingsActivity.this)) {
-                    pendingApk = apk;
-                    Toast.makeText(SettingsActivity.this, R.string.update_perm, Toast.LENGTH_LONG).show();
-                    com.elaraby.hadith.net.Updater.askInstallPermission(SettingsActivity.this);
-                    return;
-                }
-                com.elaraby.hadith.net.Updater.install(SettingsActivity.this, apk);
-            }
-        });
-    }
-
-    /** Turns the updater's cause into something he can act on, in Arabic. */
-    private String updateErrorText(String error) {
-        if (error == null) return getString(R.string.update_err_net);
-        switch (error) {
-            case com.elaraby.hadith.net.Updater.ERR_HTTP:
-                return getString(R.string.update_err_http);
-            case com.elaraby.hadith.net.Updater.ERR_SHA:
-                return getString(R.string.update_err_sha);
-            case com.elaraby.hadith.net.Updater.ERR_SPACE:
-                return getString(R.string.update_err_space);
-            case com.elaraby.hadith.net.Updater.ERR_FILE:
-                return getString(R.string.update_err_file);
-            default:
-                return getString(R.string.update_err_net);
-        }
     }
 
     /** The version as the screen shows it: Arabic-Indic digits, like every other number. */
+    /** «0.7.0 (18)» in Arabic-Indic digits: what he is on, shown beside the check row. */
+    private String versionWithCode() {
+        try {
+            android.content.pm.PackageInfo pi =
+                    getPackageManager().getPackageInfo(getPackageName(), 0);
+            String v = pi.versionName == null ? "" : pi.versionName;
+            if (Build.VERSION.SDK_INT >= 28) {
+                return PrayerTimes.digits(v) + " (" + PrayerTimes.digits(String.valueOf(pi.getLongVersionCode())) + ")";
+            }
+            return PrayerTimes.digits(v) + " (" + PrayerTimes.digits(String.valueOf(pi.versionCode)) + ")";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private String versionName() {
         try {
             return PrayerTimes.digits(getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
@@ -775,18 +727,9 @@ public class SettingsActivity extends BaseActivity {
         }
     }
 
-    /** an apk that is downloaded and waiting for the install permission to be switched on */
-    private java.io.File pendingApk;
-
     @Override
     protected void onResume() {
         super.onResume();
         rebuildNotifications();
-        if (pendingApk != null && pendingApk.exists()
-                && com.elaraby.hadith.net.Updater.canInstall(this)) {
-            java.io.File apk = pendingApk;
-            pendingApk = null;
-            com.elaraby.hadith.net.Updater.install(this, apk);
-        }
     }
 }

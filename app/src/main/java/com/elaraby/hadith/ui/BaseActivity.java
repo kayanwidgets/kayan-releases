@@ -40,6 +40,9 @@ public abstract class BaseActivity extends Activity {
             boundMode = now;
             recreate();
         }
+        // a downloaded update waiting for «تثبيت التطبيقات من مصادر غير معروفة»:
+        // once that switch is on, the installer opens on whatever screen he comes back to
+        com.elaraby.hadith.net.Updater.resumePending(this);
     }
 
     protected void forceRtl() {

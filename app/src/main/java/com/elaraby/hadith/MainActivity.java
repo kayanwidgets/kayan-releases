@@ -32,6 +32,8 @@ public class MainActivity extends BaseActivity {
         }
         setScreen(build(), true);
         askCityOnce();
+        // once a day at most, off the main thread, and silent unless there is a newer build
+        com.elaraby.hadith.net.Updater.autoCheck(this);
     }
 
     /**

@@ -1,13 +1,18 @@
 package com.elaraby.hadith.net;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.widget.Toast;
+
+import com.elaraby.hadith.R;
 
 import org.json.JSONObject;
 
@@ -26,7 +31,7 @@ import java.security.MessageDigest;
 /**
  * The self updater: ask a small JSON for the newest release, compare version codes, download
  * the APK with resume, check its sha256, then hand it to the system installer.
- * Nothing here runs unless MANIFEST_URL points at a real manifest.
+ * Nothing here runs unless MANIFEST_URLS points at a real manifest.
  */
 public final class Updater {
 
@@ -38,8 +43,16 @@ public final class Updater {
      * repository, so it protects against a corrupted or truncated download, not against the
      * repository itself being changed by whoever controls it.
      */
-    public static final String MANIFEST_URL =
-            "https://raw.githubusercontent.com/kayanwidgets/kayan-releases/main/hadith/update.json";
+    /**
+     * Two addresses for the same small file, tried in order. The site is the fast one; the raw
+     * file on the repo's main branch is the same manifest and stays reachable if the site ever
+     * stops serving. Either one alone would leave a single point of failure in the only path
+     * this app has for updating itself.
+     */
+    public static final String[] MANIFEST_URLS = {
+            "https://kayanwidgets.github.io/kayan-releases/update.json",
+            "https://raw.githubusercontent.com/kayanwidgets/kayan-releases/main/hadith/update.json"
+    };
 
     public static final class Info {
         public int versionCode;
@@ -64,7 +77,7 @@ public final class Updater {
     }
 
     public static boolean enabled() {
-        return MANIFEST_URL != null && MANIFEST_URL.startsWith("https://");
+        return MANIFEST_URLS.length > 0 && MANIFEST_URLS[0].startsWith("https://");
     }
 
     public static int currentVersionCode(Context c) {
@@ -80,10 +93,14 @@ public final class Updater {
         new Thread(() -> {
             Info info = null;
             String error = null;
-            try {
-                info = fetch(MANIFEST_URL);
-            } catch (Exception e) {
-                error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            for (String manifest : MANIFEST_URLS) {
+                try {
+                    info = fetch(manifest);
+                    error = null;
+                    break;
+                } catch (Exception e) {
+                    error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                }
             }
             final Info fi = info;
             final String fe = error;
@@ -294,6 +311,117 @@ public final class Updater {
         i.setDataAndType(uri, "application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         a.startActivity(i);
+    }
+
+    /** One check a day is enough: a launch must not turn into a request to GitHub. */
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+    private static final String PREFS = "settings";
+    private static final String KEY_CHECKED = "update_checked_at";
+
+    /** An APK already downloaded and waiting for the install permission to be switched on. */
+    private static File pendingApk;
+
+    /**
+     * The quiet launch check: at most once a day, off the main thread, and it says nothing at
+     * all when there is no update or no connection. Only a newer version earns a dialog.
+     */
+    public static void autoCheck(final Activity a) {
+        if (!enabled() || a == null) return;
+        final SharedPreferences p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long last = p.getLong(KEY_CHECKED, 0L);
+        if (last > 0 && now - last < DAY_MS && now >= last) return;
+        p.edit().putLong(KEY_CHECKED, now).apply();
+        final Activity host = a;
+        check(host.getApplicationContext(), (info, error) -> {
+            if (error != null || info == null) return;              // silent: nothing to say
+            if (info.versionCode <= currentVersionCode(host)) return;
+            if (host.isFinishing() || host.isDestroyed()) return;
+            promptAndInstall(host, info);
+        });
+    }
+
+    /** a newer version on the server: ask, then download and install */
+    public static void promptAndInstall(final Activity a, final Info info) {
+        if (a == null || a.isFinishing()) return;
+        new AlertDialog.Builder(a)
+                .setTitle(R.string.update_available)
+                .setMessage(a.getString(R.string.update_message, info.versionName))
+                .setPositiveButton(R.string.update_now, (d, w) -> downloadAndInstall(a, info))
+                .setNegativeButton(R.string.update_later, null)
+                .show();
+    }
+
+    private static void downloadAndInstall(final Activity a, final Info info) {
+        final AlertDialog dialog = new AlertDialog.Builder(a)
+                .setTitle(R.string.update_available)
+                .setMessage(a.getString(R.string.update_downloading, 0))
+                .setCancelable(false)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.show();
+        download(a, info, new DownloadCallback() {
+            @Override public void onProgress(int percent) {
+                if (a.isFinishing()) return;
+                if (percent == PROGRESS_RETRY) {
+                    dialog.setMessage(a.getString(R.string.update_reconnecting));
+                } else if (percent >= 0) {
+                    dialog.setMessage(a.getString(R.string.update_downloading, percent));
+                }
+            }
+
+            @Override public void onDone(File apk, String error) {
+                if (a.isFinishing()) return;
+                dialog.dismiss();
+                if (error != null || apk == null) {
+                    new AlertDialog.Builder(a)
+                            .setTitle(R.string.update_available)
+                            .setMessage(errorText(a, error))
+                            .setPositiveButton(R.string.update_retry, (d2, w2) -> downloadAndInstall(a, info))
+                            .setNegativeButton(R.string.cancel, null)
+                            .show();
+                    return;
+                }
+                if (!canInstall(a)) {
+                    // the system will not take the APK yet: send him to that row, keep the file
+                    pendingApk = apk;
+                    Toast.makeText(a, R.string.update_perm, Toast.LENGTH_LONG).show();
+                    askInstallPermission(a);
+                    return;
+                }
+                install(a, apk);
+            }
+        });
+    }
+
+    /** Called from every screen's onResume: finishes an install whose permission was just granted. */
+    public static void resumePending(Activity a) {
+        if (pendingApk == null || a == null || a.isFinishing()) return;
+        if (!pendingApk.exists()) {
+            pendingApk = null;
+            return;
+        }
+        if (!canInstall(a)) return;
+        File apk = pendingApk;
+        pendingApk = null;
+        install(a, apk);
+    }
+
+    /** Turns the updater's cause into something he can act on, in Arabic. */
+    public static String errorText(Activity a, String error) {
+        if (error == null) return a.getString(R.string.update_err_net);
+        switch (error) {
+            case ERR_HTTP:
+                return a.getString(R.string.update_err_http);
+            case ERR_SHA:
+                return a.getString(R.string.update_err_sha);
+            case ERR_SPACE:
+                return a.getString(R.string.update_err_space);
+            case ERR_FILE:
+                return a.getString(R.string.update_err_file);
+            default:
+                return a.getString(R.string.update_err_net);
+        }
     }
 
     private static String sha256(File f) throws Exception {

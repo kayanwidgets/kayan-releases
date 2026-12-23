@@ -152,13 +152,14 @@
     <string name="bubble_permission">التطبيق محتاج إذن «العرض فوق التطبيقات التانية» عشان الفقاعة تبان.</string>
     <string name="bubble_tile">الفقاعة العائمة</string>
     <string name="widget_desc">حديث اليوم على الشاشة الرئيسية</string>
-    <string name="update_title">التحديث الذاتي</string>
+    <string name="update_title">التحقق من التحديثات</string>
     <string name="update_checking">بيدوّر على تحديث…</string>
     <string name="update_latest">أنت على آخر إصدار</string>
     <string name="update_failed">مش قادر يوصل للسيرفر، جرّب تاني بعد شوية</string>
     <string name="update_available">فيه إصدار جديد</string>
     <string name="update_message">الإصدار %1$s نزل. تحب تنزّله دلوقتي؟</string>
     <string name="update_now">نزّل</string>
+    <string name="update_later">بعدين</string>
     <string name="update_downloading">بينزّل… %1$d٪</string>
     <string name="update_error">التنزيل وقف: %1$s</string>
     <string name="update_retry">حاول تاني</string>

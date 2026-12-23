@@ -95,6 +95,8 @@
     <string name="books">الكتب</string>
     <string name="chapters">الأبواب</string>
     <string name="bab_untitled">باب بلا عنوان في المصدر</string>
+    <string name="bab_untitled_short">باب</string>
+    <string name="bab_untitled_note">بلا عنوان في المصدر</string>
     <string name="hadiths">الأحاديث</string>
     <string name="notif_channel">تذكيرات الأحاديث وأوقات الصلاة</string>
     <string name="notif_channel_desc">تنبيه بوقت الصلاة، وتحته حديث من الصحيحين</string>

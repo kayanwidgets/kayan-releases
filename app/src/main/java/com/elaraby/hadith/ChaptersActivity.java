@@ -61,9 +61,12 @@ public class ChaptersActivity extends BaseActivity {
                 wrap.setPadding(0, 0, 0, Ui.dp(ChaptersActivity.this, 8));
                 // a باب with no title in the data is shown as what it is, never
                 // as an invented "باب 0"
-                String name = ch.title.isEmpty() ? getString(R.string.bab_untitled) : ch.title;
-                wrap.addView(ListRow.build(ChaptersActivity.this, name,
-                        com.elaraby.hadith.tasbih.Digits.ar(ch.count) + " حديث", true, v -> open(ch)));
+                // an untitled باب reads as a note under a neutral title, never as a
+                // missing field and never as an invented "باب 0"
+                String name = ch.title.isEmpty() ? getString(R.string.bab_untitled_short) : ch.title;
+                String sub = (ch.title.isEmpty() ? getString(R.string.bab_untitled_note) + " · " : "")
+                        + com.elaraby.hadith.tasbih.Digits.ar(ch.count) + " حديث";
+                wrap.addView(ListRow.build(ChaptersActivity.this, name, sub, true, v -> open(ch)));
                 return wrap;
             }
         });

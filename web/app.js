@@ -200,8 +200,8 @@ async function kitab(c, n) {
   }
   view.innerHTML = topbar(k.t, { back: true }) + '<div class="page"><div class="list">' + babs.map(x =>
     '<a class="list-item" href="#/bab/' + c + '/' + n + '/' + x.b + '">' +
-      '<div class="t">' + esc(x.t || 'أحاديث الكتاب') + '<span class="chev">‹</span></div>' +
-      '<div class="m">' + ar(x.items.length) + ' حديث</div></a>').join('') + '</div></div>';
+      '<div class="t">' + esc(x.t || 'باب') + '<span class="chev">‹</span></div>' +
+      '<div class="m">' + (x.t ? '' : 'بلا عنوان في المصدر · ') + ar(x.items.length) + ' حديث</div></a>').join('') + '</div></div>';
   wireBack();
 }
 

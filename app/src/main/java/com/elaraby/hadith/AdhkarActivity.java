@@ -110,7 +110,7 @@ public class AdhkarActivity extends BaseActivity {
         art.setImageResource(R.drawable.adhkar_hero);
         art.setScaleType(ImageView.ScaleType.FIT_XY);
         int w = getResources().getDisplayMetrics().widthPixels;
-        int h = Math.round(w * 1000f / 1024f);
+        int h = Math.round(w * 1030f / 1024f);
         frame.addView(art, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, h));
 
@@ -158,8 +158,8 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         String[] names = {"الكل", "الصباح", "المساء", "متنوعة"};
-        int[] icons = {R.drawable.i3_star, R.drawable.i3_brightness, R.drawable.i3_moon,
-                R.drawable.i3_star};
+        int[] icons = {R.drawable.adhkar_chip_star, R.drawable.adhkar_chip_sun,
+                R.drawable.adhkar_chip_moon, R.drawable.adhkar_chip_star};
         for (int i = 0; i < names.length; i++) {
             final int which = i;
             boolean on = chip == i;
@@ -229,10 +229,16 @@ public class AdhkarActivity extends BaseActivity {
         col.addView(pill, plp);
 
         FrameLayout thumb = new FrameLayout(this);
-        // Left empty on purpose: the wide rounded thumbnail shape is his, but the photos inside it
-        // are still the 300x118 crops from the mockup, which are an upscale and carry a slice of
-        // his title text. Nothing goes in until he sends the originals.
+        // His illustration originals, cut from the flat black sheet at native resolution and
+        // pre-composited into his 300x118 wide rounded shape. No upscale, nothing redrawn.
         thumb.setBackground(Ui.stroked(this, R.color.surface_alt, 14, R.color.gold_edge, 1));
+        ImageView photo = new ImageView(this);
+        photo.setImageResource(CARD_THUMBS[which]);
+        photo.setScaleType(ImageView.ScaleType.FIT_XY);
+        FrameLayout.LayoutParams ph = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        ph.setMargins(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
+        thumb.addView(photo, ph);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 48));
         tp.setMarginStart(Ui.dp(this, 10));
         card.addView(thumb, tp);

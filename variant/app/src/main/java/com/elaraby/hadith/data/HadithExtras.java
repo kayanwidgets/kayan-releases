@@ -1,0 +1,207 @@
+package com.elaraby.hadith.data;
+
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The three tables that carry sourced material around a hadith: التخريج,
+ * the other collections' wordings, and الشرح/الفوائد/معاني الكلمات/الدرجة.
+ * Only rows the source marks `accepted` are ever returned; `review` rows are
+ * unverified and stay out of the app.
+ */
+public final class HadithExtras {
+
+    private HadithExtras() {}
+
+    public static final class Takhrij {
+        public List<String> books = new ArrayList<>();
+        public boolean agreed;
+        public String caveat = "";
+        public String source = "";
+    }
+
+    public static final class Extra {
+        public String explanation = "";
+        public String benefits = "";
+        public List<String[]> words = new ArrayList<>();
+        public String grade = "";
+        public String reference = "";
+        public String source = "";
+        public String sourceUrl = "";
+        public float score;
+    }
+
+    public static final class Sharh {
+        public String kind = "none";     // own | shared | none
+        public String text = "";
+        public int sourceRef;
+        public String reason = "";
+    }
+
+    /**
+     * الشرح for a Muslim row, keyed by the hadith id. own = al-Nawawi explains this
+     * very hadith; shared = he explains another narration of the same matn, and the
+     * screen must say so; none = the edition carries no commentary for it.
+     */
+    public static Sharh sharh(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT kind, sharh, source_ref, reason FROM sharh_muslim WHERE hadith_id = ?",
+                    new String[]{hadithId});
+            try {
+                if (!cur.moveToNext()) return null;
+                Sharh s = new Sharh();
+                s.kind = cur.getString(0) == null ? "none" : cur.getString(0);
+                s.text = cur.getString(1) == null ? "" : cur.getString(1);
+                s.sourceRef = cur.getInt(2);
+                s.reason = cur.getString(3) == null ? "" : cur.getString(3);
+                return s;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static final class Parallel {
+        public String otherId = "";
+        public String collection = "";
+        public String text = "";
+        public float score;
+    }
+
+    public static String collectionName(String slug) {
+        if (slug == null) return "";
+        switch (slug) {
+            case "bukhari": return "صحيح البخاري";
+            case "muslim": return "صحيح مسلم";
+            case "abudawud": return "سنن أبي داود";
+            case "tirmidhi": return "سنن الترمذي";
+            case "nasai": return "سنن النسائي";
+            case "ibnmajah": return "سنن ابن ماجه";
+            case "malik": return "موطأ مالك";
+            case "ahmad": return "مسند أحمد";
+            case "darimi": return "سنن الدارمي";
+            // an unknown slug is a Latin id: never let it reach the screen
+            default: return "مجموعة أخرى";
+        }
+    }
+
+    public static Takhrij takhrij(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT books, agreed_upon, caveat, source FROM takhrij WHERE hadith_id = ?",
+                    new String[]{hadithId});
+            try {
+                if (!cur.moveToNext()) return null;
+                Takhrij t = new Takhrij();
+                t.agreed = cur.getInt(1) == 1;
+                t.caveat = clean(cur.getString(2));
+                t.source = clean(cur.getString(3));
+                String books = cur.getString(0);
+                if (books != null && !books.isEmpty()) {
+                    try {
+                        JSONArray arr = new JSONArray(books);
+                        for (int i = 0; i < arr.length(); i++) {
+                            String name = collectionName(arr.optString(i, ""));
+                            if (!name.isEmpty() && !t.books.contains(name)) t.books.add(name);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (t.books.isEmpty() && t.caveat.isEmpty()) return null;
+                return t;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Highest-scoring accepted entry; anything in `review` is never shown. */
+    public static Extra extra(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT explanation, benefits, words_meanings, grade, reference, source, source_url, score "
+                            + "FROM extras WHERE hadith_id = ? AND status = 'accepted' "
+                            + "ORDER BY score DESC LIMIT 1", new String[]{hadithId});
+            try {
+                if (!cur.moveToNext()) return null;
+                Extra e = new Extra();
+                e.explanation = clean(cur.getString(0));
+                e.benefits = clean(cur.getString(1));
+                e.grade = clean(cur.getString(3));
+                e.reference = clean(cur.getString(4));
+                e.source = clean(cur.getString(5));
+                e.sourceUrl = clean(cur.getString(6));
+                e.score = (float) cur.getDouble(7);
+                String words = cur.getString(2);
+                if (words != null && !words.isEmpty()) {
+                    try {
+                        JSONArray arr = new JSONArray(words);
+                        for (int i = 0; i < arr.length(); i++) {
+                            JSONObject o = arr.optJSONObject(i);
+                            if (o == null) continue;
+                            String w = o.optString("word", "").trim();
+                            String m = o.optString("meaning", "").trim();
+                            if (!w.isEmpty() && !m.isEmpty()) e.words.add(new String[]{w, m});
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (isEmpty(e)) return null;
+                return e;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static List<Parallel> parallels(Context c, String hadithId, int limit) {
+        List<Parallel> out = new ArrayList<>();
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT other_id, collection, text, score FROM parallels WHERE hadith_id = ? "
+                            + "ORDER BY score DESC LIMIT ?",
+                    new String[]{hadithId, String.valueOf(limit)});
+            try {
+                while (cur.moveToNext()) {
+                    Parallel p = new Parallel();
+                    p.otherId = clean(cur.getString(0));
+                    p.collection = collectionName(cur.getString(1));
+                    p.text = clean(cur.getString(2));
+                    p.score = (float) cur.getDouble(3);
+                    if (!p.text.isEmpty()) out.add(p);
+                }
+            } finally {
+                cur.close();
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    private static boolean isEmpty(Extra e) {
+        return e.explanation.isEmpty() && e.benefits.isEmpty() && e.grade.isEmpty()
+                && e.words.isEmpty();
+    }
+
+    private static String clean(String s) {
+        return s == null ? "" : s.trim();
+    }
+}

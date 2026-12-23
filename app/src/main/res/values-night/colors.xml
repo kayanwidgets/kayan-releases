@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B1020</color>
+    <color name="surface">#141B31</color>
+    <color name="surface_alt">#1C2440</color>
+
+    <color name="brand">#8A6BC0</color>
+    <color name="brand_deep">#0F1428</color>
+    <color name="brand_light">#A98FD6</color>
+    <color name="on_brand">#FFFFFF</color>
+
+    <color name="gold">#D4AF37</color>
+    <color name="gold_soft">#CDAE72</color>
+    <color name="gold_deep">#B8952B</color>
+
+    <color name="num_ink">#F5D98F</color>
+    <color name="text_primary">#F3EFE6</color>
+    <color name="text_secondary">#BDB6C9</color>
+    <color name="text_muted">#8B86A0</color>
+
+    <color name="divider">#26304C</color>
+    <color name="chip_bg">#1E2742</color>
+    <color name="chip_selected">#8A6BC0</color>
+    <color name="chip_selected_text">#0B1020</color>
+    <color name="nav_bg">#101830</color>
+    <color name="shadow">#66000000</color>
+    <color name="card_stroke">#1AFFFFFF</color>
+    <color name="gold_edge">#99E8C25E</color>
+    <color name="gold_edge_soft">#66F2D98A</color>
+
+    <color name="card_grad_start">#1B2340</color>
+    <color name="card_grad_end">#2A1F44</color>
+    <color name="daily_grad_start">#2A2340</color>
+    <color name="daily_grad_end">#3A2F1C</color>
+    <color name="daily_text">#F3E6C8</color>
+
+    <color name="header_start">#0F1428</color>
+    <color name="header_end">#3A2168</color>
+    <color name="header_title">#FFFFFF</color>
+    <color name="header_sub">#CDAE72</color>
+    <color name="header_icon">#F3EFE6</color>
+
+
+    <!-- topics screen: deep purple page, brand-purple tiles, gold titles -->
+    <color name="topic_bg">#2B1745</color>
+    <color name="topic_tile">#4A2B7A</color>
+    <color name="topic_note">#3A2361</color>
+    <color name="topic_title">#EFDFB0</color>
+    <color name="topic_sub">#D5C8EA</color>
+    <color name="topic_edge">#E8C25E</color>
+
+    <color name="status_bar">#0B1020</color>
+    <color name="nav_bar">#101830</color>
+    <color name="highlight">#D4AF37</color>
+    <color name="highlight_bg">#4D4A2B7A</color>
+</resources>

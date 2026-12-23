@@ -1,0 +1,5 @@
+app/build/
+out/
+*.apk
+*.part
+sharh/pages/

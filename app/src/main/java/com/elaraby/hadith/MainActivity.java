@@ -1,0 +1,299 @@
+package com.elaraby.hadith;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import com.elaraby.hadith.data.Hadith;
+import com.elaraby.hadith.data.HadithRepository;
+import com.elaraby.hadith.daily.DailyPicker;
+import com.elaraby.hadith.ui.BaseActivity;
+import com.elaraby.hadith.ui.Cards;
+import com.elaraby.hadith.ui.Ui;
+
+public class MainActivity extends BaseActivity {
+
+    private HadithRepository repo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        try {
+            repo = HadithRepository.get(this);
+        } catch (Exception e) {
+            repo = null;
+        }
+        setScreen(build(), true);
+    }
+
+    @Override
+    protected int tabIndex() {
+        return TAB_HOME;
+    }
+
+    private View build() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Ui.color(this, R.color.bg));
+
+        LinearLayout page = Ui.column(this);
+        // the artwork is full-bleed to the very top, under the status bar
+        page.setPadding(0, 0, 0, 0);
+        page.addView(header());
+        page.addView(body());
+        scroll.addView(page);
+        return scroll;
+    }
+
+    private View header() {
+        LinearLayout h = Ui.column(this);
+        h.setBackgroundColor(Ui.color(this, R.color.bg));
+
+        // The illustration runs full width and bleeds into the page colour at
+        // its foot, so there is no seam between the art and the ivory below.
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.header_real);
+        art.setScaleType(ImageView.ScaleType.FIT_XY);
+        // the artwork is 1920x1000 with its own fade to transparent at the foot:
+        // keep the aspect, fill the width, no scrim and no overlay on top of it
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        h.addView(art, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(screenW * 1000f / 1920f)));
+
+        // Two views, not one two-line view: Aref Ruqaa's leading is tight enough
+        // that a multi-line TextView overlaps its own lines.
+        // the name sits on one line now: «هدي النبي ﷺ» is short enough to breathe,
+        // and it shrinks its own type on a narrow screen instead of wrapping
+        TextView name = Ui.text(this, getString(R.string.app_name), 32, R.color.header_title, true);
+        name.setTypeface(Ui.title(this));
+        name.setGravity(Gravity.CENTER);
+        name.setIncludeFontPadding(false);
+        name.setSingleLine(true);
+        name.setAutoSizeTextTypeUniformWithConfiguration(20, 32, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams nlp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = Ui.dp(this, 2);
+        h.addView(name, nlp);
+
+        TextView tagline = Ui.text(this, getString(R.string.app_tagline), 13,
+                R.color.header_sub, false);
+        tagline.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams gp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        gp.topMargin = Ui.dp(this, 6);
+        h.addView(tagline, gp);
+
+        View divider = new View(this);
+        divider.setBackgroundResource(R.drawable.art_divider);
+        LinearLayout.LayoutParams dp = Ui.lp(Ui.dp(this, 150), Ui.dp(this, 12));
+        dp.gravity = Gravity.CENTER_HORIZONTAL;
+        dp.topMargin = Ui.dp(this, 8);
+        h.addView(divider, dp);
+
+        LinearLayout search = Ui.row(this);
+        search.setBackground(Ui.round(this, R.color.surface, 26));
+        search.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
+        search.setElevation(Ui.dp(this, 3));
+        TextView hint = Ui.text(this, getString(R.string.search_hint), 15, R.color.text_muted, false);
+        search.addView(hint, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView glass = Ui.icon(this, R.drawable.ic_search, 22);
+        glass.setColorFilter(Ui.color(this, R.color.gold));
+        Ui.margin(glass, this, 12, 0, 0, 0);
+        search.addView(glass);
+        LinearLayout.LayoutParams sp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 54));
+        sp.topMargin = Ui.dp(this, 16);
+        sp.leftMargin = Ui.dp(this, 18);
+        sp.rightMargin = Ui.dp(this, 18);
+        h.addView(search, sp);
+        search.setOnClickListener(v -> startActivity(new Intent(this, SearchActivity.class)));
+        return h;
+    }
+
+    private View body() {
+        LinearLayout b = Ui.column(this);
+        Ui.pad(b, this, 18, 16, 18, 120);
+
+        if (repo == null || !repo.hasData()) {
+            b.addView(noDataCard());
+            return b;
+        }
+
+        try {
+            Hadith daily = DailyPicker.today(this);
+            if (daily != null) {
+                String meta = Cards.sourceName(this, daily.coll)
+                        + (daily.citation().isEmpty() ? "" : " · " + getString(R.string.number) + " " + com.elaraby.hadith.prayer.PrayerTimes.digits(daily.citation()));
+                b.addView(Cards.daily(this, getString(R.string.hadith_of_day),
+                        Cards.excerpt(daily.text, 220), meta, v -> openHadith(daily.id)));
+                Ui.spacer(this, 18);
+            }
+        } catch (Exception ignored) {
+        }
+
+        // ورد اليوم: one card, same shape as the tasbih row, and it says where he stands
+        b.addView(wirdCard());
+        Ui.spacer(this, 18);
+
+        b.addView(Ui.section(this, "المكتبة"));
+        Ui.spacer(this, 10);
+
+        // Two tiles only: حديث اليوم lives in the card above, المفضلة in the bottom
+        // bar. Each tile carries a real count of what is inside it.
+        LinearLayout row1 = Ui.row(this);
+        row1.addView(Cards.tile(this, R.drawable.i3_quran_book, getString(R.string.bukhari),
+                        com.elaraby.hadith.tasbih.Digits.ar(repo.countIn(HadithRepository.BUKHARI)) + " حديث",
+                        v -> openBooks(HadithRepository.BUKHARI)),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        View gap1 = new View(this);
+        row1.addView(gap1, new LinearLayout.LayoutParams(Ui.dp(this, 12), 1));
+        row1.addView(Cards.tile(this, R.drawable.i3_quill, getString(R.string.muslim),
+                        com.elaraby.hadith.tasbih.Digits.ar(repo.countIn(HadithRepository.MUSLIM)) + " حديث",
+                        v -> openBooks(HadithRepository.MUSLIM)),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        b.addView(row1);
+        Ui.spacer(this, 10);
+
+        // المواضيع: a small card of its own, right under the library tiles
+        LinearLayout topics = Ui.row(this);
+        topics.setGravity(Gravity.CENTER_VERTICAL);
+        topics.setBackground(Ui.goldFrame(this, R.color.surface, 18));
+        Ui.pad(topics, this, 14, 10, 14, 10);
+        topics.addView(Ui.icon(this, R.drawable.i3_scroll, 36));
+        LinearLayout tcol2 = Ui.column(this);
+        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp2.setMarginStart(Ui.dp(this, 10));
+        topics.addView(tcol2, tlp2);
+        tcol2.addView(Ui.text(this, getString(R.string.topics), 14.5f, R.color.brand, true));
+        tcol2.addView(Ui.text(this, "تصفح بالأبواب اللي عنوانها فيه", 11.5f, R.color.text_muted, false));
+        topics.setOnClickListener(v -> startActivity(new Intent(this, TopicsActivity.class)));
+        b.addView(topics);
+        Ui.spacer(this, 12);
+
+        // the tasbih lives one tap from home
+        LinearLayout tasbih = Ui.row(this);
+        tasbih.setGravity(Gravity.CENTER_VERTICAL);
+        tasbih.setBackground(Ui.goldFrame(this, R.color.surface, 20));
+        Ui.pad(tasbih, this, 16, 12, 16, 12);
+        tasbih.addView(Ui.icon(this, R.drawable.i3_misbaha, 44));
+        LinearLayout tcol = Ui.column(this);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(Ui.dp(this, 12));
+        tasbih.addView(tcol, tlp);
+        tcol.addView(Ui.text(this, "السبحة الإلكترونية", 15, R.color.brand, true));
+        tcol.addView(Ui.text(this, "سبحة عادية وعائمة", 11.5f, R.color.text_muted, false));
+        tasbih.setOnClickListener(v -> startActivity(new Intent(this, TasbihActivity.class)));
+        b.addView(tasbih);
+
+        b.addView(savedSection());
+        return b;
+    }
+
+    /** The saved hadiths, at the foot of the home screen; empty on first run, never faked. */
+    private View savedSection() {
+        LinearLayout col = Ui.column(this);
+        col.addView(Ui.section(this, getString(R.string.saved_section)));
+
+        int favCount = repo.favouritesCount();
+        java.util.List<HadithRepository.Hit> favs = repo.favourites(2);
+        if (favCount == 0 || favs.isEmpty()) {
+            LinearLayout card = Ui.column(this);
+            card.setGravity(Gravity.CENTER_HORIZONTAL);
+            card.setBackground(Ui.goldFrame(this, R.color.surface, 18));
+            Ui.pad(card, this, 18, 18, 18, 18);
+
+            ImageView star = Ui.icon(this, R.drawable.i3_bookmark, 40);
+            card.addView(star, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
+
+            TextView title = Ui.text(this, getString(R.string.saved_empty), 14.5f,
+                    R.color.text_primary, true);
+            title.setGravity(Gravity.CENTER);
+            Ui.margin(title, this, 0, 10, 0, 0);
+            card.addView(title);
+
+            TextView hint = Ui.text(this, getString(R.string.saved_empty_hint), 12,
+                    R.color.text_muted, false);
+            hint.setGravity(Gravity.CENTER);
+            hint.setLineSpacing(Ui.dp(this, 3), 1f);
+            Ui.margin(hint, this, 0, 4, 0, 0);
+            card.addView(hint);
+
+            card.setOnClickListener(v -> startActivity(new Intent(this, FavouritesActivity.class)));
+            col.addView(card);
+            return col;
+        }
+
+        int shown = Math.min(2, favs.size());
+        for (int i = 0; i < shown; i++) {
+            final HadithRepository.Hit h = favs.get(i);
+            View row = Cards.resultRow(this, h, false, v -> openHadith(h.id));
+            if (i > 0) Ui.margin(row, this, 0, 8, 0, 0);
+            col.addView(row);
+        }
+        TextView all = Ui.text(this, getString(R.string.saved_see_all, com.elaraby.hadith.tasbih.Digits.ar(favCount)), 12.5f,
+                R.color.brand, true);
+        all.setGravity(Gravity.CENTER);
+        Ui.pad(all, this, 0, 10, 0, 2);
+        all.setOnClickListener(v -> startActivity(new Intent(this, FavouritesActivity.class)));
+        col.addView(all);
+        return col;
+    }
+
+    private View wirdCard() {
+        LinearLayout card = Ui.row(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(Ui.goldFrame(this, R.color.surface, 20));
+        Ui.pad(card, this, 16, 12, 16, 12);
+        card.addView(Ui.icon(this, R.drawable.i3_calendar_clock, 44));
+
+        LinearLayout col = Ui.column(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(Ui.dp(this, 12));
+        card.addView(col, lp);
+
+        String today = com.elaraby.hadith.daily.Wird.today();
+        int read = com.elaraby.hadith.daily.Wird.readCount(this, today);
+        int total = com.elaraby.hadith.daily.Wird.SIZE;
+        String sub = read <= 0 ? getString(R.string.wird_card_new)
+                : read >= total ? getString(R.string.wird_card_done)
+                : getString(R.string.wird_card_part, com.elaraby.hadith.tasbih.Digits.ar(read));
+
+        col.addView(Ui.text(this, getString(R.string.wird_title), 15, R.color.brand, true));
+        col.addView(Ui.text(this, sub, 11.5f, R.color.text_muted, false));
+
+        card.setOnClickListener(v -> startActivity(new Intent(this, WirdActivity.class)));
+        return card;
+    }
+
+    private View noDataCard() {
+        LinearLayout card = Ui.column(this);
+        card.setBackground(Ui.stroked(this, R.color.surface, 18, R.color.divider, 1));
+        Ui.pad(card, this, 18, 18, 18, 18);
+        card.addView(Ui.section(this, getString(R.string.no_data)));
+        Ui.spacer(this, 6);
+        card.addView(Ui.caption(this, getString(R.string.no_data_hint)));
+        return card;
+    }
+
+    private void openHadith(String id) {
+        Intent i = new Intent(this, HadithDetailActivity.class);
+        i.putExtra(HadithDetailActivity.EXTRA_ID, id);
+        startActivity(i);
+    }
+
+    private void openBooks(String coll) {
+        Intent i = new Intent(this, BooksActivity.class);
+        i.putExtra(BooksActivity.EXTRA_COLL, coll);
+        startActivity(i);
+    }
+}

@@ -1,0 +1,713 @@
+package com.elaraby.hadith;
+
+import android.Manifest;
+import android.app.AlertDialog;
+import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.elaraby.hadith.daily.DailyScheduler;
+import com.elaraby.hadith.notify.Plan;
+import com.elaraby.hadith.notify.Scheduler;
+import com.elaraby.hadith.prayer.Method;
+import com.elaraby.hadith.prayer.PrayerTimes;
+import com.elaraby.hadith.ui.BaseActivity;
+import com.elaraby.hadith.ui.Bars;
+import com.elaraby.hadith.ui.ThemeManager;
+import com.elaraby.hadith.ui.Ui;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+public class SettingsActivity extends BaseActivity {
+
+    private LinearLayout notifBody;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setScreen(build(), true);
+    }
+
+    @Override
+    protected int tabIndex() {
+        return TAB_SETTINGS;
+    }
+
+    private View build() {
+        LinearLayout page = Ui.column(this);
+        page.addView(Bars.top(this, getString(R.string.settings), false));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout body = Ui.column(this);
+        Ui.pad(body, this, 16, 4, 16, 24);
+
+        body.addView(sectionLabel(getString(R.string.theme)));
+        LinearLayout themeRow = Ui.row(this);
+        themeRow.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+        String current = ThemeManager.mode(this);
+        String[] modes = {ThemeManager.LIGHT, ThemeManager.DARK, ThemeManager.AUTO};
+        String[] labels = {getString(R.string.theme_light), getString(R.string.theme_dark),
+                getString(R.string.theme_auto)};
+        for (int i = 0; i < modes.length; i++) {
+            final String mode = modes[i];
+            TextView pill = Bars.pill(this, labels[i], mode.equals(current));
+            pill.setOnClickListener(v -> {
+                ThemeManager.setMode(this, mode);
+                recreate();
+            });
+            LinearLayout.LayoutParams lp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(Ui.dp(this, 8));
+            themeRow.addView(pill, lp);
+        }
+        body.addView(themeRow);
+
+        notificationsSection(body);
+
+        body.addView(sectionLabel(getString(R.string.favourites)));
+        LinearLayout favCard = card();
+        favCard.addView(settingRow(getString(R.string.manage_favourites), null,
+                v -> startActivity(new Intent(this, FavouritesActivity.class))));
+        body.addView(favCard);
+
+        body.addView(sectionLabel(getString(R.string.about)));
+        LinearLayout aboutCard = card();
+        aboutCard.addView(settingRow(getString(R.string.share_app), null, v -> shareApp()));
+        aboutCard.addView(Ui.divider(this));
+        aboutCard.addView(settingRow(getString(R.string.rate_app), null, v -> rateApp()));
+        aboutCard.addView(Ui.divider(this));
+        aboutCard.addView(settingRow(getString(R.string.privacy), null, v -> showPrivacy()));
+        aboutCard.addView(Ui.divider(this));
+        aboutCard.addView(settingRow(getString(R.string.about), versionName(), v -> showAbout()));
+        if (com.elaraby.hadith.net.Updater.enabled()) {
+            aboutCard.addView(Ui.divider(this));
+            aboutCard.addView(settingRow(getString(R.string.update_title), null,
+                    v -> checkUpdate()));
+        }
+        body.addView(aboutCard);
+
+        TextView foot = Ui.caption(this, getString(R.string.app_name) + " · " + getString(R.string.app_tagline));
+        foot.setGravity(Gravity.CENTER);
+        Ui.margin(foot, this, 0, 22, 0, 0);
+        body.addView(foot);
+
+        scroll.addView(body);
+        page.addView(scroll);
+        return page;
+    }
+
+    private LinearLayout card() {
+        LinearLayout c = Ui.column(this);
+        c.setBackground(Ui.stroked(this, R.color.surface, 18, R.color.divider, 1));
+        c.setElevation(Ui.dp(this, 1));
+        return c;
+    }
+
+    private TextView sectionLabel(String text) {
+        TextView t = Ui.text(this, text, 12.5f, R.color.text_muted, true);
+        Ui.margin(t, this, 4, 16, 0, 8);
+        return t;
+    }
+
+    private View settingRow(String title, String value, View.OnClickListener click) {
+        LinearLayout row = Ui.row(this);
+        Ui.pad(row, this, 14, 14, 14, 14);
+        row.addView(Ui.text(this, title, 14, R.color.text_primary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (value != null && !value.isEmpty()) {
+            TextView v = Ui.text(this, value, 12.5f, R.color.text_muted, false);
+            row.addView(v);
+        }
+        row.setOnClickListener(click);
+        return row;
+    }
+
+
+
+    private void checkUpdate() {
+        if (!com.elaraby.hadith.net.Updater.enabled()) return;
+        Toast.makeText(this, R.string.update_checking, Toast.LENGTH_SHORT).show();
+        com.elaraby.hadith.net.Updater.check(this, (info, error) -> {
+            if (error != null || info == null) {
+                Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (info.versionCode <= com.elaraby.hadith.net.Updater.currentVersionCode(this)) {
+                Toast.makeText(this, R.string.update_latest, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.update_available)
+                    .setMessage(getString(R.string.update_message, info.versionName))
+                    .setPositiveButton(R.string.update_now, (d, w) -> downloadUpdate(info))
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        });
+    }
+
+    private void downloadUpdate(com.elaraby.hadith.net.Updater.Info info) {
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.update_available)
+                .setMessage(getString(R.string.update_downloading, 0))
+                .setCancelable(false)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.show();
+        com.elaraby.hadith.net.Updater.download(this, info, new com.elaraby.hadith.net.Updater.DownloadCallback() {
+            @Override public void onProgress(int percent) {
+                if (percent >= 0) dialog.setMessage(getString(R.string.update_downloading, percent));
+            }
+
+            @Override public void onDone(java.io.File apk, String error) {
+                if (isFinishing()) return;
+                dialog.dismiss();
+                if (error != null || apk == null) {
+                    new AlertDialog.Builder(SettingsActivity.this)
+                            .setTitle(R.string.update_available)
+                            .setMessage(getString(R.string.update_error, error == null ? "?" : error))
+                            .setPositiveButton(R.string.cancel, null)
+                            .show();
+                    return;
+                }
+                if (!com.elaraby.hadith.net.Updater.canInstall(SettingsActivity.this)) {
+                    pendingApk = apk;
+                    Toast.makeText(SettingsActivity.this, R.string.update_perm, Toast.LENGTH_LONG).show();
+                    com.elaraby.hadith.net.Updater.askInstallPermission(SettingsActivity.this);
+                    return;
+                }
+                com.elaraby.hadith.net.Updater.install(SettingsActivity.this, apk);
+            }
+        });
+    }
+
+    /** The version as the screen shows it: Arabic-Indic digits, like every other number. */
+    private String versionName() {
+        try {
+            return PrayerTimes.digits(getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void shareApp() {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, getString(R.string.app_name) + "\n"
+                + getString(R.string.app_tagline));
+        startActivity(Intent.createChooser(i, getString(R.string.share_app)));
+    }
+
+    private void rateApp() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
+        } catch (Exception e) {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+        }
+    }
+
+    private void showPrivacy() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.privacy)
+                .setMessage(R.string.privacy_body)
+                .setPositiveButton("حسنًا", null)
+                .show();
+    }
+
+    private void showAbout() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.about)
+                .setMessage(getString(R.string.app_name) + "\n"
+                        + getString(R.string.version) + ": " + versionName() + "\n\n"
+                        + getString(R.string.data_source) + ": صحيح البخاري وصحيح مسلم\n\n"
+                        + getString(R.string.attribution))
+                .setPositiveButton("حسنًا", null)
+                .show();
+    }
+    // ------------------------------------------------------------------
+    // Notifications: the five prayer alerts, the extra hadith reminders,
+    // the calculation method and the place they are computed for.
+    // ------------------------------------------------------------------
+
+    private void notificationsSection(LinearLayout parent) {
+        parent.addView(sectionLabel(getString(R.string.notifications)));
+        notifBody = Ui.column(this);
+        parent.addView(notifBody);
+        rebuildNotifications();
+    }
+
+    private void rebuildNotifications() {
+        if (notifBody == null) return;
+        notifBody.removeAllViews();
+
+        LinearLayout master = card();
+        LinearLayout mrow = Ui.row(this);
+        Ui.pad(mrow, this, 14, 6, 14, 6);
+        mrow.addView(Ui.text(this, getString(R.string.notif_master), 14, R.color.text_primary, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Switch msw = new Switch(this);
+        msw.setChecked(Plan.master(this));
+        msw.setOnCheckedChangeListener((b, on) -> {
+            Plan.setMaster(this, on);
+            Scheduler.rescheduleAll(this);
+            if (on) askNotificationPermission();
+            rebuildNotifications();
+        });
+        mrow.addView(msw);
+        master.addView(mrow);
+        LinearLayout hintRow = Ui.row(this);
+        Ui.pad(hintRow, this, 14, 0, 14, 10);
+        hintRow.addView(Ui.caption(this, getString(R.string.notif_master_hint)));
+        master.addView(hintRow);
+        notifBody.addView(master);
+
+        if (!Plan.master(this)) return;
+
+        // ---- prayer alerts
+        TextView pt = sectionLabel(getString(R.string.prayer_times_section));
+        Ui.margin(pt, this, 4, 18, 0, 4);
+        notifBody.addView(pt);
+        LinearLayout phint = Ui.row(this);
+        Ui.pad(phint, this, 4, 0, 4, 8);
+        phint.addView(Ui.caption(this, getString(R.string.prayer_section_hint)));
+        notifBody.addView(phint);
+
+        LinearLayout prayers = card();
+        int[] times = Scheduler.today(this);
+        for (int i = 0; i < 5; i++) {
+            final int idx = i;
+            LinearLayout row = Ui.row(this);
+            Ui.pad(row, this, 14, 8, 14, 8);
+            row.addView(Ui.text(this, PrayerTimes.NAMES[i], 14.5f, R.color.text_primary, false),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView clock = Ui.text(this, PrayerTimes.clock(times[i]), 13, R.color.brand, true);
+            row.addView(clock);
+            Switch sw = new Switch(this);
+            sw.setChecked(Plan.prayerOn(this, i));
+            sw.setOnCheckedChangeListener((b, on) -> {
+                Plan.setPrayerOn(this, idx, on);
+                Scheduler.schedule(this, Plan.KIND_PRAYER, idx);
+                Scheduler.schedule(this, Plan.KIND_PRE, idx);
+            });
+            LinearLayout.LayoutParams slp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.setMarginStart(Ui.dp(this, 12));
+            row.addView(sw, slp);
+            prayers.addView(row);
+            prayers.addView(Ui.divider(this));
+        }
+
+        LinearLayout pre = Ui.row(this);
+        Ui.pad(pre, this, 14, 10, 14, 10);
+        pre.addView(Ui.text(this, getString(R.string.pre_adhan), 14, R.color.text_primary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        int[] options = {0, 5, 10, 15};
+        for (int m : options) {
+            String label = m == 0 ? getString(R.string.pre_adhan_none) : PrayerTimes.digits(m);
+            TextView pill = Bars.pill(this, label, Plan.preAdhan(this) == m);
+            pill.setOnClickListener(v -> {
+                Plan.setPreAdhan(this, m);
+                Scheduler.rescheduleAll(this);
+                rebuildNotifications();
+            });
+            LinearLayout.LayoutParams lp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginStart(Ui.dp(this, 6));
+            pre.addView(pill, lp);
+        }
+        prayers.addView(pre);
+        prayers.addView(Ui.divider(this));
+
+        prayers.addView(settingRow(getString(R.string.calc_method), Plan.method(this).label,
+                v -> pickMethod()));
+        prayers.addView(Ui.divider(this));
+        String place = Plan.useLocation(this) && Plan.hasFix(this)
+                ? getString(R.string.my_location) : Plan.cityName(this);
+        prayers.addView(settingRow(getString(R.string.place), place, v -> pickPlace()));
+        notifBody.addView(prayers);
+
+        // ---- extra hadith reminders
+        TextView rt = sectionLabel(getString(R.string.reminders_section));
+        Ui.margin(rt, this, 4, 18, 0, 4);
+        notifBody.addView(rt);
+        LinearLayout rhint = Ui.row(this);
+        Ui.pad(rhint, this, 4, 0, 4, 8);
+        rhint.addView(Ui.caption(this, getString(R.string.reminders_section_hint)));
+        notifBody.addView(rhint);
+
+        LinearLayout extras = card();
+        LinearLayout countRow = Ui.row(this);
+        Ui.pad(countRow, this, 14, 8, 14, 8);
+        countRow.addView(Ui.text(this, getString(R.string.reminder_count), 14, R.color.text_primary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView minus = Bars.pill(this, "−", false);
+        minus.setOnClickListener(v -> {
+            Plan.setExtraCount(this, Plan.extraCount(this) - 1);
+            Scheduler.rescheduleAll(this);
+            rebuildNotifications();
+        });
+        TextView count = Ui.text(this, PrayerTimes.digits(Plan.extraCount(this)), 15, R.color.brand, true);
+        Ui.margin(count, this, 10, 0, 10, 0);
+        TextView plus = Bars.pill(this, "+", false);
+        plus.setOnClickListener(v -> {
+            Plan.setExtraCount(this, Plan.extraCount(this) + 1);
+            Scheduler.rescheduleAll(this);
+            rebuildNotifications();
+        });
+        countRow.addView(minus);
+        countRow.addView(count);
+        countRow.addView(plus);
+        extras.addView(countRow);
+
+        for (int i = 0; i < Plan.extraCount(this); i++) {
+            final int idx = i;
+            extras.addView(Ui.divider(this));
+            LinearLayout row = Ui.row(this);
+            Ui.pad(row, this, 14, 8, 14, 8);
+
+            LinearLayout col = Ui.column(this);
+            TextView name = Ui.text(this, getString(R.string.reminder_n, PrayerTimes.digits(i + 1)),
+                    13.5f, R.color.text_primary, false);
+            TextView time = Ui.text(this, clockText(Plan.extraHour(this, i), Plan.extraMinute(this, i)),
+                    12.5f, R.color.brand, true);
+            time.setSingleLine(true);
+            col.addView(name);
+            col.addView(time);
+            col.setOnClickListener(v -> new TimePickerDialog(this, (view, h, m) -> {
+                Plan.setExtraTime(this, idx, h, m);
+                Scheduler.schedule(this, Plan.KIND_EXTRA, idx);
+                rebuildNotifications();
+            }, Plan.extraHour(this, idx), Plan.extraMinute(this, idx), false).show());
+            col.setMinimumWidth(Ui.dp(this, 86));
+            row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView type = Bars.pill(this, typeLabel(Plan.extraType(this, i)), false);
+            type.setSingleLine(true);
+            type.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            type.setOnClickListener(v -> {
+                String[] order = {Plan.TYPE_RANDOM, Plan.TYPE_DAILY, Plan.TYPE_FAV};
+                String cur = Plan.extraType(this, idx);
+                int at = 0;
+                for (int k = 0; k < order.length; k++) if (order[k].equals(cur)) at = k;
+                Plan.setExtraType(this, idx, order[(at + 1) % order.length]);
+                rebuildNotifications();
+            });
+            Ui.margin(type, this, 0, 6, 0, 0);
+            col.addView(type);
+
+            Switch sw = new Switch(this);
+            sw.setChecked(Plan.extraOn(this, i));
+            sw.setOnCheckedChangeListener((b, on) -> {
+                Plan.setExtraOn(this, idx, on);
+                Scheduler.schedule(this, Plan.KIND_EXTRA, idx);
+            });
+            LinearLayout.LayoutParams slp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.setMarginStart(Ui.dp(this, 10));
+            row.addView(sw, slp);
+            extras.addView(row);
+        }
+        notifBody.addView(extras);
+    }
+
+    private String typeLabel(String type) {
+        if (Plan.TYPE_DAILY.equals(type)) return getString(R.string.type_daily);
+        if (Plan.TYPE_FAV.equals(type)) return getString(R.string.type_fav);
+        return getString(R.string.type_random);
+    }
+
+    private String clockText(int h, int m) {
+        int h12 = h % 12 == 0 ? 12 : h % 12;
+        String suffix = h < 12 ? "ص" : "م";
+        return PrayerTimes.digits(h12) + ":" + PrayerTimes.digits(m < 10 ? "0" + m : String.valueOf(m)) + " " + suffix;
+    }
+
+    private void pickMethod() {
+        Method[] all = Method.values();
+        String[] labels = new String[all.length];
+        for (int i = 0; i < all.length; i++) labels[i] = all[i].label;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.calc_method)
+                .setItems(labels, (d, which) -> {
+                    Plan.setMethod(this, all[which]);
+                    Scheduler.rescheduleAll(this);
+                    rebuildNotifications();
+                })
+                .show();
+    }
+
+    /** One place from the published dataset (assets/cities.json). */
+    static final class Place {
+        final String name;
+        final String gov;
+        final double lat;
+        final double lon;
+        final int pop;
+
+        Place(String name, String gov, double lat, double lon, int pop) {
+            this.name = name;
+            this.gov = gov;
+            this.lat = lat;
+            this.lon = lon;
+            this.pop = pop;
+        }
+    }
+
+    private static java.util.List<Place> places;
+
+    /**
+     * GeoNames EG dump (populated places, PPLA/PPLA2/PPLC/PPL), CC BY 4.0,
+     * downloaded 2026-12-22. Nothing here is typed from memory.
+     */
+    private java.util.List<Place> places() {
+        if (places != null) return places;
+        java.util.List<Place> out = new java.util.ArrayList<>();
+        try {
+            java.io.InputStream in = getAssets().open("cities.json");
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) > 0) buf.write(chunk, 0, n);
+            in.close();
+            org.json.JSONObject root = new org.json.JSONObject(new String(buf.toByteArray(), "UTF-8"));
+            org.json.JSONArray arr = root.optJSONArray("places");
+            for (int i = 0; arr != null && i < arr.length(); i++) {
+                org.json.JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                out.add(new Place(o.optString("n"), o.optString("g"),
+                        o.optDouble("a", 0), o.optDouble("b", 0), o.optInt("p", 0)));
+            }
+        } catch (Exception ignored) {
+        }
+        places = out;
+        return out;
+    }
+
+    /** Arabic-insensitive search: alef forms, yaa, taa marbuta, diacritics and tatweel. */
+    private static String norm(String s) {
+        if (s == null) return "";
+        String t = s.trim().toLowerCase();
+        t = t.replaceAll("[\\u064B-\\u065F\\u0670\\u0640]", "");
+        t = t.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه');
+        return t;
+    }
+
+    private void pickPlace() {
+        final java.util.List<Place> all = places();
+        LinearLayout box = Ui.column(this);
+        int pad = Ui.dp(this, 12);
+        box.setPadding(pad, pad, pad, 0);
+
+        final EditText field = new EditText(this);
+        field.setHint("اكتب اسم المدينة أو المركز");
+        field.setSingleLine(true);
+        field.setTextSize(15);
+        field.setTextColor(Ui.color(this, R.color.text_primary));
+        field.setHintTextColor(Ui.color(this, R.color.text_muted));
+        box.addView(field, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final ListView list = new ListView(this);
+        final java.util.List<Place> shown = new java.util.ArrayList<>();
+        final boolean[] withMine = {true};
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.place)
+                .setView(box)
+                .setNegativeButton("إغلاق", null)
+                .create();
+
+        BaseAdapter adapter = new BaseAdapter() {
+            @Override public int getCount() { return shown.size() + (withMine[0] ? 1 : 0); }
+            @Override public Object getItem(int position) { return position; }
+            @Override public long getItemId(int position) { return position; }
+            @Override public View getView(int position, View convertView, ViewGroup parent) {
+                LinearLayout row = Ui.column(SettingsActivity.this);
+                int h = Ui.dp(SettingsActivity.this, 14);
+                row.setPadding(Ui.dp(SettingsActivity.this, 16), h, Ui.dp(SettingsActivity.this, 16), h);
+                if (withMine[0] && position == 0) {
+                    row.addView(Ui.text(SettingsActivity.this, getString(R.string.my_location),
+                            16, R.color.brand, true));
+                    return row;
+                }
+                Place pl = shown.get(position - (withMine[0] ? 1 : 0));
+                row.addView(Ui.text(SettingsActivity.this, pl.name, 16, R.color.text_primary, false));
+                row.addView(Ui.text(SettingsActivity.this, "محافظة " + pl.gov, 11.5f,
+                        R.color.text_muted, false));
+                return row;
+            }
+        };
+
+        final Runnable filter = () -> {
+            String q = norm(field.getText().toString());
+            shown.clear();
+            withMine[0] = q.isEmpty();
+            if (q.isEmpty()) {
+                // biggest places first, so the list opens on cities he knows
+                java.util.List<Place> copy = new java.util.ArrayList<>(all);
+                java.util.Collections.sort(copy, (a, b) -> Integer.compare(b.pop, a.pop));
+                for (int i = 0; i < Math.min(200, copy.size()); i++) shown.add(copy.get(i));
+            } else {
+                java.util.List<Place> hits = new java.util.ArrayList<>();
+                for (Place pl : all) {
+                    if (norm(pl.name).contains(q) || norm(pl.gov).contains(q)) hits.add(pl);
+                }
+                java.util.Collections.sort(hits, (a, b) -> {
+                    boolean ea = norm(a.name).equals(q), eb = norm(b.name).equals(q);
+                    if (ea != eb) return ea ? -1 : 1;
+                    boolean sa = norm(a.name).startsWith(q), sb = norm(b.name).startsWith(q);
+                    if (sa != sb) return sa ? -1 : 1;
+                    return Integer.compare(b.pop, a.pop);
+                });
+                for (int i = 0; i < Math.min(300, hits.size()); i++) shown.add(hits.get(i));
+            }
+            adapter.notifyDataSetChanged();
+        };
+        filter.run();
+        field.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) { filter.run(); }
+        });
+
+        list.setAdapter(adapter);
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            dialog.dismiss();
+            if (withMine[0] && position == 0) {
+                useMyLocation();
+                return;
+            }
+            Place pl = shown.get(position - (withMine[0] ? 1 : 0));
+            Plan.setUseLocation(this, false);
+            Plan.setCity(this, pl.name, pl.lat, pl.lon);
+            Scheduler.rescheduleAll(this);
+            rebuildNotifications();
+        });
+        box.addView(list, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 380)));
+        dialog.show();
+    }
+
+    /** Nearest place in the dataset to a fix, for naming what the GPS found. */
+    private Place nearest(double lat, double lon) {
+        Place best = null;
+        double bestD = Double.MAX_VALUE;
+        for (Place pl : places()) {
+            double dLat = Math.toRadians(pl.lat - lat);
+            double dLon = Math.toRadians(pl.lon - lon);
+            double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                    + Math.cos(Math.toRadians(lat)) * Math.cos(Math.toRadians(pl.lat))
+                    * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            double d = 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+            if (d < bestD) { bestD = d; best = pl; }
+        }
+        return best;
+    }
+
+    /** The fix is what the times are computed from; the nearest name is only the label. */
+    private void applyFix(double lat, double lon) {
+        Plan.setUseLocation(this, true);
+        Plan.setFix(this, lat, lon);
+        Place near = nearest(lat, lon);
+        if (near != null) Plan.setCity(this, near.name, lat, lon);
+        Scheduler.rescheduleAll(this);
+        rebuildNotifications();
+        Toast.makeText(this, near == null ? getString(R.string.my_location) : near.name,
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void useMyLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION}, 77);
+            return;
+        }
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        Location best = null;
+        try {
+            for (String provider : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                Location l = lm.getLastKnownLocation(provider);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+        } catch (SecurityException ignored) {
+        }
+        if (best != null) {
+            applyFix(best.getLatitude(), best.getLongitude());
+            return;
+        }
+        // no last-known fix: ask the phone for one now
+        try {
+            final String provider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                    ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+            lm.requestSingleUpdate(provider, new android.location.LocationListener() {
+                @Override public void onLocationChanged(Location location) {
+                    applyFix(location.getLatitude(), location.getLongitude());
+                }
+                @Override public void onStatusChanged(String p, int status, Bundle extras) { }
+                @Override public void onProviderEnabled(String p) { }
+                @Override public void onProviderDisabled(String p) { }
+            }, null);
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.location_denied, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 91);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 77) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                useMyLocation();
+            } else {
+                Toast.makeText(this, R.string.location_denied, Toast.LENGTH_LONG).show();
+            }
+        } else if (requestCode == 91) {
+            rebuildNotifications();
+        }
+    }
+
+    /** an apk that is downloaded and waiting for the install permission to be switched on */
+    private java.io.File pendingApk;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        rebuildNotifications();
+        if (pendingApk != null && pendingApk.exists()
+                && com.elaraby.hadith.net.Updater.canInstall(this)) {
+            java.io.File apk = pendingApk;
+            pendingApk = null;
+            com.elaraby.hadith.net.Updater.install(this, apk);
+        }
+    }
+}

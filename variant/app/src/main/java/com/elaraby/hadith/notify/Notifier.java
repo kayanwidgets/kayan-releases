@@ -1,0 +1,127 @@
+package com.elaraby.hadith.notify;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+import com.elaraby.hadith.HadithDetailActivity;
+import com.elaraby.hadith.R;
+import com.elaraby.hadith.data.Hadith;
+import com.elaraby.hadith.prayer.PrayerTimes;
+
+/** Builds every reminder notification: a short title, and the hadith under it. */
+public final class Notifier {
+
+    public static final String CHANNEL = "reminders";
+
+    private Notifier() {}
+
+    public static void ensureChannel(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL,
+                c.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(c.getString(R.string.notif_channel_desc));
+        ch.enableVibration(true);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** A separate channel so the tasbih goal never mixes with the hadith reminders. */
+    public static final String CHANNEL_TASBIH = "tasbih";
+
+    public static void ensureTasbihChannel(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL_TASBIH,
+                "السبحة", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("تنبيه عند إتمام عدد التسبيحات");
+        ch.enableVibration(true);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** Reaching the target: one notification, tapped opens the tasbih. */
+    public static void tasbihGoal(Context c, int target) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            ensureTasbihChannel(c);
+            Intent open = new Intent(c, com.elaraby.hadith.TasbihActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(c, 200, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(c, CHANNEL_TASBIH) : new Notification.Builder(c);
+            b.setContentTitle("تم بفضل الله")
+                    .setContentText("أتممت " + com.elaraby.hadith.prayer.PrayerTimes.digits(String.valueOf(target))
+                            + " تسبيحة")
+                    .setSmallIcon(R.drawable.ic_notif)
+                    .setAutoCancel(true)
+                    .setOnlyAlertOnce(true)
+                    .setDefaults(Notification.DEFAULT_VIBRATE)
+                    .setContentIntent(pi);
+            nm.notify(2001, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** kind: Plan.KIND_PRAYER / KIND_PRE / KIND_EXTRA; index: prayer or reminder number. */
+    public static void show(Context c, String kind, int index) {
+        if (!Plan.master(c)) return;
+        String type = Plan.KIND_EXTRA.equals(kind) ? Plan.extraType(c, index) : Plan.TYPE_RANDOM;
+        Hadith h = UniqueHadith.next(c, type);
+        if (h == null) return;   // no data: stay silent rather than alert with nothing
+
+        String title = title(c, kind, index);
+        String body = h.text;
+        String shortBody = body.length() > 220 ? body.substring(0, 220).trim() + "…" : body;
+
+        Intent open = new Intent(c, HadithDetailActivity.class);
+        open.putExtra(HadithDetailActivity.EXTRA_ID, h.id);
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(c, 100 + index, open, flags);
+
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        ensureChannel(c);
+
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
+        b.setContentTitle(title)
+                .setContentText(shortBody)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setSmallIcon(R.drawable.ic_notif)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER);
+        nm.notify(notifId(kind, index), b.build());
+    }
+
+    static int notifId(String kind, int index) {
+        int base = Plan.KIND_PRAYER.equals(kind) ? 5100
+                : Plan.KIND_PRE.equals(kind) ? 5200 : 5300;
+        return base + index;
+    }
+
+    static String title(Context c, String kind, int index) {
+        if (Plan.KIND_PRAYER.equals(kind)) {
+            return "حان وقت صلاة " + PrayerTimes.NAMES[index];
+        }
+        if (Plan.KIND_PRE.equals(kind)) {
+            return "قبل أذان " + PrayerTimes.NAMES[index] + " بـ "
+                    + PrayerTimes.digits(Plan.preAdhan(c)) + " دقيقة";
+        }
+        String type = Plan.extraType(c, index);
+        if (Plan.TYPE_DAILY.equals(type)) return "حديث اليوم";
+        if (Plan.TYPE_FAV.equals(type)) return "من المفضلة";
+        return "حديث من الصحيحين";
+    }
+}

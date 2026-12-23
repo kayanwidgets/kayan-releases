@@ -1,0 +1,102 @@
+package com.elaraby.hadith.data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Query normalisation. It must match, character for character, the rule used to
+ * build text_plain in the shipped database, or searches miss:
+ *   drop harakat and tatweel, unify alef/hamza and ya and ta-marbuta,
+ *   keep Arabic letters and spaces only, collapse whitespace.
+ */
+public final class ArabicText {
+
+    private ArabicText() {}
+
+    public static final class Normalized {
+        public final String text;
+        /** index in the original string for each char of {@link #text} */
+        public final int[] origin;
+        Normalized(String text, int[] origin) { this.text = text; this.origin = origin; }
+    }
+
+    public static boolean isDiacritic(char c) {
+        return (c >= 0x064B && c <= 0x0652) || c == 0x0670 || c == 0x0640;
+    }
+
+    public static char unify(char c) {
+        switch (c) {
+            case 0x0622: case 0x0623: case 0x0625: case 0x0671: return 0x0627;
+            case 0x0649: return 0x064A;
+            case 0x0629: return 0x0647;
+            default: return c;
+        }
+    }
+
+    private static boolean keep(char c) {
+        return c >= 0x0621 && c <= 0x064A;
+    }
+
+    public static String normalize(String in) {
+        return normalizeWithMap(in).text;
+    }
+
+    /** Same rule as {@link #normalize}, keeping a map back to the original text. */
+    public static Normalized normalizeWithMap(String in) {
+        if (in == null) in = "";
+        StringBuilder sb = new StringBuilder(in.length());
+        int[] map = new int[in.length() + 1];
+        boolean pendingSpace = false;
+        for (int i = 0; i < in.length(); i++) {
+            char c = in.charAt(i);
+            if (isDiacritic(c)) continue;
+            char u = unify(c);
+            if (keep(u)) {
+                if (pendingSpace && sb.length() > 0) {
+                    map[sb.length()] = i;
+                    sb.append(' ');
+                }
+                pendingSpace = false;
+                map[sb.length()] = i;
+                sb.append(u);
+            } else {
+                pendingSpace = true;
+            }
+        }
+        int[] origin = new int[sb.length()];
+        System.arraycopy(map, 0, origin, 0, sb.length());
+        return new Normalized(sb.toString(), origin);
+    }
+
+    public static List<String> tokens(String in) {
+        List<String> out = new ArrayList<>();
+        String n = normalize(in).trim();
+        if (n.isEmpty()) return out;
+        for (String t : n.split(" ")) if (!t.isEmpty()) out.add(t);
+        return out;
+    }
+
+    public static boolean isNumericQuery(String q) {
+        if (q == null) return false;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < q.length(); i++) {
+            char c = q.charAt(i);
+            if (c >= '0' && c <= '9') sb.append(c);
+            else if (c >= 0x0660 && c <= 0x0669) sb.append((char) ('0' + (c - 0x0660)));
+            else if (c >= 0x06F0 && c <= 0x06F9) sb.append((char) ('0' + (c - 0x06F0)));
+            else if (!Character.isWhitespace(c)) return false;
+        }
+        return sb.length() > 0;
+    }
+
+    public static int numericValue(String q) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < q.length(); i++) {
+            char c = q.charAt(i);
+            if (c >= '0' && c <= '9') sb.append(c);
+            else if (c >= 0x0660 && c <= 0x0669) sb.append((char) ('0' + (c - 0x0660)));
+            else if (c >= 0x06F0 && c <= 0x06F9) sb.append((char) ('0' + (c - 0x06F0)));
+        }
+        try { return Integer.parseInt(sb.toString()); } catch (Exception e) { return -1; }
+    }
+}

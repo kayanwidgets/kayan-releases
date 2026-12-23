@@ -45,6 +45,7 @@ public class SearchActivity extends BaseActivity {
     private EditText input;
     private ListView list;
     private TextView count;
+    private TextView promptLine;
     private View clearBtn;
     private View empty;
     private String filter = HadithRepository.ALL;
@@ -75,7 +76,9 @@ public class SearchActivity extends BaseActivity {
         }
         input.requestFocus();
         // focusing and placing the caret before the first layout can leave the field
-        // scrolled far past its own text; put it back once the view has a width
+        // scrolled far past its own text (a million pixels, measured), so only the last
+        // character shows at the edge. Whenever the text fits the field, the scroll is
+        // forced back to the start of the line, on every layout, not just the first.
         input.post(() -> {
             if (input.getLayout() != null && input.getLayout().getLineWidth(0) <= input.getWidth()) {
                 input.scrollTo(0, 0);
@@ -131,6 +134,8 @@ public class SearchActivity extends BaseActivity {
         input.setSingleLine(true);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         input.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // the field is RTL whatever the system language is: the query starts at the right
+        input.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         // the field carries no icon of its own; the text sits inside its own padding,
         // clear of the clear button's lane, so a long query stays readable while typing
         input.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
@@ -209,11 +214,11 @@ public class SearchActivity extends BaseActivity {
 
         // the field itself carries no placeholder any more: this line says what to
         // type, and it can wrap instead of being clipped by the field
-        TextView prompt = Ui.text(this, getString(R.string.search_prompt), 12,
+        promptLine = Ui.text(this, getString(R.string.search_prompt), 12,
                 R.color.text_muted, false);
-        prompt.setGravity(Gravity.CENTER);
-        Ui.pad(prompt, this, 18, 8, 18, 0);
-        page.addView(prompt);
+        promptLine.setGravity(Gravity.CENTER);
+        Ui.pad(promptLine, this, 18, 8, 18, 0);
+        page.addView(promptLine);
 
         // his count pill: rounded, purple, centred under the search field
         count = Ui.text(this, "", 13, R.color.on_brand, true);
@@ -233,7 +238,7 @@ public class SearchActivity extends BaseActivity {
 
         list = new ListView(this);
         list.setDivider(null);
-        list.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 14));
+        list.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 28));
         list.setClipToPadding(false);
         adapter = new Adapter();
         list.setAdapter(adapter);
@@ -269,6 +274,14 @@ public class SearchActivity extends BaseActivity {
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
                 if (clearBtn != null) clearBtn.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+                // text set from code, or typed, can leave the field scrolled past its own
+                // line; once it has a width, bring the start of the line back into view
+                input.post(() -> {
+                    if (input.getLayout() != null && input.getWidth() > 0
+                            && input.getLayout().getLineWidth(0) <= input.getWidth()) {
+                        input.scrollTo(0, 0);
+                    }
+                });
                 main.removeCallbacks(pending);
                 main.postDelayed(pending, 220);
             }
@@ -322,6 +335,12 @@ public class SearchActivity extends BaseActivity {
                 count.setText(t == 0 ? "" : getString(R.string.found_count,
                         com.elaraby.hadith.tasbih.Digits.ar(t)));
                 count.setVisibility(t == 0 ? View.GONE : View.VISIBLE);
+                // once he has typed, the instruction line is dead weight: it is the
+                // difference between one whole result card and a sliver when the
+                // keyboard is up
+                if (promptLine != null) {
+                    promptLine.setVisibility(q.trim().isEmpty() ? View.VISIBLE : View.GONE);
+                }
                 empty.setVisibility(hits.isEmpty() ? View.VISIBLE : View.GONE);
             });
         });

@@ -69,6 +69,9 @@ public class SearchScrollDiag extends ReviewShots {
                     + " gravity=" + in.getGravity()
                     + " textScaleX=" + in.getTextScaleX()
                     + " textSizePx=" + in.getTextSize());
+            System.out.println("DIAG sel=" + in.getSelectionStart() + ".." + in.getSelectionEnd()
+                    + " focus=" + in.hasFocus()
+                    + " textColor=" + Integer.toHexString(in.getCurrentTextColor()));
             System.out.println("DIAG field parent: " + in.getParent().getClass().getSimpleName()
                     + " w=" + ((View) in.getParent()).getWidth()
                     + " siblings=" + ((ViewGroup) in.getParent()).getChildCount());

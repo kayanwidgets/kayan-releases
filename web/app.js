@@ -407,6 +407,7 @@ async function hadith(id) {
   } else {
     sharhHtml = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح</div>' +
       (s.k === 'shared' ? '<div class="tag">شرح رواية أخرى لنفس المتن' + (s.r ? ' — رقم ' + s.r : '') + '</div>' : '') +
+      (s.sc === 'isnad' ? '<div class="meta-line" style="text-align:right;margin:0 0 6rem">هذا الكلام للنووي على إسناد الحديث ورجاله، لا على لفظ متنه.</div>' : '') +
       '<div class="sharh">' + esc(s.s) + '</div>' +
       '<div class="meta-line" style="text-align:right;margin-top:10rem">' +
       (c === 'bukhari' ? 'فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني' : 'المنهاج شرح صحيح مسلم — النووي') + '</div></div>';

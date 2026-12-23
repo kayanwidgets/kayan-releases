@@ -43,6 +43,12 @@ public final class HadithExtras {
         public String text = "";
         public int sourceRef;
         public String reason = "";
+        /**
+         * What the commentary is about: "" or "matn" means the hadith's own wording,
+         * "isnad" means it explains the chain and its narrators only. The screen must
+         * say so, or an isnad note reads as a commentary on the matn it never made.
+         */
+        public String scope = "";
     }
 
     /**
@@ -54,7 +60,7 @@ public final class HadithExtras {
         try {
             SQLiteDatabase db = ContentDb.open(c);
             Cursor cur = db.rawQuery(
-                    "SELECT kind, sharh, source_ref, reason FROM " + sharhTable(hadithId)
+                    "SELECT kind, sharh, source_ref, reason, scope FROM " + sharhTable(hadithId)
                             + " WHERE hadith_id = ?",
                     new String[]{hadithId});
             try {
@@ -64,6 +70,7 @@ public final class HadithExtras {
                 s.text = cur.getString(1) == null ? "" : cur.getString(1);
                 s.sourceRef = cur.getInt(2);
                 s.reason = cur.getString(3) == null ? "" : cur.getString(3);
+                s.scope = cur.getString(4) == null ? "" : cur.getString(4);
                 return s;
             } finally {
                 cur.close();

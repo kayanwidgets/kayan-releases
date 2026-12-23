@@ -437,6 +437,13 @@ public class HadithDetailActivity extends BaseActivity {
             return card;
         }
 
+        if ("isnad".equals(sharhRow.scope)) {
+            // the commentary is on the chain, not on the wording: say it before the text,
+            // so a note about narrators is never read as an explanation of the matn
+            TextView scope = Ui.caption(this, getString(R.string.sharh_scope_isnad));
+            Ui.margin(scope, this, 0, 10, 0, 0);
+            card.addView(scope);
+        }
         if ("shared".equals(sharhRow.kind)) {
             TextView tag = Bars.pill(this, sharhRow.sourceRef > 0
                     ? getString(R.string.sharh_other_narration_num, sharhRow.sourceRef)

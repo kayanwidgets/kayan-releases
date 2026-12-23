@@ -375,10 +375,15 @@ async function hadith(id) {
   view.innerHTML = topbar('تفاصيل الحديث') + '<div class="page" style="padding-bottom:200rem">' +
     '<div class="sheet gold">' +
       '<div class="art"><img src="icons/i3_book_open.png" alt=""><img src="icons/i3_quill.png" alt=""></div>' +
-      '<div class="dtitle">' + esc(openingWords(h.m || h.t, 7)) + '</div>' +
+      '<div class="dtitle">' + esc(dtitle(h)) + '</div>' +
       '<div class="meta-line" style="margin-top:8rem">' + coll(id) + ' · ' + numLabel(h) + '</div>' +
       '<div class="goldrule"></div>' +
-      '<div class="hadith-text">' + esc(h.t) + '</div>' +
+      '<div class="hadith-text">' + esc(h.tt || h.t) + '</div>' +
+      (h.tt && h.ts ? '<div class="tsrc">النص بالتشكيل من ' + esc(h.ts) + (h.tr ? ' — ' + esc(h.tr) : '') + '</div>' : '') +
+      (!h.tt && h.tm ? '<div class="mblock"><div class="mhead">المتن بالتشكيل</div>' +
+         '<div class="mtext">' + esc(h.tm) + '</div>' +
+         (h.ts ? '<div class="tsrc">النص بالتشكيل من ' + esc(h.ts) + (h.tr ? ' — ' + esc(h.tr) : '') + '</div>' : '') +
+         '</div>' : '') +
     '</div>' +
     '<div class="info">' +
       '<div class="irow"><img src="icons/light/ic_narrator.webp" alt=""><div class="col"><div class="ik">الراوي</div><div class="iv">' + esc(na(companion)) + '</div></div></div>' +

@@ -1,1 +1,8 @@
-{"versionCode":15,"versionName":"0.4.1","url":"https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.4.1/hadith.apk","sha256":"e98616c7f42abbc3409c908cb4ff9b31384b36865750a44c9ec4b2cfff571283","size":44221864,"notes":"إصلاح وقفة التنزيل في التحديث الذاتي: لو النت قطع بيكمّل من حيث وقف ويعيد المحاولة ٥ مرات، والرسائل بقت عربية واضحة بدل خطأ النظام الإنجليزي."}
+{
+  "versionCode": 18,
+  "versionName": "0.7.0",
+  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.7.0/hadith.apk",
+  "sha256": "b874bd608ec4b3f609a87adb9702ae5685997954686d4bbb58efe73c1da0b185",
+  "size": 57394600,
+  "notes": "التحديث بقى جوّه التطبيق: بيفحص مرة واحدة في اليوم عند الفتح من غير ما يعلّق التطبيق، وفي الإعدادات صفّ «التحقق من التحديثات» جنبه النسخة اللي أنت عليها. التنزيل بيكمّل من حيث وقف وبيتأكد من الملف، ولو التثبيت من التطبيق مش مسموح بيفتح لك الصفّ بتاعه."
+}

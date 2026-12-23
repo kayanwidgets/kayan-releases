@@ -47,6 +47,7 @@
     <string name="copied">تم نسخ الحديث</string>
     <string name="copy_hadith">نسخ الحديث</string>
     <string name="sharh_other_narration">شرح رواية أخرى لنفس المتن</string>
+    <string name="sharh_other_narration_num">شرح رواية أخرى لنفس المتن — رقم %1$d</string>
     <string name="topics">المواضيع</string>
     <string name="sharh_other_source">شرح من مصدر آخر</string>
     <string name="sharh_credit_muslim">المنهاج شرح صحيح مسلم — النووي</string>

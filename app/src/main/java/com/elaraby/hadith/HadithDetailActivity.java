@@ -410,7 +410,9 @@ public class HadithDetailActivity extends BaseActivity {
         }
 
         if ("shared".equals(sharhRow.kind)) {
-            TextView tag = Bars.pill(this, getString(R.string.sharh_other_narration), false);
+            TextView tag = Bars.pill(this, sharhRow.sourceRef > 0
+                    ? getString(R.string.sharh_other_narration_num, sharhRow.sourceRef)
+                    : getString(R.string.sharh_other_narration), false);
             Ui.margin(tag, this, 0, 10, 0, 0);
             card.addView(tag, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -393,7 +393,7 @@ async function hadith(id) {
       '<div class="meta-line" style="text-align:right;margin-top:6rem">' + esc(s && s.r ? s.r : 'لم يرد لهذا الحديث شرح في المصدر') + '</div></div>';
   } else {
     sharhHtml = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح</div>' +
-      (s.k === 'shared' ? '<div class="tag">شرح رواية أخرى لنفس المتن</div>' : '') +
+      (s.k === 'shared' ? '<div class="tag">شرح رواية أخرى لنفس المتن' + (s.r ? ' — رقم ' + s.r : '') + '</div>' : '') +
       '<div class="sharh">' + esc(s.s) + '</div>' +
       '<div class="meta-line" style="text-align:right;margin-top:10rem">' +
       (c === 'bukhari' ? 'فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني' : 'المنهاج شرح صحيح مسلم — النووي') + '</div></div>';

@@ -3,3 +3,5 @@ out/
 *.apk
 *.part
 sharh/pages/
+
+app/src/main/assets/hadith.db

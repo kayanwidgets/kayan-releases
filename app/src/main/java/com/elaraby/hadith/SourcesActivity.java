@@ -51,6 +51,24 @@ public class SourcesActivity extends BaseActivity {
                 {getString(R.string.src_maziri_name), getString(R.string.src_maziri_use)},
         }));
 
+        // the site's permission is conditional on attribution and a link back
+        LinearLayout sunnah = Ui.column(this);
+        sunnah.setBackground(Ui.round(this, R.color.surface, 16));
+        Ui.pad(sunnah, this, 14, 12, 14, 12);
+        sunnah.addView(Ui.text(this, getString(R.string.src_sunnah_name), 13.5f,
+                R.color.text_primary, true));
+        Ui.spacer(this, 4);
+        sunnah.addView(Ui.caption(this, getString(R.string.src_sunnah_use)));
+        sunnah.setOnClickListener(v -> {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://sunnah.com")));
+            } catch (Exception ignored) {
+            }
+        });
+        Ui.margin(sunnah, this, 0, 10, 0, 0);
+        body.addView(sunnah);
+
         body.addView(section(R.string.sources_other));
         body.addView(card(new String[][]{
                 {getString(R.string.src_takhrij_name), getString(R.string.src_takhrij_use)},
@@ -58,6 +76,14 @@ public class SourcesActivity extends BaseActivity {
                 {getString(R.string.src_benefits_name), getString(R.string.src_benefits_use)},
                 {getString(R.string.src_asbab_name), getString(R.string.src_asbab_use)},
         }));
+
+        body.addView(section(R.string.sources_rights));
+        TextView rights = Ui.caption(this, getString(R.string.sources_rights_body));
+        LinearLayout rightsCard = Ui.column(this);
+        rightsCard.setBackground(Ui.round(this, R.color.surface, 16));
+        Ui.pad(rightsCard, this, 14, 12, 14, 12);
+        rightsCard.addView(rights);
+        body.addView(rightsCard);
 
         TextView foot = Ui.caption(this, getString(R.string.sources_foot));
         Ui.margin(foot, this, 0, 14, 0, 0);

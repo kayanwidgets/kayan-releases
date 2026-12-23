@@ -25,7 +25,7 @@ echo "== aapt2 link"
   -A "$APP_DIR/src/main/assets" \
   --java "$OUT/gen" \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 21 --version-name "0.7.3" \
+  --version-code 22 --version-name "0.7.4" \
   --auto-add-overlay \
   "$OUT/res/res.zip"
 

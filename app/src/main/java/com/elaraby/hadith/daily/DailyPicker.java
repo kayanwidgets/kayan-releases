@@ -33,6 +33,15 @@ public final class DailyPicker {
         int total = repo.total();
         if (total == 0) return null;
 
+        // One hadith per day means the same one all day: the day's pick is remembered with
+        // its date and handed back on every later call. Without this the screen picked a new
+        // hadith each time it was rebuilt, and the «hadith of the day» changed under him.
+        String todayPick = idForDate(ctx, isoDate);
+        if (todayPick != null) {
+            Hadith same = repo.get(todayPick);
+            if (same != null) return same;
+        }
+
         Set<String> shown = shownIds(ctx);
         long seed = LocalDate.parse(isoDate).toEpochDay();
         int start = (int) Math.floorMod(seed * 7919L, (long) total);
@@ -72,6 +81,17 @@ public final class DailyPicker {
             c.close();
         }
         return out;
+    }
+
+    private static String idForDate(Context ctx, String isoDate) {
+        Cursor c = UserDb.get(ctx).getReadableDatabase().rawQuery(
+                "SELECT hadith_id FROM daily_shown WHERE shown_on = ? LIMIT 1",
+                new String[]{isoDate});
+        try {
+            return c.moveToFirst() ? c.getString(0) : null;
+        } finally {
+            c.close();
+        }
     }
 
     private static Set<String> shownIds(Context ctx) {

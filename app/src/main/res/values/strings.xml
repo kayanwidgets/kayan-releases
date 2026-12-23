@@ -172,6 +172,11 @@
     <string name="update_err_sha">الملف اللي نزل مش سليم، هننزّله من الأول لما تحاول تاني.</string>
     <string name="update_err_space">المساحة على الموبايل مش كفاية للتنزيل. فضّي شوية وجرّب تاني.</string>
     <string name="update_err_file">مش قادر يكتب الملف على الموبايل. جرّب تاني.</string>
+    <string name="headsup_title">الإشعار يبان على الشاشة</string>
+    <string name="headsup_body">إشعارات التطبيق مش هتظهر كشريط فوق الشاشة دلوقتي، لأن إعداد الإشعارات عندك واطي. من الإعداد ده تقدر ترجّعها تظهر وتسمع صوتها.</string>
+    <string name="exact_alarm_body">عشان إشعار الصلاة يوصل في نفس الدقيقة، لازم تسمح للتطبيق بمنبهات دقيقة. من غير الإذن ده أندرويد ممكن يأخر الإشعار دقايق وهو في وضع التوفير.</string>
+    <string name="exact_alarm_open">افتح الإعداد</string>
+    <string name="preparing_content_pct">بنجهز المحتوى… %1$d٪</string>
     <string name="update_strip">الإصدار %1$s جاهز. تحديث بضغطة.</string>
     <string name="update_strip_btn">حدّث</string>
     <string name="update_strip_downloading">بينزّل… %1$d٪</string>
@@ -218,7 +223,12 @@
     <string name="sources_narrations">نصوص الأحاديث والتشكيل</string>
     <string name="sources_sharh">الشروح</string>
     <string name="sources_other">التخريج والفوائد وأسباب الورود</string>
-    <string name="sources_foot">كل نص في التطبيق منقول من طبعة مطبوعة أو من ملف رقمي مُسمّى. ما لم تُسجَّل له طبعة مطبوعة عندنا يُقال ذلك صريحًا، ولا ننسب نصًّا إلى طبعة لم نرها.</string>
+    <string name="from_bab">من الباب</string>
+    <string name="sources_rights">الأساس والحقوق</string>
+    <string name="sources_rights_body">نصوص الشرحين من التراث العام: النووي توفي ٦٧٦هـ وابن حجر ٨٥٢هـ، ومدة الحماية في القانون المصري ٨٢ لسنة ٢٠٠٢ هي حياة المؤلف وخمسون سنة، وقد انقضت منذ قرون، والنقل الرقمي لنص من هذا القبيل لا يُنشئ حقًّا جديدًا. النص الرقمي مأخوذ من المكتبة الشاملة، والطبعات المذكورة أعلاه هي الطبعات. جزء من تشكيل صحيح البخاري وترقيمه مأخوذ من موقع sunnah.com، ونشكره على إذنه المشروط بالنسبة والرابط. ونص صحيح البخاري عن طبعة دار التأصيل بموجب إذنها «للانتفاع لا المتاجرة»، والتطبيق مجاني بلا إعلانات ولا بيع.</string>
+    <string name="src_sunnah_name">sunnah.com</string>
+    <string name="src_sunnah_use">مصدر جزء من تشكيل متن صحيح البخاري وترقيمه. اضغط لفتح الموقع.</string>
+    <string name="sources_foot">كل نص في التطبيق منقول من طبعة مطبوعة أو من ملف رقمي مُسمّى، ولا ننسب نصًّا إلى طبعة لم نرها.</string>
     <string name="src_bukhari_name">صحيح البخاري — الجامع المسند الصحيح</string>
     <string name="src_bukhari_use">نص الأحاديث وترقيمها. طبعة دار التأصيل، القاهرة، الأولى ١٤٣٣هـ/٢٠١٢م، مراجعة على النسخة السلطانية.</string>
     <string name="src_muslim_name">صحيح مسلم</string>
@@ -228,7 +238,7 @@
     <string name="src_vowel_irshad_name">إرشاد الساري — نص الصحيح المشكول الموزَّع على الشرح</string>
     <string name="src_vowel_irshad_use">تشكيل متون البخاري التي لم يغطها مشكول التأصيل. الناشر: المطبعة الكبرى الأميرية، بولاق، ١٣٠٤–١٣٠٥هـ.</string>
     <string name="src_fath_name">فتح الباري — ابن حجر العسقلاني</string>
-    <string name="src_fath_use">الشرح الأول للبخاري. نص رقمي من المكتبة الشاملة؛ لم تُسجَّل عندنا طبعة مطبوعة لهذا الملف.</string>
+    <string name="src_fath_use">الشرح الأول للبخاري. النص الرقمي من المكتبة الشاملة (كتاب ١٦٧٣)، والطبعة المطبوعة: فتح الباري، المكتبة السلفية، مصر، ١٣٨٠–١٣٩٠هـ، تحقيق محيي الدين الخطيب، وترقيم الأحاديث لمحمد فؤاد عبد الباقي، ١٣ مجلدًا ومعها «هدي الساري».</string>
     <string name="src_umdat_name">عمدة القاري شرح صحيح البخاري — بدر الدين العيني</string>
     <string name="src_umdat_use">الشرح الثاني للبخاري. نص رقمي من المكتبة الشاملة.</string>
     <string name="src_irshad_name">إرشاد الساري لشرح صحيح البخاري — القسطلاني</string>
@@ -236,7 +246,7 @@
     <string name="src_ibnbattal_name">شرح صحيح البخاري — ابن بطال</string>
     <string name="src_ibnbattal_use">الشرح الرابع للبخاري. تحقيق أبي تميم ياسر بن إبراهيم، مكتبة الرشد، الرياض، الثانية ١٤٢٣هـ/٢٠٠٣م.</string>
     <string name="src_nawawi_name">المنهاج شرح صحيح مسلم — يحيى بن شرف النووي</string>
-    <string name="src_nawawi_use">الشرح الأول لمسلم. نص رقمي من المكتبة الشاملة.</string>
+    <string name="src_nawawi_use">الشرح الأول لمسلم. النص الرقمي من المكتبة الشاملة (كتاب ١٧١١)، والطبعة المطبوعة: شرح النووي، دار إحياء التراث العربي، بيروت، الطبعة الثانية ١٣٩٢هـ، ١٨ جزءًا في ٩ مجلدات.</string>
     <string name="src_maziri_name">المُعْلم بفوائد مسلم — المازري</string>
     <string name="src_maziri_use">الشرح الثاني لمسلم. تحقيق محمد الشاذلي النيفر، الدار التونسية للنشر، الثانية ١٩٨٨م. الإدخال جارٍ.</string>
     <string name="src_takhrij_name">التخريج</string>

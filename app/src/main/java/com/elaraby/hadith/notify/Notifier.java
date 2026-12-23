@@ -122,15 +122,24 @@ public final class Notifier {
         if (nm == null) return;
         ensureChannel(c);
 
+        boolean prayer = Plan.KIND_PRAYER.equals(kind) || Plan.KIND_PRE.equals(kind);
+
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
+        if (prayer) {
+            // a prayer time is an alarm, not a note: it asks for the screen, and on the lock
+            // screen too. Android may refuse the full-screen part (14+ restricts it to alarm
+            // apps), in which case the same notification still arrives as a heads-up banner.
+            b.setFullScreenIntent(pi, true);
+            b.setCategory(Notification.CATEGORY_ALARM);
+        }
         b.setContentTitle(title)
                 .setContentText(shortBody)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
-                .setCategory(Notification.CATEGORY_REMINDER)
+                .setCategory(prayer ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis());
@@ -140,6 +149,26 @@ public final class Notifier {
             b.setDefaults(Notification.DEFAULT_ALL);
         }
         nm.notify(notifId(kind, index), b.build());
+    }
+
+    /** true when the channel is still set to pop a banner, rather than sit in the shade */
+    public static boolean headsUp(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return true;
+        NotificationChannel ch = nm.getNotificationChannel(CHANNEL);
+        return ch == null || ch.getImportance() >= NotificationManager.IMPORTANCE_HIGH;
+    }
+
+    /** the one row where he can put the banner back if he (or the system) turned it down */
+    public static void openChannelSettings(android.app.Activity a) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, a.getPackageName());
+            i.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, CHANNEL);
+            a.startActivity(i);
+        } catch (Exception ignored) {
+        }
     }
 
     /** «جرّب الإشعار»: a real reminder, right now, down the same road as a scheduled one. */

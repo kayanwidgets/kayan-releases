@@ -16,13 +16,9 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         createChannel();
-        // Install the bundled data on first launch so the first search is instant.
-        new Thread(() -> {
-            try {
-                ContentDb.ensureInstalled(App.this);
-            } catch (Exception ignored) {
-            }
-        }).start();
+        // Install the bundled data on first launch, off the main thread and with progress;
+        // the splash waits for it so no screen opens onto a database that is still copying.
+        ContentDb.ensureInstalledAsync(this, null, null);
         DailyScheduler.ensureScheduled(this);
         Notifier.ensureChannel(this);
         // Re-arm everything on every start: cheap, and it repairs any drift.

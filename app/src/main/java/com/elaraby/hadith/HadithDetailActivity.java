@@ -855,16 +855,32 @@ public class HadithDetailActivity extends BaseActivity {
     /** Renders the card in the app's own identity and hands the PNG to another app. */
     private void shareImage() {
         try {
-            Bitmap b = ShareCard.build(this, hadith);
+            java.util.List<Bitmap> pages = ShareCard.buildPages(this, hadith);
+            // a hadith that would need a dozen photos is not a photo any more: send its text
+            // rather than a pile of images, and never a cut one
+            if (pages.size() > 8) {
+                shareTextNow();
+                return;
+            }
             String tag = hadith.citation().isEmpty() ? hadith.id.replace(':', '-') : hadith.citation();
-            File f = new File(ShareProvider.dir(this), "hadith-" + hadith.coll + "-" + tag + ".png");
-            FileOutputStream out = new FileOutputStream(f);
-            b.compress(Bitmap.CompressFormat.PNG, 100, out);
-            out.close();
-            Uri u = ShareProvider.uriFor(f);
-            Intent i = new Intent(Intent.ACTION_SEND);
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            for (int p = 0; p < pages.size(); p++) {
+                File f = new File(ShareProvider.dir(this), "hadith-" + hadith.coll + "-" + tag
+                        + (pages.size() > 1 ? "-" + (p + 1) : "") + ".png");
+                FileOutputStream out = new FileOutputStream(f);
+                pages.get(p).compress(Bitmap.CompressFormat.PNG, 100, out);
+                out.close();
+                uris.add(ShareProvider.uriFor(f));
+            }
+            Intent i;
+            if (uris.size() == 1) {
+                i = new Intent(Intent.ACTION_SEND);
+                i.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+            } else {
+                i = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+            }
             i.setType("image/png");
-            i.putExtra(Intent.EXTRA_STREAM, u);
             i.putExtra(Intent.EXTRA_TEXT, shareText());
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(i, getString(R.string.share)));

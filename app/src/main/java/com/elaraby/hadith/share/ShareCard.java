@@ -42,6 +42,52 @@ public final class ShareCard {
     }
 
     public static Bitmap build(Context c, Hadith h) {
+        List<Bitmap> pages = buildPages(c, h);
+        return pages.isEmpty() ? Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888) : pages.get(0);
+    }
+
+    /**
+     * The card, split across as many pages as the matn needs. A very long hadith used to be
+     * drawn on one tall picture, which Facebook and WhatsApp shrink until it cannot be read;
+     * pages of a normal shape keep the type at a readable size when it is sent as a photo.
+     * Nothing is ever cut: every line of the matn is on exactly one page.
+     */
+    public static List<Bitmap> buildPages(Context c, Hadith h) {
+        Typeface naskh = Ui.naskh(c);
+        String body = h.text == null ? "" : h.text.trim();
+        Paint measure = new Paint(Paint.ANTI_ALIAS_FLAG);
+        measure.setTypeface(naskh);
+        measure.setTextAlign(Paint.Align.CENTER);
+        float maxW = (W - 64 - 64) - 140;
+        float maxH = 950f;
+
+        // Line width comes from the type size, not from font metrics: Naskh advances about
+        // 0.45 em per character, and 0.5 keeps every line inside the frame. This also means the
+        // wrap is the same everywhere, whatever font the device happens to load.
+        float size = 52;
+        List<String> lines = wrapOrEstimate(measure, body, maxW, size);
+        if (lines.size() * size * 1.42f > maxH) {
+            size = 44;                       // still comfortable in a photo, and more per page
+            lines = wrapOrEstimate(measure, body, maxW, size);
+        }
+        float lh = size * 1.42f;
+        int perPage = Math.max(1, (int) (maxH / lh));
+
+        List<List<String>> chunks = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i += perPage) {
+            chunks.add(new ArrayList<>(lines.subList(i, Math.min(lines.size(), i + perPage))));
+        }
+        if (chunks.isEmpty()) chunks.add(new ArrayList<>());
+
+        List<Bitmap> out = new ArrayList<>();
+        for (int p = 0; p < chunks.size(); p++) {
+            out.add(drawPage(c, h, chunks.get(p), size, lh, p + 1, chunks.size()));
+        }
+        return out;
+    }
+
+    private static Bitmap drawPage(Context c, Hadith h, List<String> lines, float size, float lh,
+                                   int page, int pages) {
         Typeface naskh = Ui.naskh(c);
         Typeface cairo = Ui.cairo(c);
         int gold = Color.parseColor("#E3C069");
@@ -49,23 +95,6 @@ public final class ShareCard {
         int cream = Color.parseColor("#FBF8F3");
         int muted = Color.parseColor("#C9BCE4");
 
-        // Measure before drawing. The card is a fixed 1080 wide and grows as tall as the
-        // matn needs, so a long hadith is never cut: 65 of them run past 1,000 characters
-        // and he shares these publicly, so a silent ellipsis is the one thing not allowed.
-        String body = h.text == null ? "" : h.text.trim();
-        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
-        text.setTypeface(naskh);
-        text.setTextAlign(Paint.Align.CENTER);
-        float maxW = (W - 64 - 64) - 140;
-        float size = 56;
-        List<String> lines;
-        while (true) {
-            text.setTextSize(size);
-            lines = wrap(text, body, maxW);
-            if (lines.size() * size * 1.42f <= 950f || size <= 38) break;
-            size -= 2;
-        }
-        float lh = size * 1.42f;
         float l = 64, t = 220, r = W - 64;
         float b = t + Math.max(1, lines.size()) * lh + 140;
         int hh = Math.max(H, Math.round(b + 330));
@@ -78,7 +107,6 @@ public final class ShareCard {
                 Color.parseColor("#3A2160"), Color.parseColor("#1B0F2E"), Shader.TileMode.CLAMP));
         cv.drawRect(0, 0, W, hh, bg);
 
-        // app name plate
         Paint name = new Paint(Paint.ANTI_ALIAS_FLAG);
         name.setTypeface(Typeface.create(naskh, Typeface.BOLD));
         name.setTextSize(52);
@@ -91,7 +119,6 @@ public final class ShareCard {
         rule.setStrokeWidth(2);
         cv.drawLine(W / 2f - 90, 168, W / 2f + 90, 168, rule);
 
-        // the frame
         Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
         frame.setStyle(Paint.Style.STROKE);
         frame.setStrokeWidth(4);
@@ -103,15 +130,17 @@ public final class ShareCard {
         hair.setColor(goldDim);
         cv.drawRoundRect(new RectF(l + 14, t + 14, r - 14, b - 14), 26, 26, hair);
 
-        // the matn, exactly as the source holds it
+        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        text.setTypeface(naskh);
+        text.setTextSize(size);
         text.setColor(cream);
+        text.setTextAlign(Paint.Align.CENTER);
         float y = (t + b) / 2f - (lines.size() * lh) / 2f + size;
         for (String line : lines) {
             cv.drawText(line, W / 2f, y, text);
             y += lh;
         }
 
-        // source and number, from the record itself
         Paint src = new Paint(Paint.ANTI_ALIAS_FLAG);
         src.setTypeface(Typeface.create(cairo, Typeface.BOLD));
         src.setTextSize(40);
@@ -140,7 +169,37 @@ public final class ShareCard {
         cv.drawText(c.getString(R.string.app_name) + " · " + c.getString(R.string.share_footer),
                 W / 2f, hh - 60, foot);
 
+        if (pages > 1) {
+            Paint pg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            pg.setTypeface(cairo);
+            pg.setTextSize(26);
+            pg.setColor(goldDim);
+            pg.setTextAlign(Paint.Align.CENTER);
+            cv.drawText(ar(String.valueOf(page)) + " / " + ar(String.valueOf(pages)),
+                    W / 2f, hh - 104, pg);
+        }
         return bmp;
+    }
+
+    /** wrap by an estimated advance per character, so the same text lays out the same way */
+    private static List<String> wrapOrEstimate(Paint p, String text, float maxW, float size) {
+        int perLine = Math.max(8, (int) (maxW / (size * 0.50f)));
+        List<String> out = new ArrayList<>();
+        for (String para : text.split("\n")) {
+            String[] words = para.trim().split("\\s+");
+            StringBuilder cur = new StringBuilder();
+            for (String w : words) {
+                if (w.isEmpty()) continue;
+                if (cur.length() + w.length() + 1 > perLine && cur.length() > 0) {
+                    out.add(cur.toString());
+                    cur.setLength(0);
+                }
+                if (cur.length() > 0) cur.append(' ');
+                cur.append(w);
+            }
+            if (cur.length() > 0) out.add(cur.toString());
+        }
+        return out;
     }
 
     private static List<String> wrap(Paint p, String s, float maxW) {

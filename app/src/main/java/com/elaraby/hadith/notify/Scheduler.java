@@ -47,12 +47,36 @@ public final class Scheduler {
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, existing);
+                // Without the exact-alarm permission Doze can hold this back by minutes. The
+                // alarm-clock form is the only one the system still honours at the minute, so
+                // a prayer notification uses it; everything else falls back to inexact.
+                if (Plan.KIND_PRAYER.equals(kind)) {
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, existing), existing);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, existing);
+                }
             } else {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, existing);
             }
         } catch (SecurityException e) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, existing);
+        }
+    }
+
+    /** true when the system will fire our alarms at the exact minute */
+    public static boolean exactAllowed(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        return am != null && am.canScheduleExactAlarms();
+    }
+
+    /** the one row that fixes late prayer notifications when the permission is missing */
+    public static void askExactPermission(android.app.Activity a) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        try {
+            a.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    android.net.Uri.parse("package:" + a.getPackageName())));
+        } catch (Exception ignored) {
         }
     }
 

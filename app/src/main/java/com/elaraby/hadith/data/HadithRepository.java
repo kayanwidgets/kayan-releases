@@ -54,6 +54,8 @@ public final class HadithRepository {
         public String babTitle = "";
         public String companion = "";
         public long rid;
+        /** true when the row came from a book or chapter whose title matched, not its text */
+        public boolean fromBab;
         public List<Highlighter.Span> spans = new ArrayList<>();
 
         public String citation() {
@@ -98,12 +100,18 @@ public final class HadithRepository {
 
         // Narrator names need no index of their own: the body index carries the whole
         // isnad, so a name search is a wording search over text_plain.
-        out.addAll(bodySearch(norm, coll, limit, offset, sort));
-        // The index does not always hold what the text holds: a word that only occurs with a
-        // prefix («النية», «النيات», «الشهادات») can come back empty from MATCH while the
-        // plain column has it. A search that says «لا توجد نتائج» about text it owns is worse
-        // than a slower search, so an empty index result falls back to the plain column.
-        if (out.isEmpty()) out.addAll(likeSearch(norm, coll, limit, offset, sort));
+        // The index only holds the standalone form of a word. A word that also occurs with a
+        // prefix («بالصبر», «والحمد») is a different token there, so MATCH returns a subset:
+        // «الصبر» 10 of 14, «الحمد» 111 of 119. Comparing the two counts and serving the plain
+        // column when it holds more makes the search complete rather than merely non-empty;
+        // when the index already has everything, its relevance order is kept.
+        int indexed = countIndexed(norm, coll);
+        int plain = countPlain(norm, coll);
+        if (plain > indexed) {
+            out.addAll(likeSearch(norm, coll, limit, offset, sort));
+        } else {
+            out.addAll(bodySearch(norm, coll, limit, offset, sort));
+        }
         if (out.size() < limit) addNew(out, bookSearch(norm, coll, limit), limit);
         sortHits(out, sort);
         return out;
@@ -130,6 +138,44 @@ public final class HadithRepository {
         java.util.Collections.sort(hits, cmp);
     }
 
+    /** rows the index holds for this query */
+    private int countIndexed(String norm, String coll) {
+        if (!ftsAvailable()) return 0;
+        try {
+            Cursor c = content.rawQuery(
+                    "SELECT count(*) FROM fts WHERE fts MATCH ?", new String[]{ftsExpr(norm)});
+            try {
+                return c.moveToFirst() ? c.getInt(0) : 0;
+            } finally {
+                c.close();
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** rows the text itself holds, prefix forms included */
+    private int countPlain(String norm, String coll) {
+        StringBuilder sql = new StringBuilder("SELECT count(*) FROM hadiths h WHERE 1=1");
+        List<String> a = new ArrayList<>();
+        for (String t : norm.split(" ")) {
+            if (t.isEmpty()) continue;
+            sql.append(" AND h.text_plain LIKE ?");
+            a.add("%" + t + "%");
+        }
+        if (coll != null) { sql.append(" AND h.coll = ?"); a.add(coll); }
+        try {
+            Cursor c = content.rawQuery(sql.toString(), a.toArray(new String[0]));
+            try {
+                return c.moveToFirst() ? c.getInt(0) : 0;
+            } finally {
+                c.close();
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     public int countMatches(String rawQuery, String coll) {
         if (rawQuery == null) return 0;
         String q = rawQuery.trim();
@@ -140,19 +186,7 @@ public final class HadithRepository {
         }
         String norm = ArabicText.normalize(q).trim();
         if (norm.isEmpty()) return 0;
-        String sql = "SELECT count(*) FROM fts JOIN hadiths h ON h.rowid = fts.rowid WHERE fts MATCH ?"
-                + collClause(coll);
-        try {
-            Cursor c = content.rawQuery(sql, args(ftsExpr(norm), coll));
-            try {
-                int n = c.moveToFirst() ? c.getInt(0) : 0;
-                if (n > 0) return n;
-            } finally {
-                c.close();
-            }
-        } catch (Exception ignored) {
-        }
-        return likeSearch(norm, coll, 500, 0, SORT_RELEVANCE).size();
+        return Math.max(countIndexed(norm, coll), countPlain(norm, coll));
     }
 
     private List<Hit> bodySearch(String norm, String coll, int limit, int offset) {
@@ -166,9 +200,10 @@ public final class HadithRepository {
         if (SORT_COLLECTION.equals(sort))
             return " ORDER BY h.coll, h.ref_number IS NULL, h.ref_number, h.kitab_n, h.bab_n";
         if (SORT_RECENT.equals(sort)) return " ORDER BY h.rowid DESC";
-        // «الأكثر صلة»: the index's own relevance score, best first
+        // «الأكثر صلة»: the index's own relevance score when the index holds the rows; on the
+        // plain path a shorter hadith that contains the word is the denser match
         if (indexed) return " ORDER BY bm25(fts)";
-        return " ORDER BY h.coll, h.kitab_n, h.bab_n, h.ref_number IS NULL, h.ref_number";
+        return " ORDER BY length(h.text_plain), h.coll, h.kitab_n, h.bab_n, h.ref_number IS NULL, h.ref_number";
     }
 
     private List<Hit> bodySearch(String norm, String coll, int limit, int offset, String sort) {
@@ -236,6 +271,7 @@ public final class HadithRepository {
             }
         } catch (Exception ignored) {
         }
+        int before = out.size();
         for (int[] r : ranges) {
             if (out.size() >= limit) break;
             String where = r[1] < 0 ? "h.kitab_n = ?" : "(h.kitab_n = ? AND h.bab_n = ?)";
@@ -249,6 +285,8 @@ public final class HadithRepository {
             args.add(String.valueOf(Math.min(limit, 40)));
             out.addAll(readHits(q, args.toArray(new String[0])));
         }
+        // everything from here came from a chapter title: the result list marks it «من الباب»
+        for (int i = before; i < out.size(); i++) out.get(i).fromBab = true;
         return out;
     }
 
@@ -323,8 +361,9 @@ public final class HadithRepository {
         for (int i = 0; i < words.length; i++) {
             if (words[i].isEmpty()) continue;
             if (sb.length() > 0) sb.append(' ');
+            // exact token, no trailing '*': with the wildcard «الصبر» also matched longer
+            // words that merely start with it, and the result was neither complete nor exact
             sb.append('"').append(words[i].replace("\"", "")).append('"');
-            if (i == words.length - 1) sb.append('*');
         }
         return sb.toString();
     }

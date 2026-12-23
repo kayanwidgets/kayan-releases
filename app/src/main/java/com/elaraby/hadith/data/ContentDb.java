@@ -2,6 +2,8 @@ package com.elaraby.hadith.data;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,6 +26,41 @@ public final class ContentDb {
 
     private ContentDb() {}
 
+    /** How far the one-time copy has got, 0 to 100. */
+    public interface Progress {
+        void onProgress(int percent);
+    }
+
+    /** true when the database is in place and up to date: no copy is needed */
+    public static boolean ready(Context ctx) {
+        File f = dbFile(ctx);
+        if (!f.exists()) return false;
+        if (ContentPack.packInstalled(ctx)) return true;
+        File stamp = new File(f.getPath() + ".stamp");
+        return stamp.exists() && (CONTENT_VERSION + ":" + assetLength(ctx)).equals(read(stamp));
+    }
+
+    /**
+     * The first launch must not freeze: 216 MB of text is copied on a background thread, with
+     * progress, and the screen that waits for it says so. When the copy is already done this
+     * returns immediately.
+     */
+    public static void ensureInstalledAsync(final Context ctx, final Progress p,
+                                            final Runnable done) {
+        if (ready(ctx)) {
+            if (p != null) p.onProgress(100);
+            if (done != null) done.run();
+            return;
+        }
+        new Thread(() -> {
+            try {
+                ensureInstalled(ctx, p);
+            } catch (Exception ignored) {
+            }
+            if (done != null) new Handler(Looper.getMainLooper()).post(done);
+        }, "content-install").start();
+    }
+
     public static File dbFile(Context ctx) {
         return ctx.getDatabasePath(DB_NAME);
     }
@@ -40,6 +77,10 @@ public final class ContentDb {
 
     /** Copies the bundled database when it is missing or newer than the copy. */
     public static synchronized void ensureInstalled(Context ctx) throws IOException {
+        ensureInstalled(ctx, null);
+    }
+
+    public static synchronized void ensureInstalled(Context ctx, Progress p) throws IOException {
         File target = dbFile(ctx);
         File parent = target.getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
@@ -54,21 +95,37 @@ public final class ContentDb {
         File stamp = new File(target.getPath() + ".stamp");
         if (target.exists() && stamp.exists() && wanted.equals(read(stamp))) return;
 
+        // The old copy goes first: keeping it while the new one is written would need twice
+        // the space, and the bundled database is always there to copy again if this is
+        // interrupted, so nothing is lost by not holding two.
+        if (target.exists() && !target.delete()) throw new IOException("cannot replace content db");
         File tmp = new File(target.getPath() + ".tmp");
         InputStream in = ctx.getAssets().open(ASSET_DB);
         OutputStream out = new FileOutputStream(tmp);
-        byte[] buf = new byte[128 * 1024];
+        byte[] buf = new byte[256 * 1024];
+        long copied = 0;
+        int lastPct = -1;
         try {
             int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                copied += n;
+                if (assetSize > 0 && p != null) {
+                    int pct = (int) Math.min(99, copied * 100 / assetSize);
+                    if (pct != lastPct) {
+                        lastPct = pct;
+                        p.onProgress(pct);
+                    }
+                }
+            }
             out.flush();
         } finally {
             try { out.close(); } catch (IOException ignored) {}
             try { in.close(); } catch (IOException ignored) {}
         }
-        if (target.exists() && !target.delete()) throw new IOException("cannot replace content db");
         if (!tmp.renameTo(target)) throw new IOException("cannot install content db");
         write(stamp, wanted);
+        if (p != null) p.onProgress(100);
     }
 
     public static SQLiteDatabase open(Context ctx) {

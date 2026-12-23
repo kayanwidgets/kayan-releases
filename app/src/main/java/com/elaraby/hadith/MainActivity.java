@@ -36,9 +36,14 @@ public class MainActivity extends BaseActivity {
         setScreen(build(), true);
         boolean cityAsked = askCityOnce();
         if (!cityAsked) askNotificationsOnce();
+        askExactAlarmsOnce();
+        askHeadsUpOnce();
         // once a day at most, off the main thread, and silent unless there is a newer build:
         // a newer one gets a strip at the top of this screen, one tap from installing
         com.elaraby.hadith.net.Updater.autoCheck(this, this::showUpdateStrip);
+        // the same once-a-day check for the text itself: silent, downloaded in the background,
+        // applied on the next launch. A text correction must never need a new APK again.
+        com.elaraby.hadith.data.ContentPack.autoCheck(getApplicationContext());
     }
 
     /**
@@ -70,6 +75,45 @@ public class MainActivity extends BaseActivity {
                 .setCancelable(true)
                 .show();
         return true;
+    }
+
+    /**
+     * A notification he never sees is not a notification. If the channel is no longer set to
+     * pop a banner (the system or he himself turned it down), say so once and offer the row.
+     */
+    private void askHeadsUpOnce() {
+        if (!com.elaraby.hadith.notify.Plan.master(this)) return;
+        if (com.elaraby.hadith.notify.Notifier.headsUp(this)) return;
+        android.content.SharedPreferences p = getSharedPreferences("settings", MODE_PRIVATE);
+        if (p.getBoolean("headsup_asked", false)) return;
+        p.edit().putBoolean("headsup_asked", true).apply();
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.headsup_title))
+                .setMessage(getString(R.string.headsup_body))
+                .setPositiveButton(getString(R.string.exact_alarm_open), (d, w) ->
+                        com.elaraby.hadith.notify.Notifier.openChannelSettings(this))
+                .setNegativeButton(getString(R.string.update_later), null)
+                .show();
+    }
+
+    /**
+     * Prayer notifications are worth nothing if Doze delivers them minutes late. On Android 12
+     * and later the system needs an exact-alarm permission for that; it is asked once, and
+     * only when the prayer notifications are actually on.
+     */
+    private void askExactAlarmsOnce() {
+        if (com.elaraby.hadith.notify.Scheduler.exactAllowed(this)) return;
+        if (!com.elaraby.hadith.notify.Plan.master(this)) return;
+        android.content.SharedPreferences p = getSharedPreferences("settings", MODE_PRIVATE);
+        if (p.getBoolean("exact_asked", false)) return;
+        p.edit().putBoolean("exact_asked", true).apply();
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.exact_alarm_title))
+                .setMessage(getString(R.string.exact_alarm_body))
+                .setPositiveButton(getString(R.string.exact_alarm_open), (d, w) ->
+                        com.elaraby.hadith.notify.Scheduler.askExactPermission(this))
+                .setNegativeButton(getString(R.string.update_later), null)
+                .show();
     }
 
     /**

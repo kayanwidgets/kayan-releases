@@ -463,6 +463,15 @@ public class SearchActivity extends BaseActivity {
             HadithRepository.Hit hit = hits.get(position);
             View v = Cards.resultRow(SearchActivity.this, hit, true, lastQuery, x -> open(hit.id));
             LinearLayout wrap = Ui.column(SearchActivity.this);
+            // a hadith that does not contain his word, but sits in a chapter whose title does,
+            // says so instead of looking like a wrong result
+            if (hit.fromBab) {
+                TextView chip = Ui.text(SearchActivity.this, getString(R.string.from_bab), 11,
+                        R.color.text_muted, true);
+                chip.setGravity(Gravity.START);
+                Ui.margin(chip, SearchActivity.this, 8, 0, 0, 4);
+                wrap.addView(chip);
+            }
             wrap.addView(v, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             wrap.setPadding(0, 0, 0, Ui.dp(SearchActivity.this, 10));

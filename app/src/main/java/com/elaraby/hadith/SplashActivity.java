@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.elaraby.hadith.data.ContentDb;
 import com.elaraby.hadith.ui.BaseActivity;
 import com.elaraby.hadith.ui.Ui;
 
@@ -62,6 +63,16 @@ public class SplashActivity extends BaseActivity {
         rp.gravity = Gravity.CENTER_HORIZONTAL;
         center.addView(rule, rp);
 
+        // the one-time content copy says what it is doing, so the first launch is a short wait
+        // with a number on it rather than a frozen screen
+        final TextView prep = Ui.text(this, "", 12, R.color.header_sub, false);
+        prep.setGravity(Gravity.CENTER);
+        prep.setVisibility(View.GONE);
+        LinearLayout.LayoutParams pp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        pp.topMargin = Ui.dp(this, 14);
+        center.addView(prep, pp);
+
         root.addView(center, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
@@ -75,11 +86,20 @@ public class SplashActivity extends BaseActivity {
         center.setTranslationY(Ui.dp(this, 12));
         center.animate().translationY(0).setDuration(420).start();
 
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            startActivity(new Intent(SplashActivity.this, MainActivity.class));
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-            finish();
-        }, HOLD_MS);
+        final long started = System.currentTimeMillis();
+        ContentDb.ensureInstalledAsync(this, percent -> runOnUiThread(() -> {
+            if (isFinishing() || percent >= 100) return;
+            prep.setVisibility(View.VISIBLE);
+            prep.setText(getString(R.string.preparing_content_pct, percent));
+        }), () -> {
+            long left = HOLD_MS - (System.currentTimeMillis() - started);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (isFinishing()) return;
+                startActivity(new Intent(SplashActivity.this, MainActivity.class));
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                finish();
+            }, Math.max(0, left));
+        });
     }
 
     @Override

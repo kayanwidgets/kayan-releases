@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "0.2.1",
-  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.2.1/hadith.apk",
-  "sha256": "16c0bfbdfc0ff76315ed36292e30c6a4e24a16e91cad7ca2e16f1dc03b61fa64",
-  "size": 34316244,
-  "notes": "السبحة العائمة دايرة كاملة، والتحديث الذاتي"
+  "versionCode": 13,
+  "versionName": "0.3.0",
+  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.3.0/hadith.apk",
+  "sha256": "b0ff108b40b77785f1dd4b619db1cd889adb9ff1d55a774315799ec5bb29384f",
+  "size": 44221864,
+  "notes": "شرح فتح الباري لصحيح البخاري داخل التطبيق، وشرح المنهاج لمسلم"
 }

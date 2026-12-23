@@ -201,6 +201,12 @@ public abstract class ReviewShots {
         shot(launch(HadithDetailActivity.class, tk, ThemeManager.DARK), "R" + tag + "-detail-tashkeel-D");
         shotBottom(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L-bottom");
         write(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L-mid", 1150);
+        write(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "R" + tag + "-detail-L-mid", 1250);
+        write(launch(HadithDetailActivity.class, d, ThemeManager.DARK), "R" + tag + "-detail-D-mid", 1250);
+        Intent blk = new Intent(app, HadithDetailActivity.class);
+        blk.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:2");
+        write(launch(HadithDetailActivity.class, blk, ThemeManager.LIGHT), "R" + tag + "-detail-block-L-mid", 640);
+        write(launch(HadithDetailActivity.class, blk, ThemeManager.DARK), "R" + tag + "-detail-block-D-mid", 980);
         Intent rich = new Intent(app, HadithDetailActivity.class);
         rich.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:3902");        shot(launch(HadithDetailActivity.class, rich, ThemeManager.LIGHT), "R" + tag + "-detail-rich-L");
         shot(launch(HadithDetailActivity.class, rich, ThemeManager.DARK), "R" + tag + "-detail-rich-D");

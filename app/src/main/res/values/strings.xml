@@ -25,6 +25,7 @@
     <string name="source">المصدر</string>
     <string name="number">رقم الحديث</string>
     <string name="tashkeel_from">النص بالتشكيل من</string>
+    <string name="matn_vowelized_title">المتن بالتشكيل</string>
     <string name="book">الكتاب</string>
     <string name="chapter">الباب</string>
     <string name="takhrij">التخريج</string>

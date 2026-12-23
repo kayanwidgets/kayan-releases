@@ -221,6 +221,37 @@ public class HadithDetailActivity extends BaseActivity {
             slp.topMargin = Ui.dp(this, 10);
             card.addView(src, slp);
         }
+
+        // the body could not be spliced without changing a letter, so the vowelized
+        // matn is shown as its own text, with its own source, not as a replacement
+        if (hadith.matnBlock) {
+            TextView head = Ui.text(this, getString(R.string.matn_vowelized_title), 13, R.color.brand, true);
+            head.setTypeface(Ui.display(this));
+            head.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams hlp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            hlp.topMargin = Ui.dp(this, 18);
+            card.addView(head, hlp);
+
+            TextView vmatn = Ui.text(this, hadith.matnVowelized, 20 * com.elaraby.hadith.ui.ThemeManager.readingFactor(this), R.color.text_primary, false);
+            vmatn.setTypeface(Ui.naskh(this));
+            vmatn.setLineSpacing(Ui.dp(this, 10), 1f);
+            vmatn.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams vlp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            vlp.topMargin = Ui.dp(this, 8);
+            card.addView(vmatn, vlp);
+
+            String vline = getString(R.string.tashkeel_from) + " " + hadith.matnSrc.trim()
+                    + (hadith.matnRef == null || hadith.matnRef.trim().isEmpty()
+                       ? "" : " — " + hadith.matnRef.trim());
+            TextView vsrc = Ui.text(this, vline, 11.5f, R.color.text_secondary, false);
+            vsrc.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams vsp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            vsp.topMargin = Ui.dp(this, 6);
+            card.addView(vsrc, vsp);
+        }
         return frame;
     }
 

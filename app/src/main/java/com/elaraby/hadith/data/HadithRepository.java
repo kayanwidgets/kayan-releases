@@ -326,7 +326,9 @@ public final class HadithRepository {
                         + "COALESCE(NULLIF(h.text_tashkeel,''), h.text) AS text, text_plain, narrators, "
                         + "COALESCE(NULLIF(matn_display,''), h.text) AS matn, "
                         + "(SELECT t.src FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_src, "
-                        + "(SELECT t.ref FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_ref "
+                        + "(SELECT t.ref FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_ref, "
+                        + "(SELECT t.matn FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_vowelized, "
+                        + "(h.text_tashkeel IS NOT NULL AND h.text_tashkeel <> '') AS body_vowelized "
                         + "FROM hadiths h WHERE h.id = ?", new String[]{id});
         try {
             if (!c.moveToNext()) return null;
@@ -345,6 +347,9 @@ public final class HadithRepository {
             h.matn = c.getString(11) == null ? "" : c.getString(11);
             h.matnSrc = c.isNull(12) ? "" : c.getString(12);
             h.matnRef = c.isNull(13) ? "" : c.getString(13);
+            h.matnVowelized = c.isNull(14) ? "" : c.getString(14);
+            // when the body itself was not spliced, the vowelized matn is shown as its own block
+            h.matnBlock = c.getInt(15) == 0 && h.matnVowelized != null && !h.matnVowelized.trim().isEmpty();
             h.favourite = isFavourite(id);
             return h;
         } finally {

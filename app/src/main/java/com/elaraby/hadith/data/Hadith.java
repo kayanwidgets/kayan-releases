@@ -18,6 +18,8 @@ public final class Hadith {
     public String matn = "";      // the matn alone, without the chain
     public String matnSrc = "";   // the edition the vowelized matn follows, empty if none
     public String matnRef = "";   // its page or hadith number in that edition
+    public String matnVowelized = ""; // the vowelized matn from that edition, shown as its own block
+    public boolean matnBlock;     // true when the body is not vowelized but a vowelized matn exists
     public List<String> narrators = new ArrayList<>();
     public boolean favourite;
 

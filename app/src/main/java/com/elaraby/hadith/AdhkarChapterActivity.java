@@ -3,6 +3,8 @@ package com.elaraby.hadith;
 import android.content.Intent;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,6 +40,10 @@ public class AdhkarChapterActivity extends BaseActivity {
     private RingView ring;
     private TextView donePill;
     private ImageView checkIcon;
+    /** The done beat before the screen moves on by itself, and its one-shot guard. */
+    private final Handler beat = new Handler(Looper.getMainLooper());
+    private boolean advancing;
+    private static final long BEAT_MS = 1100;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -143,15 +149,13 @@ public class AdhkarChapterActivity extends BaseActivity {
         return bar;
     }
 
-    /** the photo, with the mockup's gold arch holding the dhikr itself */
+    /**
+     * His gold arch holding the dhikr itself, on the page, with no stock photograph behind it:
+     * the mockup's dhikr screen is the cream page and the arch, nothing else.
+     */
     private View hero(Adhkar.Dhikr d) {
         FrameLayout frame = new FrameLayout(this);
         int w = getResources().getDisplayMetrics().widthPixels;
-        ImageView art = new ImageView(this);
-        art.setImageResource(R.drawable.adhkar_header);
-        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        frame.addView(art, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(w * 0.62f)));
 
         LinearLayout arch = Ui.column(this);
         arch.setGravity(Gravity.CENTER);
@@ -170,6 +174,7 @@ public class AdhkarChapterActivity extends BaseActivity {
                 Math.round(w * 0.86f), ViewGroup.LayoutParams.WRAP_CONTENT);
         ap.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
         ap.bottomMargin = Math.round(w * 0.03f);
+        ap.topMargin = Math.round(w * 0.03f);
         frame.addView(arch, ap);
         return frame;
     }
@@ -257,10 +262,48 @@ public class AdhkarChapterActivity extends BaseActivity {
         finish();
     }
 
+    /**
+     * One tap counts. When that tap completes the record, the done state stays on screen for a beat
+     * so the check is seen, then the screen moves to the next dhikr by itself. The guard stops a
+     * fast second tap from starting a second advance, so nothing is skipped.
+     */
     private void tap(Adhkar.Dhikr d) {
         if (d.isInstruction()) return;
+        boolean wasDone = Adhkar.Progress.done(this, d);
         Adhkar.Progress.tap(this, d);
         refresh(d);
+        if (!wasDone && Adhkar.Progress.done(this, d) && !advancing) {
+            advancing = true;
+            beat.postDelayed(() -> {
+                advancing = false;
+                int next = nextDhikr();
+                if (next >= 0) goTo(next);
+            }, BEAT_MS);
+        }
+    }
+
+    /** The next record a reader would say; -1 at the end of the chapter, where nothing wraps. */
+    private int nextDhikr() {
+        for (int i = index + 1; i < ch.items.size(); i++) {
+            if (!ch.items.get(i).isInstruction()) return i;
+        }
+        return -1;
+    }
+
+    private void goTo(int target) {
+        Intent i = new Intent(this, AdhkarChapterActivity.class);
+        i.putExtra(EXTRA_CHAPTER, chapterNum);
+        i.putExtra(EXTRA_INDEX, target);
+        if (titleOverride != null) i.putExtra(EXTRA_TITLE, titleOverride);
+        startActivity(i);
+        finish();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        beat.removeCallbacksAndMessages(null);
+        advancing = false;
     }
 
     private void refresh(Adhkar.Dhikr d) {

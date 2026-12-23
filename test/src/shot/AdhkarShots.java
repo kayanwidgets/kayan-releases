@@ -97,6 +97,21 @@ public class AdhkarShots extends ReviewShots {
             ch2.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 25);
             ch2.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 3);
             render(launch(AdhkarChapterActivity.class, ch2, mode), "ADHKAR-" + tag + "-dhikr2", -1);
+
+            // a record whose target is one, after the single tap that completes it: the check shows
+            com.elaraby.hadith.data.Adhkar.Dhikr d94 =
+                    com.elaraby.hadith.data.Adhkar.byId("dhikr-094");
+            int idx94 = 0;
+            for (int i = 0; i < com.elaraby.hadith.data.Adhkar.chapter(27).items.size(); i++) {
+                if (com.elaraby.hadith.data.Adhkar.chapter(27).items.get(i).id.equals("dhikr-094")) idx94 = i;
+            }
+            com.elaraby.hadith.data.Adhkar.Progress.tap(
+                    RuntimeEnvironment.getApplication(), d94);
+            Intent ch3 = new Intent(RuntimeEnvironment.getApplication(), AdhkarChapterActivity.class);
+            ch3.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);
+            ch3.putExtra(AdhkarChapterActivity.EXTRA_TITLE, "أذكار الصباح");
+            ch3.putExtra(AdhkarChapterActivity.EXTRA_INDEX, idx94);
+            render(launch(AdhkarChapterActivity.class, ch3, mode), "ADHKAR-" + tag + "-dhikr3", -1);
         }
     }
 }

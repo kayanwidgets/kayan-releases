@@ -51,6 +51,9 @@
     <string name="sharh_other_source">شرح من مصدر آخر</string>
     <string name="sharh_credit_muslim">المنهاج شرح صحيح مسلم — النووي</string>
     <string name="sharh_credit_bukhari">فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني</string>
+    <string name="sharh2">الشرح الثاني</string>
+    <string name="sharh_credit_umdat">عمدة القاري شرح صحيح البخاري — بدر الدين العيني</string>
+    <string name="sharh2_edition">نصّ الطبعة كما ورد في المكتبة الشاملة، وترقيمها موافق للمطبوع</string>
     <string name="sharh_absent_note">لم يرد لهذا الحديث شرح في المصدر</string>
     <string name="saved_section">الأحاديث المحفوظة</string>
     <string name="saved_empty">لسه مفيش أحاديث محفوظة</string>

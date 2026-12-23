@@ -44,6 +44,7 @@ public class HadithDetailActivity extends BaseActivity {
     private HadithExtras.Takhrij takhrij;
     private HadithExtras.Extra extra;
     private HadithExtras.Sharh sharhRow;
+    private HadithExtras.Sharh sharhExtraRow;
     private boolean sharhExpected;
     private List<HadithExtras.Parallel> parallels;
 
@@ -90,6 +91,10 @@ public class HadithDetailActivity extends BaseActivity {
         if (sharhRow != null || sharhExpected) {
             Ui.spacer(this, 12);
             body.addView(sharhMainCard());
+            if (sharhExtraRow != null && !sharhExtraRow.text.isEmpty()) {
+                Ui.spacer(this, 12);
+                body.addView(sharhExtraCard());
+            }
             if (sharhRow != null && extraHasContent(extra)) {
                 Ui.spacer(this, 12);
                 body.addView(sharhCard(getString(R.string.sharh_other_source)));
@@ -312,12 +317,14 @@ public class HadithDetailActivity extends BaseActivity {
             takhrij = HadithExtras.takhrij(this, hadith.id);
             extra = HadithExtras.extra(this, hadith.id);
             sharhRow = HadithExtras.sharh(this, hadith.id);
+            sharhExtraRow = HadithExtras.sharhExtra(this, hadith.id);
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
         } catch (Exception e) {
             takhrij = null;
             extra = null;
             sharhRow = null;
+            sharhExtraRow = null;
             parallels = null;
         }
     }
@@ -399,6 +406,22 @@ public class HadithDetailActivity extends BaseActivity {
         Ui.spacer(this, 12);
         card.addView(Ui.caption(this, getString("bukhari".equals(hadith.coll)
                 ? R.string.sharh_credit_bukhari : R.string.sharh_credit_muslim)));
+        return card;
+    }
+
+    /**
+     * الشرح الثاني — عمدة القاري. A card of its own, with its own name and its own
+     * edition line: two sharhs are never merged into one text.
+     */
+    private View sharhExtraCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.sharh2), R.drawable.ic_book_mono));
+        Ui.spacer(this, 10);
+        card.addView(body(sharhExtraRow.text));
+        Ui.spacer(this, 12);
+        card.addView(Ui.caption(this, getString(R.string.sharh_credit_umdat)));
+        Ui.spacer(this, 4);
+        card.addView(Ui.caption(this, getString(R.string.sharh2_edition)));
         return card;
     }
 

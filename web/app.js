@@ -305,6 +305,11 @@ function loadTakhrij() {
   if (!TAKHRIJ) TAKHRIJ = fetch('data/takhrij.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return TAKHRIJ;
 }
+var SHARH2 = null;
+function loadSharh2() {
+  if (!SHARH2) SHARH2 = fetch('data/sharh2_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  return SHARH2;
+}
 function loadExtras() {
   if (!EXTRAS) EXTRAS = fetch('data/extras.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return EXTRAS;
@@ -404,11 +409,21 @@ async function hadith(id) {
       '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الباب</div><div class="iv">' + esc(na(h.bt)) + '</div></div></div>' +
       (chain ? '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الإسناد</div><div class="iv isnad">' + esc(chain) + '</div></div></div>' : '') +
     '</div>' +
-    sharhHtml + '<div id="extra"></div></div>' +
+    sharhHtml + '<div id="sharh2"></div><div id="extra"></div></div>' +
     '<div class="fabbar"><button class="bigbtn' + (isFav ? ' ghost' : '') + '" id="fav">' + (isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') + '</button>' +
     '<div class="two"><button class="bigbtn ghost" id="copy">نسخ الحديث</button><button class="bigbtn ghost" id="share">مشاركة</button></div></div>';
 
   wireBack();
+  if (c === 'bukhari') {
+    loadSharh2().then(function (m) {
+      var el = document.getElementById('sharh2');
+      if (!el || !m || !m[id]) return;
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح الثاني</div>' +
+        '<div class="sharh">' + esc(m[id]) + '</div>' +
+        '<div class="meta-line" style="text-align:right;margin-top:10rem">عمدة القاري شرح صحيح البخاري — بدر الدين العيني</div>' +
+        '<div class="tsrc">نصّ الطبعة كما ورد في المكتبة الشاملة، وترقيمها موافق للمطبوع</div></div>';
+    });
+  }
   loadTakhrij().then(function (t) {
     var el = document.getElementById('extra');
     if (el && t[id]) el.insertAdjacentHTML('beforeend', takhrijCard(t[id]));

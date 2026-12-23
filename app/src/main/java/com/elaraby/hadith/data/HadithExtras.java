@@ -82,6 +82,32 @@ public final class HadithExtras {
     }
 
     /** True when this book's commentary is part of the shipped data at all. */
+    /**
+     * الشرح الثاني — عمدة القاري للعيني، imported only for the hadiths the alignment could
+     * verify; a row that is not there means the hadith stayed out and is counted, never
+     * that the sharh said nothing.
+     */
+    public static Sharh sharhExtra(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT kind, sharh, source_ref FROM sharh_extra WHERE hadith_id = ? AND kind = 'umdat'",
+                    new String[]{hadithId});
+            try {
+                if (!cur.moveToNext()) return null;
+                Sharh s = new Sharh();
+                s.kind = cur.getString(0) == null ? "none" : cur.getString(0);
+                s.text = cur.getString(1) == null ? "" : cur.getString(1);
+                s.sourceRef = cur.getInt(2);
+                return s;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public static boolean hasSharh(Context c, String coll) {
         if (!"bukhari".equals(coll) && !"muslim".equals(coll)) return false;
         try {

@@ -179,6 +179,18 @@ public class HadithDetailActivity extends BaseActivity {
         // the hadith opens with its own words, large and purple, as in his design
         String matn = hadith.matn == null ? "" : hadith.matn.replace('\n', ' ').trim();
         String opening = Cards.openingWords(matn.isEmpty() ? hadith.text : matn, 7);
+        // the title is the opening of the matn: mark it as cut when it is cut, and do not
+        // leave a lone opening quote hanging over a sentence that never closes it
+        String whole = (matn.isEmpty() ? hadith.text : matn).trim();
+        if (opening.length() < whole.length()) {
+            while (opening.endsWith("،") || opening.endsWith(":") || opening.endsWith("؛")) {
+                opening = opening.substring(0, opening.length() - 1).trim();
+            }
+            opening = opening + "…";
+        }
+        if (opening.startsWith("«") && !opening.endsWith("»") && !opening.endsWith("…»")) {
+            opening = opening.substring(1).trim();
+        }
         TextView title = Ui.text(this, opening, 24, R.color.brand, true);
         title.setTypeface(Ui.display(this));
         title.setGravity(Gravity.CENTER);

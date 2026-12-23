@@ -1,8 +1,1 @@
-{
-  "versionCode": 13,
-  "versionName": "0.3.0",
-  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.3.0/hadith.apk",
-  "sha256": "b0ff108b40b77785f1dd4b619db1cd889adb9ff1d55a774315799ec5bb29384f",
-  "size": 44221864,
-  "notes": "شرح فتح الباري لصحيح البخاري داخل التطبيق، وشرح المنهاج لمسلم"
-}
+{"versionCode":14,"versionName":"0.4.0","url":"https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.4.0/hadith.apk","sha256":"3aae17d82b5dc0ceae650c9bb8cdb70a6ffb9317372e40230f988ee15f05d77a","size":44221864,"notes":"تصغير السبحة العائمة: أقصى مقاس ٢٤٠ وأصغر مقاس ٥٦، والافتراضي ٨٨. وفي المقاسات الصغيرة بقى القرص والخرز والعدد بس."}

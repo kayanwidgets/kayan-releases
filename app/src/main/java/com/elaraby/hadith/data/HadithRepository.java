@@ -322,8 +322,12 @@ public final class HadithRepository {
 
     public Hadith get(String id) {
         Cursor c = content.rawQuery(
-                "SELECT id, coll, ref_number AS number, abd_baqi, kitab_n, kitab_title, bab_n, bab_title, text, text_plain, narrators, COALESCE(NULLIF(matn_display,''), text) AS matn "
-                        + "FROM hadiths WHERE id = ?", new String[]{id});
+                "SELECT id, coll, ref_number AS number, abd_baqi, kitab_n, kitab_title, bab_n, bab_title, "
+                        + "COALESCE(NULLIF(h.text_tashkeel,''), h.text) AS text, text_plain, narrators, "
+                        + "COALESCE(NULLIF(matn_display,''), h.text) AS matn, "
+                        + "(SELECT t.src FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_src, "
+                        + "(SELECT t.ref FROM tashkeel t WHERE t.hadith_id = h.id) AS matn_ref "
+                        + "FROM hadiths h WHERE h.id = ?", new String[]{id});
         try {
             if (!c.moveToNext()) return null;
             Hadith h = new Hadith();
@@ -339,6 +343,8 @@ public final class HadithRepository {
             h.textPlain = c.getString(9) == null ? "" : c.getString(9);
             h.narrators = parseNarrators(c.getString(10));
             h.matn = c.getString(11) == null ? "" : c.getString(11);
+            h.matnSrc = c.isNull(12) ? "" : c.getString(12);
+            h.matnRef = c.isNull(13) ? "" : c.getString(13);
             h.favourite = isFavourite(id);
             return h;
         } finally {

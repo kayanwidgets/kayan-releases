@@ -208,6 +208,19 @@ public class HadithDetailActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         tp.topMargin = Ui.dp(this, 18);
         card.addView(text, tp);
+
+        // where the vowelized text comes from - one named edition per row
+        if (hadith.matnSrc != null && !hadith.matnSrc.trim().isEmpty()) {
+            String line = getString(R.string.tashkeel_from) + " " + hadith.matnSrc.trim()
+                    + (hadith.matnRef == null || hadith.matnRef.trim().isEmpty()
+                       ? "" : " — " + hadith.matnRef.trim());
+            TextView src = Ui.text(this, line, 11.5f, R.color.text_secondary, false);
+            src.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams slp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.topMargin = Ui.dp(this, 10);
+            card.addView(src, slp);
+        }
         return frame;
     }
 

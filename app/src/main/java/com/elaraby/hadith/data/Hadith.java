@@ -16,6 +16,8 @@ public final class Hadith {
     public String text = "";
     public String textPlain = "";
     public String matn = "";      // the matn alone, without the chain
+    public String matnSrc = "";   // the edition the vowelized matn follows, empty if none
+    public String matnRef = "";   // its page or hadith number in that edition
     public List<String> narrators = new ArrayList<>();
     public boolean favourite;
 

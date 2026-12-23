@@ -346,6 +346,26 @@ public class MainActivity extends BaseActivity {
         b.addView(topics);
         Ui.spacer(this, 12);
 
+        // الأذكار: حصن المسلم, one tap from home, with its real counts
+        com.elaraby.hadith.data.Adhkar.load(this);
+        LinearLayout adhkar = Ui.row(this);
+        adhkar.setGravity(Gravity.CENTER_VERTICAL);
+        adhkar.setBackground(Ui.goldFrame(this, R.color.surface, 20));
+        Ui.pad(adhkar, this, 16, 12, 16, 12);
+        adhkar.addView(Ui.icon(this, R.drawable.i3_mosque, 44));
+        LinearLayout acol = Ui.column(this);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        alp.setMarginStart(Ui.dp(this, 12));
+        adhkar.addView(acol, alp);
+        acol.addView(Ui.text(this, "الأذكار", 15, R.color.brand, true));
+        acol.addView(Ui.text(this, com.elaraby.hadith.tasbih.Digits.ar(com.elaraby.hadith.data.Adhkar.dhikrCount())
+                + " ذكرًا في " + com.elaraby.hadith.tasbih.Digits.ar(com.elaraby.hadith.data.Adhkar.chapterCount())
+                + " بابًا", 11.5f, R.color.text_muted, false));
+        adhkar.setOnClickListener(v -> startActivity(new Intent(this, AdhkarActivity.class)));
+        b.addView(adhkar);
+        Ui.spacer(this, 12);
+
         // the tasbih lives one tap from home
         LinearLayout tasbih = Ui.row(this);
         tasbih.setGravity(Gravity.CENTER_VERTICAL);

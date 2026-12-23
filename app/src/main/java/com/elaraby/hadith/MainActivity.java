@@ -39,8 +39,6 @@ public class MainActivity extends BaseActivity {
         // once a day at most, off the main thread, and silent unless there is a newer build:
         // a newer one gets a strip at the top of this screen, one tap from installing
         com.elaraby.hadith.net.Updater.autoCheck(this, this::showUpdateStrip);
-        // the same once-a-day check for the text itself: silent, and it applies on next launch
-        com.elaraby.hadith.data.ContentPack.autoCheck(getApplicationContext());
     }
 
     /**

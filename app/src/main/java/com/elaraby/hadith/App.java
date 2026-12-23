@@ -44,9 +44,25 @@ public class App extends Application {
             NotificationChannel ch = new NotificationChannel(
                     DailyScheduler.CHANNEL_ID,
                     getString(R.string.notification_channel),
-                    NotificationManager.IMPORTANCE_DEFAULT);
+                    NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription(getString(R.string.notification_channel_desc));
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[]{0, 250, 150, 250});
+            ch.enableLights(true);
+            ch.setShowBadge(true);
+            ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            ch.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, attrs);
             nm.createNotificationChannel(ch);
+            try {
+                if (nm.getNotificationChannel(DailyScheduler.OLD_CHANNEL_ID) != null) {
+                    nm.deleteNotificationChannel(DailyScheduler.OLD_CHANNEL_ID);
+                }
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

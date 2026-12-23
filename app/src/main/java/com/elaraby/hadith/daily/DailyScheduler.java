@@ -12,7 +12,13 @@ import java.util.Calendar;
 /** Daily "hadith of the day" reminder: local alarm, no server. */
 public final class DailyScheduler {
 
-    public static final String CHANNEL_ID = "daily_hadith";
+    /**
+     * The id carries a version on purpose: Android freezes a channel's importance the moment
+     * it is created, so the older «daily_hadith» at default importance can never be raised in
+     * code. A new id takes the new importance and the old one is removed.
+     */
+    public static final String CHANNEL_ID = "daily_hadith_v2";
+    public static final String OLD_CHANNEL_ID = "daily_hadith";
     private static final int REQUEST = 4201;
 
     private DailyScheduler() {}

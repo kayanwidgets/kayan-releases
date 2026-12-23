@@ -48,7 +48,10 @@ public class DailyReceiver extends BroadcastReceiver {
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentIntent(pi)
-                .setAutoCancel(true);
+                .setAutoCancel(true)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setDefaults(Notification.DEFAULT_ALL)
+                .setCategory(Notification.CATEGORY_REMINDER);
         nm.notify(NOTIFICATION_ID, b.build());
     }
 }

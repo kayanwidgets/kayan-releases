@@ -97,7 +97,7 @@ public abstract class ReviewShots {
         return null;
     }
 
-    private void write(Activity a, String name, int scrollY) throws Exception {
+    protected void write(Activity a, String name, int scrollY) throws Exception {
         View root = a.getWindow().getDecorView();
         boldAll(root);
         root.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
@@ -125,11 +125,11 @@ public abstract class ReviewShots {
         write(a, name, -1);
     }
 
-    private void shotBottom(Activity a, String name) throws Exception {
+    protected void shotBottom(Activity a, String name) throws Exception {
         write(a, name, Integer.MAX_VALUE);
     }
 
-    private <T extends Activity> T launch(Class<T> cls, Intent intent, String mode) {
+    protected <T extends Activity> T launch(Class<T> cls, Intent intent, String mode) {
         ThemeManager.setMode(RuntimeEnvironment.getApplication(), mode);
         ActivityController<T> ctrl = intent == null
                 ? Robolectric.buildActivity(cls)
@@ -263,6 +263,24 @@ public abstract class ReviewShots {
     @Config(sdk = 33, qualifiers = "ar-rEG-w393dp-h873dp-450dpi")
     public static class W393 extends ReviewShots {
         @Test public void go() throws Exception { runAll("393"); }
+    }
+
+    /** الشرح الثاني: one hadith with an Umdat al-Qari row, walked down the page. */
+    @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
+    public static class Sharh2 extends ReviewShots {
+        @Test public void go() throws Exception {
+            Intent d = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:326");
+            for (int off : new int[]{1200, 1800, 2400, 3000}) {
+                write(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "S2-" + off, off);
+            }
+            shotBottom(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "S2-bottom");
+            Intent e = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            e.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:10");
+            for (int off : new int[]{1500, 2200}) {
+                write(launch(HadithDetailActivity.class, e, ThemeManager.LIGHT), "S2b-" + off, off);
+            }
+        }
     }
 
     @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")

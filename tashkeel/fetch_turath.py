@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 book, start, end, budget = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4])
 workers = int(sys.argv[5]) if len(sys.argv) > 5 else 4
-out = f'/workspace/hadith/work/pages/{book}'
+out = f'/tmp/hw/pages/{book}'
 os.makedirs(out, exist_ok=True)
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 t0 = time.time()

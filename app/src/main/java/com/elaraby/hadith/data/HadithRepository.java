@@ -241,12 +241,12 @@ public final class HadithRepository {
                 h.coll = c.getString(1);
                 h.number = c.isNull(2) ? null : c.getInt(2);
                 h.abdBaqi = c.isNull(3) ? "" : c.getString(3);
-                h.text = c.getString(4) == null ? "" : c.getString(4);
+                h.text = flat(c.getString(4));
                 h.kitabTitle = Hadith.cleanTitle(c.getString(5));
                 h.babTitle = Hadith.cleanTitle(c.getString(6));
                 h.companion = lastNarrator(c.getString(7));
                 if (c.getColumnCount() > 8) {
-                    h.matn = c.getString(8) == null ? "" : c.getString(8);
+                    h.matn = flat(c.getString(8));
                 }
                 if (c.getColumnCount() > 9) {
                     h.rid = c.getLong(9);
@@ -320,6 +320,14 @@ public final class HadithRepository {
 
     // ---------------------------------------------------------------- detail
 
+
+    /** One line of text: the source carries hard line breaks that would break a paragraph. */
+    static String flat(String s) {
+        if (s == null) return "";
+        return s.replace('\u00a0', ' ').replaceAll("[\\r\\n\\t\\u2028\\u2029]+", " ")
+                .replaceAll(" {2,}", " ").trim();
+    }
+
     public Hadith get(String id) {
         Cursor c = content.rawQuery(
                 "SELECT id, coll, ref_number AS number, abd_baqi, kitab_n, kitab_title, bab_n, bab_title, "
@@ -341,13 +349,13 @@ public final class HadithRepository {
             h.kitabTitle = Hadith.cleanTitle(c.getString(5));
             h.babN = c.getInt(6);
             h.babTitle = Hadith.cleanTitle(c.getString(7));
-            h.text = c.getString(8) == null ? "" : c.getString(8);
+            h.text = flat(c.getString(8));
             h.textPlain = c.getString(9) == null ? "" : c.getString(9);
             h.narrators = parseNarrators(c.getString(10));
-            h.matn = c.getString(11) == null ? "" : c.getString(11);
+            h.matn = flat(c.getString(11));
             h.matnSrc = c.isNull(12) ? "" : c.getString(12);
             h.matnRef = c.isNull(13) ? "" : c.getString(13);
-            h.matnVowelized = c.isNull(14) ? "" : c.getString(14);
+            h.matnVowelized = flat(c.isNull(14) ? "" : c.getString(14));
             // when the body itself was not spliced, the vowelized matn is shown as its own block
             h.matnBlock = c.getInt(15) == 0 && h.matnVowelized != null && !h.matnVowelized.trim().isEmpty();
             h.favourite = isFavourite(id);

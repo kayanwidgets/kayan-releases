@@ -307,6 +307,13 @@ public class SettingsActivity extends BaseActivity {
         phint.addView(Ui.caption(this, getString(R.string.prayer_section_hint)));
         notifBody.addView(phint);
 
+        // which convention and which place produced the times below: never a time without
+        // its method and its city, and both change when the user changes them
+        LinearLayout methodLine = Ui.row(this);
+        Ui.pad(methodLine, this, 4, 0, 4, 8);
+        methodLine.addView(Ui.caption(this, Plan.method(this).label + " — " + Plan.cityName(this)));
+        notifBody.addView(methodLine);
+
         // Android freezes exactness behind a user grant since 12: without it the alarm is
         // inexact and a reminder can arrive late, so say so and offer the one switch that fixes it.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

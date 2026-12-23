@@ -42,10 +42,33 @@ public class RingView extends View {
         small.setTextAlign(Paint.Align.CENTER);
     }
 
+    private String bigText;
+    private String subText;
+
+    /** for records the book gives no count: the ring says the word, not an invented target */
+    public void setCustom(String big, String sub) {
+        bigText = big;
+        subText = sub;
+        invalidate();
+    }
+
     public void set(int done, int total) {
+        bigText = null;
+        subText = null;
         this.done = Math.max(0, done);
         this.total = Math.max(0, total);
         invalidate();
+    }
+
+    /** the mockup's arc: gold into purple, clockwise from the top */
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        arc.setShader(new android.graphics.SweepGradient(w / 2f, h / 2f,
+                new int[]{Ui.color(getContext(), R.color.gold),
+                        Ui.color(getContext(), R.color.brand),
+                        Ui.color(getContext(), R.color.gold)},
+                new float[]{0f, 0.5f, 1f}));
     }
 
     @Override
@@ -66,7 +89,11 @@ public class RingView extends View {
         num.setTextSize(size * 0.30f);
         small.setTextSize(size * 0.15f);
         float cx = w / 2f, cy = h / 2f;
-        canvas.drawText(Digits.ar(done), cx, cy + num.getTextSize() * 0.18f, num);
-        canvas.drawText("من " + Digits.ar(total), cx, cy + num.getTextSize() * 0.72f, small);
+        String big = bigText != null ? bigText : Digits.ar(done);
+        String sub = subText != null ? subText : "من " + Digits.ar(total);
+        canvas.drawText(big, cx, cy + num.getTextSize() * 0.18f, num);
+        if (sub != null && !sub.isEmpty()) {
+            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.72f, small);
+        }
     }
 }

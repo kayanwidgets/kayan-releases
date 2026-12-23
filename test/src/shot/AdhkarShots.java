@@ -81,7 +81,8 @@ public class AdhkarShots extends ReviewShots {
 
             Intent ch = new Intent(RuntimeEnvironment.getApplication(), AdhkarChapterActivity.class);
             ch.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);
-            ch.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 8);
+            ch.putExtra(AdhkarChapterActivity.EXTRA_TITLE, "أذكار الصباح");
+            ch.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 24);
             render(launch(AdhkarChapterActivity.class, ch, mode), "ADHKAR-" + tag + "-dhikr", -1);
 
             Intent ch2 = new Intent(RuntimeEnvironment.getApplication(), AdhkarChapterActivity.class);

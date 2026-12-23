@@ -3,11 +3,11 @@ package com.elaraby.hadith;
 import android.content.Intent;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -15,25 +15,27 @@ import android.widget.TextView;
 import com.elaraby.hadith.data.Adhkar;
 import com.elaraby.hadith.tasbih.Digits;
 import com.elaraby.hadith.ui.BaseActivity;
-import com.elaraby.hadith.ui.Bars;
+import com.elaraby.hadith.ui.Ornaments;
+import com.elaraby.hadith.ui.RingView;
 import com.elaraby.hadith.ui.ThemeManager;
 import com.elaraby.hadith.ui.Ui;
 
 /**
- * One باب, one ذكر at a time: the cream gold-framed card with the text and its vocalisation,
- * the book's own count wording, the grading where the dataset has one, the reference under it,
- * the large counter, «تم التسبيح», and previous/next.
+ * The dhikr screen, to the owner's mockup: the photo behind a gold arch holding the dhikr in
+ * dark purple, the reference in parentheses under it, the ring counter with «من ٣٣» inside,
+ * استماع and مشاركة either side, «تم التسبيح», and السابق / التالي at the foot.
  */
 public class AdhkarChapterActivity extends BaseActivity {
 
     public static final String EXTRA_CHAPTER = "adhkar_chapter";
     public static final String EXTRA_INDEX = "adhkar_index";
+    public static final String EXTRA_TITLE = "adhkar_title";
 
     private int chapterNum = 27;
     private int index = 0;
     private Adhkar.Chapter ch;
-    private TextView counterNum;
-    private TextView counterSub;
+    private String titleOverride;
+    private RingView ring;
     private TextView donePill;
 
     @Override
@@ -42,6 +44,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         Adhkar.load(this);
         chapterNum = getIntent().getIntExtra(EXTRA_CHAPTER, 27);
         index = getIntent().getIntExtra(EXTRA_INDEX, 0);
+        titleOverride = getIntent().getStringExtra(EXTRA_TITLE);
         ch = Adhkar.chapter(chapterNum);
         if (ch == null || ch.items.isEmpty()) {
             finish();
@@ -55,171 +58,200 @@ public class AdhkarChapterActivity extends BaseActivity {
         return ch.items.get(index);
     }
 
+    private String screenTitle() {
+        return titleOverride != null ? titleOverride : ch.title;
+    }
+
     private View build() {
         LinearLayout page = Ui.column(this);
-        page.addView(Bars.top(this, ch.title, true));
-
-        LinearLayout pos = Ui.row(this);
-        pos.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(pos, this, 16, 0, 16, 6);
-        TextView at = Ui.text(this, Digits.ar(index + 1) + " من " + Digits.ar(ch.items.size()), 12,
-                R.color.text_muted, false);
-        pos.addView(at);
-        View gap = new View(this);
-        pos.addView(gap, new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView done = Ui.text(this, "تمّ " + Digits.ar(Adhkar.Progress.doneIn(this, ch)) + " من "
-                + Digits.ar(ch.dhikrCount()), 12, R.color.text_muted, false);
-        pos.addView(done);
-        page.addView(pos);
+        page.setBackgroundColor(Ui.color(this, R.color.bg));
+        page.addView(topBar());
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 16, 4, 16, 12);
+        Ui.pad(body, this, 0, 0, 0, 12);
 
         final Adhkar.Dhikr d = item();
-        body.addView(card(d));
+        body.addView(hero(d));
+        body.addView(referenceLine(d));
+
+        LinearLayout counter = Ui.row(this);
+        counter.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(counter, this, 10, 10, 10, 6);
+        counter.addView(roundAction(R.drawable.i3_play, "استماع", null));
+        View gapL = new View(this);
+        counter.addView(gapL, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        ring = new RingView(this);
+        FrameLayout ringBox = new FrameLayout(this);
+        ringBox.addView(ring, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView label = Ui.text(this, "", 10.5f, R.color.text_muted, false);
+        label.setGravity(Gravity.CENTER);
+        counter.addView(ringBox, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
+
+        View gapR = new View(this);
+        counter.addView(gapR, new LinearLayout.LayoutParams(0, 1, 1f));
+        counter.addView(roundAction(R.drawable.i3_scroll, "مشاركة", v -> share(d)));
+        body.addView(counter);
+
+        // the mockup's pill: a gold check beside the words, inside a cream pill
+        LinearLayout pill = Ui.row(this);
+        pill.setGravity(Gravity.CENTER);
+        pill.setBackground(Ui.stroked(this, R.color.surface, 26, R.color.gold_edge, 1));
+        donePill = Ui.text(this, "تم التسبيح", 15, R.color.text_primary, true);
+        donePill.setGravity(Gravity.CENTER);
+        pill.addView(donePill);
+        ImageView check = Ui.icon(this, R.drawable.i3_check, 22);
+        Ui.margin(check, this, 8, 0, 0, 0);
+        pill.addView(check);
+        pill.setOnClickListener(v -> tap(d));
+        Ui.pad(pill, this, 18, 12, 18, 12);
+        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dp.leftMargin = Ui.dp(this, 40);
+        dp.rightMargin = Ui.dp(this, 40);
+        dp.topMargin = Ui.dp(this, 6);
+        body.addView(pill, dp);
+
+        body.addView(pager());
         scroll.addView(body);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        // the counter and the two arrows stay put at the foot of the screen while the text scrolls
-        LinearLayout footWrap = Ui.column(this);
-        Ui.pad(footWrap, this, 16, 8, 16, 18);
-        footWrap.addView(footer(d));
-        page.addView(footWrap);
+        refresh(d);
         return page;
     }
 
-    private View card(Adhkar.Dhikr d) {
-        LinearLayout card = Ui.column(this);
-        card.setBackground(Ui.goldFrame(this, R.color.surface, 20));
-        Ui.pad(card, this, 18, 18, 18, 16);
+    private View topBar() {
+        LinearLayout bar = Ui.row(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(bar, this, 12, 10, 12, 6);
+        bar.setBackgroundColor(Ui.color(this, R.color.bg));
+        bar.addView(Ui.icon(this, R.drawable.i3_star, 22));
+        TextView t = Ui.text(this, screenTitle(), 19, R.color.text_primary, true);
+        t.setGravity(Gravity.CENTER);
+        t.setTypeface(Ui.naskh(this));
+        bar.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView back = Ui.icon(this, R.drawable.ic_back, 22);
+        back.setRotation(180f);
+        back.setColorFilter(Ui.color(this, R.color.text_primary), PorterDuff.Mode.SRC_IN);
+        back.setOnClickListener(v -> finish());
+        bar.addView(back);
+        return bar;
+    }
 
-        TextView text = Ui.text(this, d.text, 20 * ThemeManager.readingFactor(this),
+    /** the photo, with the mockup's gold arch holding the dhikr itself */
+    private View hero(Adhkar.Dhikr d) {
+        FrameLayout frame = new FrameLayout(this);
+        int w = getResources().getDisplayMetrics().widthPixels;
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.adhkar_header);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        frame.addView(art, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(w * 0.62f)));
+
+        LinearLayout arch = Ui.column(this);
+        arch.setGravity(Gravity.CENTER);
+        arch.setBackground(new Ornaments.Arch(Ui.color(this, R.color.surface),
+                Ui.color(this, R.color.gold)));
+        Ui.pad(arch, this, 24, 54, 24, 30);
+
+        TextView text = Ui.text(this, d.text.trim(), 20 * ThemeManager.readingFactor(this),
                 R.color.text_primary, false);
         text.setTypeface(Ui.naskh(this));
-        text.setLineSpacing(Ui.dp(this, 9), 1f);
-        card.addView(text);
+        text.setGravity(Gravity.CENTER);
+        text.setLineSpacing(Ui.dp(this, 10), 1f);
+        arch.addView(text);
 
-        if (d.countText != null && !d.countText.trim().isEmpty()) {
-            TextView c = Ui.text(this, "العدد: " + d.countText.trim(), 12.5f, R.color.text_muted, false);
-            Ui.margin(c, this, 0, 12, 0, 0);
-            card.addView(c);
-        }
-
-        if (d.grade != null) {
-            LinearLayout line = Ui.row(this);
-            line.setGravity(Gravity.CENTER_VERTICAL);
-            Ui.margin(line, this, 0, 10, 0, 0);
-            TextView g = Ui.text(this, d.grade, 11.5f, R.color.brand, true);
-            g.setBackground(Ui.stroked(this, R.color.surface_alt, 12, R.color.gold_edge, 1));
-            g.setPadding(Ui.dp(this, 10), Ui.dp(this, 3), Ui.dp(this, 10), Ui.dp(this, 3));
-            line.addView(g);
-            String basis = "albani_sahih_reference".equals(d.gradeBasis)
-                    ? "الألباني — صحيح الكلم الطيب" : "الألباني — كما نقله المؤلف";
-            TextView b = Ui.text(this, basis, 11, R.color.text_muted, false);
-            Ui.margin(b, this, 8, 0, 0, 0);
-            line.addView(b);
-            card.addView(line);
-        }
-
-        if (d.note != null && !d.note.trim().isEmpty()) {
-            TextView n = Ui.text(this, d.note.trim(), 11.5f, R.color.text_muted, false);
-            Ui.margin(n, this, 0, 8, 0, 0);
-            card.addView(n);
-        }
-
-        if (d.reference != null && !d.reference.trim().isEmpty()) {
-            View line = Ui.divider(this);
-            Ui.margin(line, this, 0, 14, 0, 10);
-            card.addView(line);
-            // the reference is a citation he may need to read: not a footnote size
-            TextView r = Ui.text(this, d.reference.trim(), 13, R.color.text_primary, false);
-            r.setAlpha(0.78f);
-            r.setLineSpacing(Ui.dp(this, 6), 1f);
-            card.addView(r);
-        }
-        return card;
+        FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(
+                Math.round(w * 0.86f), ViewGroup.LayoutParams.WRAP_CONTENT);
+        ap.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
+        ap.bottomMargin = Math.round(w * 0.03f);
+        frame.addView(arch, ap);
+        return frame;
     }
 
-    /** the large counter, «تم التسبيح», and the two arrows */
-    private View footer(final Adhkar.Dhikr d) {
-        LinearLayout foot = Ui.row(this);
-        foot.setGravity(Gravity.CENTER_VERTICAL);
+    /** the reference in the mockup's parenthetical form, with a flourish either side */
+    private View referenceLine(Adhkar.Dhikr d) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER);
+        Ui.pad(row, this, 18, 10, 18, 2);
+        String ref = d.reference == null ? "" : d.reference.trim();
+        if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
+        TextView t = Ui.text(this, ref.isEmpty() ? "" : "( " + ref + " )", 12, R.color.gold, false);
+        t.setGravity(Gravity.CENTER);
+        t.setLineSpacing(Ui.dp(this, 4), 1f);
+        t.setMaxLines(4);
+        row.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
 
-        foot.addView(arrow(false));
-        View gapL = new View(this);
-        foot.addView(gapL, new LinearLayout.LayoutParams(0, 1, 1f));
-
-        LinearLayout mid = Ui.column(this);
-        mid.setGravity(Gravity.CENTER_HORIZONTAL);
-
+    /** a round cream button with a 3D icon and its label, as the mockup has either side */
+    private View roundAction(int icon, String label, View.OnClickListener click) {
+        LinearLayout col = Ui.column(this);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
         FrameLayout circle = new FrameLayout(this);
-        circle.setBackground(Ui.round(this, R.color.brand, 999));
-        LinearLayout inner = Ui.column(this);
-        inner.setGravity(Gravity.CENTER);
-        // one line, so the count reads as a count: a lone Arabic zero is a dot on its own
-        counterNum = Ui.text(this, "", d.target > 0 ? 17 : 18, R.color.on_brand, true);
-        counterNum.setGravity(Gravity.CENTER);
-        counterSub = Ui.text(this, "", 10.5f, R.color.on_brand, false);
-        counterSub.setGravity(Gravity.CENTER);
-        inner.addView(counterNum);
-        circle.addView(inner, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        circle.setOnClickListener(v -> tap(d));
-        mid.addView(circle, new LinearLayout.LayoutParams(Ui.dp(this, 104), Ui.dp(this, 104)));
-
-        donePill = Ui.text(this, "تم التسبيح", 13, R.color.brand, true);
-        donePill.setGravity(Gravity.CENTER);
-        donePill.setBackground(Ui.goldFrame(this, R.color.surface, 18));
-        donePill.setPadding(Ui.dp(this, 18), Ui.dp(this, 9), Ui.dp(this, 18), Ui.dp(this, 9));
-        donePill.setOnClickListener(v -> tap(d));
-        LinearLayout.LayoutParams dp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        dp.topMargin = Ui.dp(this, 10);
-        mid.addView(donePill, dp);
-
-        TextView share = Ui.text(this, "مشاركة", 12, R.color.text_muted, false);
-        share.setGravity(Gravity.CENTER);
-        share.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        share.setOnClickListener(v -> share(d));
-        LinearLayout.LayoutParams shp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        shp.topMargin = Ui.dp(this, 4);
-        mid.addView(share, shp);
-
-        foot.addView(mid);
-        View gapR = new View(this);
-        foot.addView(gapR, new LinearLayout.LayoutParams(0, 1, 1f));
-        foot.addView(arrow(true));
-
-        refresh(d);
-        return foot;
+        circle.setBackground(Ui.stroked(this, R.color.surface, 999, R.color.gold_edge, 1));
+        ImageView iv = Ui.icon(this, icon, 22);
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
+        ip.gravity = Gravity.CENTER;
+        circle.addView(iv, ip);
+        col.addView(circle, new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
+        TextView t = Ui.text(this, label, 11.5f, R.color.text_muted, false);
+        Ui.margin(t, this, 0, 5, 0, 0);
+        col.addView(t);
+        if (click != null) {
+            circle.setOnClickListener(click);
+            t.setOnClickListener(click);
+        }
+        return col;
     }
 
-    private View arrow(boolean next) {
-        int target = next ? index + 1 : index - 1;
-        boolean live = target >= 0 && target < ch.items.size();
-        android.widget.ImageView iv = Ui.icon(this, R.drawable.ic_back, 26);
-        iv.setRotation(next ? 0f : 180f);   // RTL: the next page is the one on the left
-        iv.setColorFilter(Ui.color(this, live ? R.color.text_primary : R.color.divider),
-                PorterDuff.Mode.SRC_IN);
-        iv.setAlpha(live ? 1f : 0.5f);
-        LinearLayout box = Ui.row(this);
-        box.setGravity(Gravity.CENTER);
-        box.addView(iv);
-        box.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        if (live) {
-            box.setOnClickListener(v -> {
-                Intent i = new Intent(this, AdhkarChapterActivity.class);
-                i.putExtra(EXTRA_CHAPTER, chapterNum);
-                i.putExtra(EXTRA_INDEX, next ? index + 1 : index - 1);
-                startActivity(i);
-                finish();
-            });
-        }
-        return box;
+    private View pager() {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(row, this, 14, 12, 14, 6);
+        boolean hasPrev = index > 0;
+        boolean hasNext = index + 1 < ch.items.size();
+
+        TextView prev = pagerButton("السابق", false, hasPrev);
+        prev.setOnClickListener(v -> go(-1));
+        row.addView(prev, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        View gap = new View(this);
+        row.addView(gap, new LinearLayout.LayoutParams(Ui.dp(this, 10), 1));
+
+        TextView next = pagerButton("التالي", true, hasNext);
+        next.setOnClickListener(v -> go(1));
+        row.addView(next, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    private TextView pagerButton(String label, boolean next, boolean live) {
+        TextView t = Ui.text(this, label, 14, next ? R.color.on_brand : R.color.text_primary, true);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(next ? Ui.stroked(this, R.color.brand, 22, R.color.gold, 1)
+                : Ui.stroked(this, R.color.surface, 22, R.color.divider, 1));
+        t.setAlpha(live ? 1f : 0.45f);
+        t.setPadding(Ui.dp(this, 14), Ui.dp(this, 11), Ui.dp(this, 14), Ui.dp(this, 11));
+        t.setEnabled(live);
+        return t;
+    }
+
+    private void go(int step) {
+        int target = index + step;
+        if (target < 0 || target >= ch.items.size()) return;
+        Intent i = new Intent(this, AdhkarChapterActivity.class);
+        i.putExtra(EXTRA_CHAPTER, chapterNum);
+        i.putExtra(EXTRA_INDEX, target);
+        if (titleOverride != null) i.putExtra(EXTRA_TITLE, titleOverride);
+        startActivity(i);
+        finish();
     }
 
     private void tap(Adhkar.Dhikr d) {
@@ -229,22 +261,19 @@ public class AdhkarChapterActivity extends BaseActivity {
     }
 
     private void refresh(Adhkar.Dhikr d) {
-        if (counterNum == null || counterSub == null || donePill == null) return;
+        if (ring == null || donePill == null) return;
         if (d.target > 0) {
             int n = Adhkar.Progress.taps(this, d.id);
             boolean done = n >= d.target;
-            counterNum.setText(done ? "✓" : Digits.ar(n) + " من " + Digits.ar(d.target));
-            counterSub.setText(done ? "" : "مرة");
+            ring.set(n, d.target);
             donePill.setText(done ? "تمّ ✓" : "تم التسبيح");
         } else {
             boolean done = Adhkar.Progress.done(this, d);
-            counterNum.setText(done ? "✓" : "تم");
-            counterSub.setText(done ? "تمّ" : "");
+            ring.setCustom(done ? "\u2713" : "تم", "");
             donePill.setText(done ? "تمّ ✓" : "تم التسبيح");
         }
     }
 
-    /** the text, its reference, and where it comes from: nothing added, nothing trimmed */
     private void share(Adhkar.Dhikr d) {
         StringBuilder b = new StringBuilder(d.text.trim());
         if (d.grade != null) b.append("\n\n").append(d.grade);

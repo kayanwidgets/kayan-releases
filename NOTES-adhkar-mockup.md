@@ -44,3 +44,12 @@ record's own reference; ring counter with «من ٣٣» inside; استماع / �
 - The mockup layout itself (Ornaments.java is written: arch panel, ornament rule, thumbnail ring).
 - Sourcing the three photos.
 - Web parity for all of this.
+
+## Photos added (2026-12-23)
+All three from Pexels, Pexels Licence (free for commercial use, no attribution required):
+- sunrise over a green field — Peter Fazekas, pexels.com/photo/green-grass-field-during-sun-rise-997121/
+- prayer beads in a hand — Alena Darmel, pexels.com/photo/holding-misbaha-prayer-beads-8164601/
+- bed with a warm lamp at night — Hoài Nam, pexels.com/photo/cozy-bedroom-night-scene-with-table-lamp-28500445/
+The mosque thumbnail and the hero are the owner's own pick: Istanbul at dusk, Sami Aksu, Pexels,
+pexels.com/photo/1-istanbul-mosque-twilight-crescent-sami-aksu/ (file 1-istanbul-mosque-twilight-crescent-sami-aksu-6c1a6af9.jpg).
+Cropped square to 256px for the round thumbnails; the hero is cropped 1.92:1 with a fade at its foot.

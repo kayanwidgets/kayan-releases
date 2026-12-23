@@ -107,41 +107,12 @@ public class AdhkarActivity extends BaseActivity {
     private View hero() {
         FrameLayout frame = new FrameLayout(this);
         ImageView art = new ImageView(this);
-        art.setImageResource(R.drawable.adhkar_header);
-        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setImageResource(R.drawable.adhkar_hero);
+        art.setScaleType(ImageView.ScaleType.FIT_XY);
         int w = getResources().getDisplayMetrics().widthPixels;
-        int h = Math.round(w * 0.66f);
+        int h = Math.round(w * 1000f / 1024f);
         frame.addView(art, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, h));
-
-        View panel = new View(this);
-        panel.setBackground(new Ornaments.Arch(0xFF3B2063, Ui.color(this, R.color.gold)));
-        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(
-                Math.round(w * 0.74f), Math.round(h * 0.62f));
-        pp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
-        pp.bottomMargin = Math.round(h * 0.06f);
-        frame.addView(panel, pp);
-
-        LinearLayout words = Ui.column(this);
-        words.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView title = Ui.text(this, "الأذكار", 34, R.color.gold, true);
-        title.setTypeface(Ui.title(this));
-        title.setIncludeFontPadding(false);
-        title.setSingleLine(true);
-        title.setShadowLayer(5f, 0f, 2f, 0x88000000);
-        words.addView(title);
-        TextView tag = Ui.text(this, "كن قريبًا من الله دائمًا", 12.5f, R.color.gold_soft, false);
-        tag.setShadowLayer(4f, 0f, 1f, 0x88000000);
-        LinearLayout.LayoutParams tp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        tp.topMargin = Ui.dp(this, 6);
-        words.addView(tag, tp);
-
-        FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        wp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
-        wp.bottomMargin = Math.round(h * 0.20f);
-        frame.addView(words, wp);
 
         frame.addView(floatingIcon(R.drawable.ic_back, 180f, v -> finish()), atTop(false));
         frame.addView(floatingIcon(R.drawable.i3_settings, 0f,
@@ -215,6 +186,10 @@ public class AdhkarActivity extends BaseActivity {
         return row;
     }
 
+    /**
+     * His card, read right to left: the round chevron at the right edge, then the title, the
+     * subtitle and the count pill, and the wide rounded thumbnail at the left edge.
+     */
     private View card(final int which) {
         LinearLayout card = Ui.row(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
@@ -222,17 +197,15 @@ public class AdhkarActivity extends BaseActivity {
         card.setElevation(Ui.dp(this, 2));
         Ui.pad(card, this, 12, 12, 12, 12);
 
-        FrameLayout thumb = new FrameLayout(this);
-        CircleImage photo = new CircleImage(this, CARD_THUMBS[which]);
-        FrameLayout.LayoutParams ph = new FrameLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64));
-        ph.gravity = Gravity.CENTER;
-        thumb.addView(photo, ph);
-        View ring = new View(this);
-        ring.setBackground(Ornaments.ring(this, R.color.gold));
-        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(Ui.dp(this, 70), Ui.dp(this, 70));
-        rp.gravity = Gravity.CENTER;
-        thumb.addView(ring, rp);
-        card.addView(thumb, new LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)));
+        FrameLayout go = new FrameLayout(this);
+        go.setBackground(Ui.round(this, R.color.brand, 999));
+        ImageView chev = Ui.icon(this, R.drawable.ic_back, 16);
+        chev.setRotation(180f);
+        chev.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
+        FrameLayout.LayoutParams chp = new FrameLayout.LayoutParams(Ui.dp(this, 16), Ui.dp(this, 16));
+        chp.gravity = Gravity.CENTER;
+        go.addView(chev, chp);
+        card.addView(go, new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
 
         LinearLayout col = Ui.column(this);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,
@@ -255,17 +228,14 @@ public class AdhkarActivity extends BaseActivity {
         plp.topMargin = Ui.dp(this, 6);
         col.addView(pill, plp);
 
-        FrameLayout go = new FrameLayout(this);
-        go.setBackground(Ui.round(this, R.color.brand, 999));
-        ImageView chev = Ui.icon(this, R.drawable.ic_back, 16);
-        chev.setRotation(180f);
-        chev.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
-        FrameLayout.LayoutParams chp = new FrameLayout.LayoutParams(Ui.dp(this, 16), Ui.dp(this, 16));
-        chp.gravity = Gravity.CENTER;
-        go.addView(chev, chp);
-        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32));
-        gp.setMarginStart(Ui.dp(this, 8));
-        card.addView(go, gp);
+        FrameLayout thumb = new FrameLayout(this);
+        // Left empty on purpose: the wide rounded thumbnail shape is his, but the photos inside it
+        // are still the 300x118 crops from the mockup, which are an upscale and carry a slice of
+        // his title text. Nothing goes in until he sends the originals.
+        thumb.setBackground(Ui.stroked(this, R.color.surface_alt, 14, R.color.gold_edge, 1));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 48));
+        tp.setMarginStart(Ui.dp(this, 10));
+        card.addView(thumb, tp);
 
         card.setOnClickListener(v -> open(which));
         return card;

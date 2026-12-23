@@ -29,14 +29,14 @@ import com.elaraby.hadith.ui.Ui;
 public class AdhkarActivity extends BaseActivity {
 
     // ---- boxes measured from his template, as fractions of the screen area ----
-    private static final float[] SEARCH = {0.0668f, 0.3739f, 0.8821f, 0.0665f};
-    private static final float[] SLOT_L = {0.0562f, 0f, 0.4323f, 0f};
-    private static final float[] SLOT_R = {0.5079f, 0f, 0.4410f, 0f};
+    private static final float[] SEARCH = {0.0680f, 0.3800f, 0.8620f, 0.0500f};
+    private static final float[] SLOT_L = {0.0680f, 0f, 0.4100f, 0f};
+    private static final float[] SLOT_R = {0.5120f, 0f, 0.4160f, 0f};
     private static final float[][] ROWS = {
-            {0.4478f, 0.1027f}, {0.5596f, 0.1027f}, {0.6705f, 0.0995f}};
-    private static final float[] STRIP = {0.0668f, 0.7724f, 0.8821f, 0.1068f};
-    private static final float[] NAV = {0.02f, 0.8880f, 0.96f, 0.0980f};
-    private static final float[] HEAD = {0.08f, 0.2450f, 0.84f, 0.1050f};
+            {0.4470f, 0.0980f}, {0.5580f, 0.0980f}, {0.6680f, 0.0980f}};
+    private static final float[] STRIP = {0.1280f, 0.7970f, 0.7440f, 0.0680f};
+    private static final float[] NAV = {0.03f, 0.8800f, 0.94f, 0.0900f};
+    private static final float[] HEAD = {0.10f, 0.2960f, 0.80f, 0.0640f};
 
     private static final String[] TILE_LABELS = {
             "أذكار المساء", "أذكار الصباح", "أذكار النوم",
@@ -72,7 +72,7 @@ public class AdhkarActivity extends BaseActivity {
         frame.setBackgroundColor(Ui.color(this, R.color.bg));
 
         ImageView ground = new ImageView(this);
-        ground.setImageResource(R.drawable.adhkar_library_ground);
+        ground.setImageResource(R.drawable.adhkar_library_ground2);
         ground.setScaleType(ImageView.ScaleType.FIT_XY);
         frame.addFull(ground);
 
@@ -92,13 +92,13 @@ public class AdhkarActivity extends BaseActivity {
     private View headText() {
         LinearLayout head = Ui.column(this);
         head.setGravity(Gravity.CENTER);
-        TextView t = Ui.text(this, "مكتبة الأذكار", 23, R.color.header_title, true);
+        TextView t = Ui.text(this, "مكتبة الأذكار", 19, R.color.header_title, true);
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         head.addView(t, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        TextView s = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 12.5f, R.color.brand_light, false);
+        TextView s = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 10.5f, R.color.brand_light, false);
         s.setTypeface(Ui.naskh(this));
         s.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(

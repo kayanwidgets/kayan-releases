@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import com.elaraby.hadith.data.Adhkar;
 import com.elaraby.hadith.tasbih.Digits;
+import com.elaraby.hadith.ui.Frac;
 import com.elaraby.hadith.ui.RingView;
 import com.elaraby.hadith.ui.Ui;
 import com.elaraby.hadith.ui.BaseActivity;
@@ -75,198 +76,187 @@ public class AdhkarChapterActivity extends BaseActivity {
         return titleOverride != null ? titleOverride : ch.title;
     }
 
-    private View build() {
-        LinearLayout page = Ui.column(this);
-        page.setBackgroundColor(Color.TRANSPARENT);
-        page.addView(titleBar());
+    // ---- boxes measured from his new 672x1456 template, as fractions of the screen ----
+    private static final float[] B_TITLE = {0.215f, 0.028f, 0.570f, 0.050f};
+    private static final float[] B_ARCH = {0.095f, 0.312f, 0.810f, 0.155f};
+    private static final float[] B_RING = {0.3215f, 0.5345f, 0.357f, 0.165f};
+    private static final float[] B_LISTEN = {0.090f, 0.575f, 0.130f, 0.060f};
+    private static final float[] B_SHARE = {0.780f, 0.575f, 0.130f, 0.060f};
+    private static final float[] B_PILL = {0.085f, 0.735f, 0.820f, 0.060f};
+    private static final float[] B_PREV = {0.045f, 0.918f, 0.155f, 0.067f};
+    private static final float[] B_CTA = {0.260f, 0.915f, 0.475f, 0.070f};
+    private static final float[] B_NEXT = {0.755f, 0.918f, 0.190f, 0.067f};
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 14, 10, 14, 0);
+    /** his whole dhikr screen is one picture; this class only writes into the boxes he left empty */
+    private View build() {
+        Frac frame = new Frac(this);
+        frame.setBackgroundColor(Ui.color(this, R.color.bg));
+
+        ImageView ground = new ImageView(this);
+        ground.setImageResource(R.drawable.adhkar_dhikr_ground);
+        ground.setScaleType(ImageView.ScaleType.FIT_XY);
+        frame.addFull(ground);
 
         final Adhkar.Dhikr d = item();
-        body.addView(dhikrCard(d));
-        Ui.spacer(this, 12);
-        body.addView(counterRow(d));
-        Ui.spacer(this, 12);
-        body.addView(listenPill());
-        Ui.spacer(this, 14);
-        body.addView(progressRow(d));
 
-        scroll.addView(body);
-        page.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        page.addView(Ui.domeBand(this, R.drawable.adhkar_band_new, 92));
-        refresh(d);
-        return page;
-    }
+        TextView title = Ui.text(this, screenTitle(), 17, R.color.on_brand, true);
+        title.setTypeface(Ui.naskh(this));
+        title.setGravity(Gravity.CENTER);
+        title.setSingleLine(true);
+        title.setAutoSizeTextTypeUniformWithConfiguration(11, 17, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        frame.add(title, B_TITLE);
 
-    /** his purple bar: the star on the right, the title in the middle, the chevron on the left */
-    private View titleBar() {
-        LinearLayout bar = Ui.row(this);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Ui.color(this, R.color.brand));
-        Ui.pad(bar, this, 14, 12, 14, 12);
-
-        ImageView star = new ImageView(this);
-        star.setImageResource(R.drawable.adhkar_ic_star);
-        star.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
-        star.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        bar.addView(star);
-
-        TextView t = Ui.text(this, screenTitle(), 18, R.color.on_brand, true);
-        t.setTypeface(Ui.naskh(this));
-        t.setGravity(Gravity.CENTER);
-        bar.addView(t, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageView back = new ImageView(this);
-        back.setImageResource(R.drawable.ic_back);
-        back.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
-        back.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
-        back.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        back.setOnClickListener(v -> finish());
-        bar.addView(back);
-        return bar;
-    }
-
-    /** the cream page inside his gold frame: the dhikr, then the ornament */
-    private View dhikrCard(Adhkar.Dhikr d) {
-        LinearLayout card = Ui.column(this);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setBackground(Ui.goldFrame(this, R.color.surface, 22));
-        Ui.pad(card, this, 18, 26, 18, 18);
-
-        TextView text = Ui.text(this, d.text.trim(),
-                21 * ThemeManager.readingFactor(this), R.color.header_title, true);
-        text.setTypeface(Ui.naskh(this));
-        text.setGravity(Gravity.CENTER);
-        text.setLineSpacing(Ui.dp(this, 12), 1f);
-        card.addView(text);
-
-        ImageView divider = new ImageView(this);
-        divider.setImageResource(R.drawable.adhkar_divider);
-        divider.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        Ui.margin(divider, this, 0, 14, 0, 0);
-        card.addView(divider, new LinearLayout.LayoutParams(
-                Ui.dp(this, 210), Ui.dp(this, 20)));
-
-        // the reference in the dataset's own words, kept under the ornament, never rewritten
-        String ref = com.elaraby.hadith.data.ReferenceText.display(d);
-        if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
-        if (!ref.isEmpty()) {
-            TextView r = Ui.text(this, "( " + ref + " )", 12, R.color.gold, false);
-            r.setTypeface(Ui.naskh(this));
-            r.setGravity(Gravity.CENTER);
-            r.setMaxLines(3);
-            Ui.margin(r, this, 0, 8, 0, 0);
-            card.addView(r);
-        }
-        return card;
-    }
-
-    /** the counter: his gold ring, the number inside, a purple button either side */
-    private View counterRow(final Adhkar.Dhikr d) {
-        LinearLayout row = Ui.row(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(row, this, 6, 0, 6, 0);
-
-        boolean hasNext = nextDhikr() >= 0;
-        ImageView next = roundButton(R.drawable.ic_back, hasNext);
-        next.setOnClickListener(v -> {
-            int t = nextDhikr();
-            if (t >= 0) goTo(t);
-        });
-        row.addView(next);
+        frame.add(archText(d), B_ARCH);
 
         ring = new RingView(this);
         ring.setPalette(R.color.gold_soft, R.color.brand);
-        FrameLayout ringBox = new FrameLayout(this);
-        ringBox.addView(ring, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        ringBox.setOnClickListener(v -> tap(d));
-        row.addView(ringBox, new LinearLayout.LayoutParams(
-                Ui.dp(this, 150), Ui.dp(this, 150)));
+        ring.setOnClickListener(v -> tap(d));
+        frame.add(ring, B_RING);
 
-        ImageView prev = roundButton(R.drawable.ic_back, index > 0);
-        prev.setRotation(180f);
-        prev.setOnClickListener(v -> go(-1));
-        row.addView(prev);
-        return row;
+        frame.add(roundButton(R.drawable.i3_play, true, "استمع للذكر", v -> Toast.makeText(this,
+                "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show()), B_LISTEN);
+
+        frame.add(roundButton(R.drawable.i3_share, true, "مشاركة الذكر", v -> {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, d.text.trim());
+            startActivity(Intent.createChooser(send, "مشاركة الذكر"));
+        }), B_SHARE);
+
+        frame.add(progressPill(d), B_PILL);
+
+        boolean hasNext = nextDhikr() >= 0;
+        // paging runs the way Arabic reads: the left chevron goes on to the next dhikr
+        frame.add(pageButton(R.drawable.ic_back, hasNext, "الذكر التالي", v -> {
+            int t2 = nextDhikr();
+            if (t2 >= 0) goTo(t2);
+        }), B_PREV);
+        ImageView back = pageButton(R.drawable.ic_back, index > 0, "الذكر السابق", v -> go(-1));
+        back.setRotation(180f);
+        frame.add(back, B_NEXT);
+
+        frame.add(nextButton(hasNext), B_CTA);
+
+        refresh(d);
+        return frame;
     }
 
-    private ImageView roundButton(int icon, boolean live) {
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(icon);
-        iv.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        iv.setBackground(Ui.stroked(this, R.color.brand, 999, R.color.gold, 1.5f));
-        iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)));
-        iv.setAlpha(live ? 1f : 0.4f);
-        iv.setEnabled(live);
-        return iv;
-    }
-
-    /** his wide purple pill. No recording is bundled for the records yet, and it says so. */
-    private View listenPill() {
-        LinearLayout pill = Ui.row(this);
-        pill.setGravity(Gravity.CENTER);
-        pill.setBackground(Ui.stroked(this, R.color.brand, 999, R.color.gold, 1.5f));
-        Ui.pad(pill, this, 18, 13, 18, 13);
-
-        ImageView speaker = new ImageView(this);
-        speaker.setImageResource(R.drawable.i3_play);
-        speaker.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
-        speaker.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
-        pill.addView(speaker);
-
-        TextView t = Ui.text(this, "استمع للذكر", 15, R.color.on_brand, true);
-        t.setTypeface(Ui.naskh(this));
-        t.setGravity(Gravity.CENTER);
-        Ui.margin(t, this, 8, 0, 8, 0);
-        pill.addView(t);
-
-        pill.setOnClickListener(v -> Toast.makeText(this,
-                "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(Ui.dp(this, 26), 0, Ui.dp(this, 26), 0);
-        pill.setLayoutParams(lp);
-        return pill;
-    }
-
-    /** his progress row: the green check, the words, and the thin bar under them */
-    private View progressRow(final Adhkar.Dhikr d) {
+    /** the dhikr inside his cream arch, sized so the longest record in the book still fits */
+    private View archText(final Adhkar.Dhikr d) {
         LinearLayout col = Ui.column(this);
-        Ui.pad(col, this, 8, 0, 8, 8);
+        col.setGravity(Gravity.CENTER);
+        Ui.pad(col, this, 10, 6, 10, 4);
 
+        TextView text = Ui.text(this, d.text.trim(),
+                19 * ThemeManager.readingFactor(this), R.color.header_title, true);
+        text.setTypeface(Ui.naskh(this));
+        text.setGravity(Gravity.CENTER);
+        text.setLineSpacing(Ui.dp(this, 6), 1f);
+        text.setAutoSizeTextTypeUniformWithConfiguration(9, 21, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        col.addView(text, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        String ref = com.elaraby.hadith.data.ReferenceText.display(d);
+        if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
+        if (!ref.isEmpty()) {
+            TextView r = Ui.text(this, "( " + ref + " )", 9.5f, R.color.gold, false);
+            r.setTypeface(Ui.naskh(this));
+            r.setGravity(Gravity.CENTER);
+            r.setMaxLines(2);
+            r.setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+            col.addView(r);
+        }
+        return col;
+    }
+
+    /** his cream pill: the check, the words, and the thin bar under them */
+    private View progressPill(final Adhkar.Dhikr d) {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(row, this, 16, 4, 14, 4);
 
-        checkIcon = new ImageView(this);
-        checkIcon.setImageResource(R.drawable.i3_check);
-        checkIcon.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
-        checkIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        row.addView(checkIcon);
+        LinearLayout words = Ui.column(this);
+        words.setGravity(Gravity.CENTER_VERTICAL);
 
-        progressWords = Ui.text(this, "", 12.5f, R.color.text_secondary, false);
+        progressWords = Ui.text(this, "", 12.5f, R.color.brand, false);
+        progressWords.setTypeface(Ui.naskh(this));
         progressWords.setGravity(Gravity.CENTER);
-        row.addView(progressWords, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        col.addView(row);
+        progressWords.setSingleLine(true);
+        progressWords.setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        words.addView(progressWords);
 
         FrameLayout track = new FrameLayout(this);
         track.setBackground(Ui.round(this, R.color.divider, 999));
         progressBar = new View(this);
         progressBar.setBackground(Ui.round(this, R.color.brand, 999));
-        track.addView(progressBar, new FrameLayout.LayoutParams(0, Ui.dp(this, 6)));
-        Ui.margin(track, this, 4, 8, 4, 0);
-        col.addView(track, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 6)));
-        track.setOnClickListener(v -> tap(d));
-        return col;
+        track.addView(progressBar, new FrameLayout.LayoutParams(0, Ui.dp(this, 4)));
+        Ui.margin(track, this, 6, 3, 6, 0);
+        words.addView(track, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 4)));
+
+        row.addView(words, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        checkIcon = new ImageView(this);
+        checkIcon.setImageResource(R.drawable.i3_check);
+        checkIcon.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
+        checkIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        checkIcon.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+        checkIcon.setBackground(Ui.round(this, R.color.brand, 999));
+        Ui.margin(checkIcon, this, 8, 0, 0, 0);
+        row.addView(checkIcon, new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)));
+
+        row.setOnClickListener(v -> tap(d));
+        return row;
+    }
+
+    /** the wide purple button at the bottom: «التالي» */
+    private View nextButton(boolean live) {
+        TextView cta = Ui.text(this, "التالي", 15, R.color.on_brand, true);
+        cta.setTypeface(Ui.naskh(this));
+        cta.setGravity(Gravity.CENTER);
+        cta.setBackground(Ui.stroked(this, R.color.brand, 999, R.color.gold, 1.5f));
+        cta.setAlpha(live ? 1f : 0.45f);
+        cta.setEnabled(live);
+        cta.setOnClickListener(v -> {
+            int t2 = nextDhikr();
+            if (t2 >= 0) goTo(t2);
+        });
+        return cta;
+    }
+
+    /** the small cream page button at the foot of his screen, shaped like the one he drew */
+    private ImageView pageButton(int icon, boolean live, String label, View.OnClickListener click) {
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        iv.setBackground(Ui.stroked(this, R.color.surface, 18, R.color.gold, 1.5f));
+        iv.setContentDescription(label);
+        iv.setAlpha(live ? 1f : 0.4f);
+        iv.setEnabled(live);
+        iv.setOnClickListener(click);
+        return iv;
+    }
+
+    /** a round button on his cream page, with a content description so it is not a bare picture */
+    private ImageView roundButton(int icon, boolean live, String label, View.OnClickListener click) {
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        iv.setBackground(Ui.stroked(this, R.color.surface, 999, R.color.gold, 1.5f));
+        iv.setContentDescription(label);
+        iv.setAlpha(live ? 1f : 0.4f);
+        iv.setEnabled(live);
+        iv.setOnClickListener(click);
+        return iv;
     }
 
     private void go(int step) {

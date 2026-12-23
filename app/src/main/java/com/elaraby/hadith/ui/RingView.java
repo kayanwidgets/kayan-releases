@@ -104,7 +104,7 @@ public class RingView extends View {
         small.setTextSize(size * 0.15f);
         canvas.drawText(big, cx, cy + num.getTextSize() * 0.30f, num);
         if (sub != null && !sub.isEmpty()) {
-            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.30f + small.getTextSize() * 1.35f,
+            canvas.drawText(sub, cx, cy + num.getTextSize() * 0.24f + small.getTextSize() * 1.10f,
                     small);
         }
     }

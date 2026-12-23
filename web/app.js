@@ -310,6 +310,15 @@ function loadAsbab() {
   if (!ASBAB) ASBAB = fetch('data/asbab.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return ASBAB;
 }
+var SHARH4 = null, SHARH5 = null;
+function loadSharh4() {
+  if (!SHARH4) SHARH4 = fetch('data/sharh4_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  return SHARH4;
+}
+function loadSharh5() {
+  if (!SHARH5) SHARH5 = fetch('data/sharh5_muslim.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  return SHARH5;
+}
 var SHARH3 = null;
 function loadSharh3() {
   if (!SHARH3) SHARH3 = fetch('data/sharh3_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
@@ -419,7 +428,7 @@ async function hadith(id) {
       '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الباب</div><div class="iv">' + esc(na(h.bt)) + '</div></div></div>' +
       (chain ? '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الإسناد</div><div class="iv isnad">' + esc(chain) + '</div></div></div>' : '') +
     '</div>' +
-    sharhHtml + '<div id="sharh2"></div><div id="sharh3"></div><div id="asbab"></div><div id="extra"></div></div>' +
+    sharhHtml + '<div id="sharh2"></div><div id="sharh3"></div><div id="sharh4"></div><div id="sharh5"></div><div id="asbab"></div><div id="extra"></div></div>' +
     '<div class="fabbar"><button class="bigbtn' + (isFav ? ' ghost' : '') + '" id="fav">' + (isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') + '</button>' +
     '<div class="two"><button class="bigbtn ghost" id="copy">نسخ الحديث</button><button class="bigbtn ghost" id="share">مشاركة</button></div></div>';
 
@@ -441,6 +450,24 @@ async function hadith(id) {
       el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح الثالث</div>' +
         '<div class="sharh">' + esc(m3[id]) + '</div>' +
         '<div class="meta-line" style="text-align:right;margin-top:10rem">إرشاد الساري لشرح صحيح البخاري — القسطلاني</div></div>';
+    });
+  }
+  if (c === 'bukhari') {
+    loadSharh4().then(function (m4) {
+      var el = document.getElementById('sharh4');
+      if (!el || !m4 || !m4[id]) return;
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح الرابع</div>' +
+        '<div class="sharh">' + esc(m4[id]) + '</div>' +
+        '<div class="meta-line" style="text-align:right;margin-top:10rem">شرح صحيح البخاري — ابن بطال</div></div>';
+    });
+  }
+  if (c === 'muslim') {
+    loadSharh5().then(function (m5) {
+      var el = document.getElementById('sharh5');
+      if (!el || !m5 || !m5[id]) return;
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح الثاني</div>' +
+        '<div class="sharh">' + esc(m5[id]) + '</div>' +
+        '<div class="meta-line" style="text-align:right;margin-top:10rem">إكمال المعلم بفوائد مسلم — القاضي عياض</div></div>';
     });
   }
   loadAsbab().then(function (a) {

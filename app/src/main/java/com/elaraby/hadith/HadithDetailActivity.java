@@ -47,6 +47,8 @@ public class HadithDetailActivity extends BaseActivity {
     private HadithExtras.Sharh sharhExtraRow;
     private String asbabText;
     private HadithExtras.Sharh sharhThirdRow;
+    private HadithExtras.Sharh sharhFourthRow;
+    private HadithExtras.Sharh sharhFifthRow;
     private boolean sharhExpected;
     private List<HadithExtras.Parallel> parallels;
 
@@ -100,6 +102,14 @@ public class HadithDetailActivity extends BaseActivity {
             if (sharhThirdRow != null && !sharhThirdRow.text.isEmpty()) {
                 Ui.spacer(this, 12);
                 body.addView(sharhThirdCard());
+            }
+            if (sharhFourthRow != null && !sharhFourthRow.text.isEmpty()) {
+                Ui.spacer(this, 12);
+                body.addView(sharhFourthCard());
+            }
+            if (sharhFifthRow != null && !sharhFifthRow.text.isEmpty()) {
+                Ui.spacer(this, 12);
+                body.addView(sharhFifthCard());
             }
             if (sharhRow != null && extraHasContent(extra)) {
                 Ui.spacer(this, 12);
@@ -330,6 +340,8 @@ public class HadithDetailActivity extends BaseActivity {
             sharhExtraRow = HadithExtras.sharhExtra(this, hadith.id);
             asbabText = HadithExtras.asbab(this, hadith.id);
             sharhThirdRow = HadithExtras.sharhExtra(this, hadith.id, "irshad");
+            sharhFourthRow = HadithExtras.sharhExtra(this, hadith.id, "ibnbattal");
+            sharhFifthRow = HadithExtras.sharhExtra(this, hadith.id, "iyad");
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
         } catch (Exception e) {
@@ -339,6 +351,8 @@ public class HadithDetailActivity extends BaseActivity {
             sharhExtraRow = null;
             asbabText = null;
             sharhThirdRow = null;
+            sharhFourthRow = null;
+            sharhFifthRow = null;
             parallels = null;
         }
     }
@@ -460,6 +474,28 @@ public class HadithDetailActivity extends BaseActivity {
         card.addView(body(sharhThirdRow.text));
         Ui.spacer(this, 12);
         card.addView(Ui.caption(this, getString(R.string.sharh_credit_irshad)));
+        return card;
+    }
+
+    /** الشرح الرابع — شرح ابن بطال, its own card and its own name. */
+    private View sharhFourthCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.sharh4), R.drawable.ic_book_mono));
+        Ui.spacer(this, 10);
+        card.addView(body(sharhFourthRow.text));
+        Ui.spacer(this, 12);
+        card.addView(Ui.caption(this, getString(R.string.sharh_credit_ibnbattal)));
+        return card;
+    }
+
+    /** الشرح الثاني لمسلم — إكمال المعلم للقاضي عياض, its own card and name. */
+    private View sharhFifthCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.sharh5), R.drawable.ic_book_mono));
+        Ui.spacer(this, 10);
+        card.addView(body(sharhFifthRow.text));
+        Ui.spacer(this, 12);
+        card.addView(Ui.caption(this, getString(R.string.sharh_credit_iyad)));
         return card;
     }
 

@@ -58,6 +58,10 @@
     <string name="city_ask_here">استخدم موقعي</string>
     <string name="city_ask_skip">تجاوز</string>
     <string name="sharh3">الشرح الثالث</string>
+    <string name="sharh4">الشرح الرابع</string>
+    <string name="sharh_credit_ibnbattal">شرح صحيح البخاري — ابن بطال</string>
+    <string name="sharh5">الشرح الثاني</string>
+    <string name="sharh_credit_iyad">إكمال المعلم بفوائد مسلم — القاضي عياض</string>
     <string name="sharh_credit_irshad">إرشاد الساري لشرح صحيح البخاري — القسطلاني</string>
     <string name="asbab">سبب ورود الحديث</string>
     <string name="asbab_credit">البيان والتعريف في أسباب الحديث الشريف — ابن حمزة الحسيني</string>

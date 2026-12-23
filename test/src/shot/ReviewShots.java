@@ -265,6 +265,19 @@ public abstract class ReviewShots {
         @Test public void go() throws Exception { runAll("393"); }
     }
 
+    /** سبب الورود: a hadith with an occasion, walked down the page. */
+    @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
+    public static class Asbab extends ReviewShots {
+        @Test public void go() throws Exception {
+            Intent d = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:6677");
+            for (int off : new int[]{2400, 3200, 4000}) {
+                write(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "AB-" + off, off);
+            }
+            shotBottom(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "AB-bottom");
+        }
+    }
+
     /** الشرح الثاني: one hadith with an Umdat al-Qari row, walked down the page. */
     @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
     public static class Sharh2 extends ReviewShots {
@@ -286,5 +299,43 @@ public abstract class ReviewShots {
     @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
     public static class W412 extends ReviewShots {
         @Test public void go() throws Exception { runAll("412"); }
+    }
+
+    /** الشرح الثالث: one hadith with an Irshad al-Sari row, walked down the page. */
+    @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
+    public static class Sharh3 extends ReviewShots {
+        @Test public void go() throws Exception {
+            Intent d = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:6089");
+            for (int off : new int[]{700, 1000, 1300, 1600, 1900}) {
+                write(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "S3-" + off, off);
+            }
+            shotBottom(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "S3-bottom");
+        }
+    }
+
+    /** الشرح من رواية أخرى: a hadith whose sharh comes from an identical matn elsewhere. */
+    @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
+    public static class Shared extends ReviewShots {
+        @Test public void go() throws Exception {
+            Intent d = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:295");
+            for (int off : new int[]{1600, 2000, 2400}) {
+                write(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "SH-" + off, off);
+            }
+        }
+    }
+
+    /** الشرح الرابع والخامس: ابن بطال على البخاري، وعياض على مسلم. */
+    @Config(sdk = 33, qualifiers = "ar-rEG-w412dp-h892dp-450dpi")
+    public static class TwoMore extends ReviewShots {
+        @Test public void go() throws Exception {
+            Intent d = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:2791");
+            shotBottom(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "S4-bottom");
+            Intent e = new Intent(RuntimeEnvironment.getApplication(), HadithDetailActivity.class);
+            e.putExtra(HadithDetailActivity.EXTRA_ID, "muslim:6.36");
+            shotBottom(launch(HadithDetailActivity.class, e, ThemeManager.LIGHT), "S5-bottom");
+        }
     }
 }

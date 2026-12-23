@@ -257,4 +257,5 @@
     <string name="src_benefits_use">من قاعدة فوائد مشروحة بمصدرها، ولا يُعرض منها إلا ما تحقق منه.</string>
     <string name="src_asbab_name">أسباب ورود الحديث</string>
     <string name="src_asbab_use">من كتب أسباب الورود، ويُذكر مصدر كل سبب معه، وما لا يُطابق حديثًا لا يُعرض.</string>
+    <string name="adhkar">الأذكار</string>
 </resources>

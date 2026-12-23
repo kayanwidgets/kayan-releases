@@ -13,7 +13,7 @@ import com.elaraby.hadith.R;
 /** Shared wiring: forced theme, forced RTL, bottom navigation. */
 public abstract class BaseActivity extends Activity {
 
-    public static final int TAB_HOME = 0, TAB_SEARCH = 1, TAB_FAV = 2, TAB_SETTINGS = 3;
+    public static final int TAB_HOME = 0, TAB_ADHKAR = 1, TAB_FAV = 2, TAB_SEARCH = 3, TAB_SETTINGS = 4;
 
     /** The theme mode this instance was built with; a change means rebuild. */
     private String boundMode;
@@ -91,6 +91,7 @@ public abstract class BaseActivity extends Activity {
         Intent i;
         switch (tab) {
             case TAB_HOME: i = new Intent(this, com.elaraby.hadith.MainActivity.class); break;
+            case TAB_ADHKAR: i = new Intent(this, com.elaraby.hadith.AdhkarActivity.class); break;
             case TAB_SEARCH: i = new Intent(this, com.elaraby.hadith.SearchActivity.class); break;
             case TAB_FAV: i = new Intent(this, com.elaraby.hadith.FavouritesActivity.class); break;
             default: i = new Intent(this, com.elaraby.hadith.SettingsActivity.class); break;

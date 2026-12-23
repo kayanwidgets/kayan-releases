@@ -196,7 +196,7 @@ public abstract class ReviewShots {
         shot(launch(HadithDetailActivity.class, d, ThemeManager.DARK), "R" + tag + "-detail-D");
         // a hadith whose text is spliced with the vowelized matn (Dar al-Ta'sil)
         Intent tk = new Intent(app, HadithDetailActivity.class);
-        tk.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:518");
+        tk.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:15");
         shot(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L");
         shot(launch(HadithDetailActivity.class, tk, ThemeManager.DARK), "R" + tag + "-detail-tashkeel-D");
         shotBottom(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L-bottom");

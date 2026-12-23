@@ -96,7 +96,7 @@ public final class ShareCard {
         int muted = Color.parseColor("#C9BCE4");
 
         float l = 64, t = 220, r = W - 64;
-        float b = t + Math.max(1, lines.size()) * lh + 140;
+        float b = t + Math.max(1, lines.size()) * lh + 170;   // a little air under the last line
         int hh = Math.max(H, Math.round(b + 330));
 
         Bitmap bmp = Bitmap.createBitmap(W, hh, Bitmap.Config.ARGB_8888);

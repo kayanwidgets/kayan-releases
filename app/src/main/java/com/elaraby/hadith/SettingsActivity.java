@@ -106,6 +106,8 @@ public class SettingsActivity extends BaseActivity {
         aboutCard.addView(Ui.divider(this));
         // «تقييم التطبيق» stays out until the app is on a store: there is no link to open yet
         aboutCard.addView(settingRow(getString(R.string.privacy), null, v -> showPrivacy()));
+        aboutCard.addView(settingRow(getString(R.string.sources), null,
+                v -> startActivity(new android.content.Intent(this, SourcesActivity.class))));
         aboutCard.addView(Ui.divider(this));
         aboutCard.addView(settingRow(getString(R.string.about), versionName(), v -> showAbout()));
         if (com.elaraby.hadith.net.Updater.enabled()) {

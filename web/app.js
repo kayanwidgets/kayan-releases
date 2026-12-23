@@ -1002,6 +1002,45 @@ function scheduleNotifs() {
     }
   });
 }
+function sourcesView() {
+  var rows = [
+    ['نصوص الأحاديث والتشكيل', [
+      ['صحيح البخاري — الجامع المسند الصحيح', 'نص الأحاديث وترقيمها. طبعة دار التأصيل، القاهرة، الأولى ١٤٣٣هـ/٢٠١٢م، مراجعة على النسخة السلطانية.'],
+      ['صحيح مسلم', 'نص الأحاديث وترقيمها. تحقيق محمد فؤاد عبد الباقي، مطبعة عيسى البابي الحلبي، القاهرة، ١٣٧٤هـ/١٩٥٥م.'],
+      ['صحيح مسلم — ط. التركية (مشكول)', 'تشكيل المتون التي لم يشملها المشكول الأول. دار الطباعة العامرة، الأستانة، ١٣٣٤هـ.'],
+      ['إرشاد الساري — نص الصحيح المشكول الموزَّع على الشرح', 'تشكيل متون البخاري التي لم يغطها مشكول التأصيل. المطبعة الكبرى الأميرية، بولاق، ١٣٠٤–١٣٠٥هـ.']
+    ]],
+    ['الشروح', [
+      ['فتح الباري — ابن حجر العسقلاني', 'الشرح الأول للبخاري. نص رقمي من المكتبة الشاملة؛ لم تُسجَّل عندنا طبعة مطبوعة لهذا الملف.'],
+      ['عمدة القاري شرح صحيح البخاري — بدر الدين العيني', 'الشرح الثاني للبخاري. نص رقمي من المكتبة الشاملة.'],
+      ['إرشاد الساري لشرح صحيح البخاري — القسطلاني', 'الشرح الثالث للبخاري. المطبعة الكبرى الأميرية، بولاق، السادسة ١٣٠٤–١٣٠٥هـ.'],
+      ['شرح صحيح البخاري — ابن بطال', 'الشرح الرابع للبخاري. تحقيق أبي تميم ياسر بن إبراهيم، مكتبة الرشد، الرياض، الثانية ١٤٢٣هـ/٢٠٠٣م.'],
+      ['المنهاج شرح صحيح مسلم — النووي', 'الشرح الأول لمسلم. نص رقمي من المكتبة الشاملة.'],
+      ['المُعْلم بفوائد مسلم — المازري', 'الشرح الثاني لمسلم. تحقيق محمد الشاذلي النيفر، الدار التونسية للنشر، الثانية ١٩٨٨م. الإدخال جارٍ.']
+    ]],
+    ['التخريج والفوائد وأسباب الورود', [
+      ['التخريج', 'مقارنة آلية لنص الحديث مع الكتب التسعة، مع تنبيه أن غياب الرابط لا يعني عدم وجود الحديث.'],
+      ['الآيات القرآنية', 'تُذكر كما وردت داخل نص الشرح المطبوع، ولم يُضف إليها نص من مصدر آخر.'],
+      ['الفوائد', 'من قاعدة فوائد مشروحة بمصدرها، ولا يُعرض منها إلا ما تحقق منه.'],
+      ['أسباب ورود الحديث', 'من كتب أسباب الورود، ويُذكر مصدر كل سبب معه، وما لا يُطابق حديثًا لا يُعرض.']
+    ]]
+  ];
+  var html = topbar('مصادر التطبيق', { back: true }) + '<div class="page">';
+  rows.forEach(function (group) {
+    html += '<div class="sec-title">' + esc(group[0]) + '</div><div class="card" style="padding:4rem 14rem">';
+    group[1].forEach(function (r, i) {
+      html += '<div style="padding:10rem 0' + (i ? ';border-top:1px solid var(--line)' : '') + '">' +
+        '<div style="font-weight:700">' + esc(r[0]) + '</div>' +
+        '<div class="tsrc" style="margin-top:4rem">' + esc(r[1]) + '</div></div>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="tsrc" style="margin-top:12rem">كل نص في التطبيق منقول من طبعة مطبوعة أو من ملف رقمي مُسمّى. ما لم تُسجَّل له طبعة مطبوعة عندنا يُقال ذلك صريحًا.</div>';
+  html += '</div>';
+  view.innerHTML = html;
+  wireBack();
+}
+
 function settingsView() {
   var s = setLoad();
   var now = new Date(), tz = -now.getTimezoneOffset() / 60;
@@ -1038,6 +1077,7 @@ function settingsView() {
   html += '<div class="sec-title">المفضلة</div><div class="card"><a class="srow" href="#/fav"><span class="k">إدارة المفضلة</span><span class="v">‹</span></a></div>';
   html += '<div class="sec-title">عن التطبيق</div><div class="card">' +
     '<div class="srow" id="shareapp"><span class="k">مشاركة التطبيق</span><span class="v">‹</span></div>' +
+    '<a class="srow" href="#/sources"><span class="k">مصادر التطبيق</span><span class="v">‹</span></a>' +
     '<div class="srow" id="privacy"><span class="k">سياسة الخصوصية</span><span class="v">‹</span></div>' +
     '<div class="srow" id="about"><span class="k">معلومات التطبيق</span><span class="v">٠٫٥٫٠</span></div></div>' +
     '<div class="meta-line" style="margin-top:22rem">هدي النبي ﷺ · من صحيح البخاري وصحيح مسلم</div></div>';
@@ -1158,6 +1198,7 @@ async function route() {
     else if (parts[0] === 'wird') await wird();
     else if (parts[0] === 'tasbih') tasbihView();
     else if (parts[0] === 'settings' || parts[0] === 'more') settingsView();
+    else if (parts[0] === 'sources') sourcesView();
     else await home();
   } catch (e) {
     view.innerHTML = '<div class="empty"><div class="t">تعذر تحميل البيانات</div>تحقق من الاتصال ثم أعد المحاولة</div>';

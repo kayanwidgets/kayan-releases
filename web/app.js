@@ -963,7 +963,7 @@ function settingsView() {
   html += '<div class="sec-title">عن التطبيق</div><div class="card">' +
     '<div class="srow" id="shareapp"><span class="k">مشاركة التطبيق</span><span class="v">‹</span></div>' +
     '<div class="srow" id="privacy"><span class="k">سياسة الخصوصية</span><span class="v">‹</span></div>' +
-    '<div class="srow" id="about"><span class="k">معلومات التطبيق</span><span class="v">٠٫٣٫٠</span></div></div>' +
+    '<div class="srow" id="about"><span class="k">معلومات التطبيق</span><span class="v">٠٫٥٫٠</span></div></div>' +
     '<div class="meta-line" style="margin-top:22rem">هدي النبي ﷺ · من صحيح البخاري وصحيح مسلم</div></div>';
   view.innerHTML = html;
   $$('[data-th]').forEach(function (b) { b.onclick = function () { setTheme(b.dataset.th); s.theme = b.dataset.th; setSave(s); settingsView(); }; });
@@ -998,9 +998,34 @@ function settingsView() {
     overlay('<div class="sheethead"><h2>سياسة الخصوصية</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">التطبيق يعمل بالكامل على جهازك: لا حساب، ولا إنترنت، ولا يجمع أي بيانات ولا يرسلها إلى أي جهة. المفضلة وإعدادات الإشعارات محفوظة على هاتفك فقط.</p></div>');
   };
   $('#about').onclick = function () {
-    overlay('<div class="sheethead"><h2>معلومات التطبيق</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">هدي النبي ﷺ — الإصدار ٠٫٣٫٠</p><p class="sheetnote">مصدر البيانات: صحيح البخاري وصحيح مسلم</p><p class="sheetnote">بيانات الأحاديث من open-hadith-data (samt-qa)، رخصة البيانات CC BY 4.0. المتون والأسانيد نصوص تراثية ملك عام.</p></div>');
+    overlay('<div class="sheethead"><h2>معلومات التطبيق</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">هدي النبي ﷺ — الإصدار ٠٫٥٫٠</p><p class="sheetnote">مصدر البيانات: صحيح البخاري وصحيح مسلم</p><p class="sheetnote">بيانات الأحاديث من open-hadith-data (samt-qa)، رخصة البيانات CC BY 4.0. المتون والأسانيد نصوص تراثية ملك عام.</p></div>');
   };
 }
+
+/* One question on the first visit, skippable: which city's times? A man in Riyadh must not be
+   handed Cairo's times without being told. The city the times are computed for is always named. */
+function cityAskOnce() {
+  var s = setLoad();
+  try { if (localStorage.getItem('cityAsked')) return; } catch (e) { return; }
+  try { localStorage.setItem('cityAsked', '1'); } catch (e) { }
+  var box = overlay('<div class="sheethead"><h2>أين تصلي؟</h2><button class="x" data-close>✕</button></div>' +
+    '<div class="sheetbody"><p class="sheetnote">مواقيت الصلاة تُحسب لمدينتك. اختر مدينتك أو استخدم موقعك، وإن تجاوزت فالمواقيت تُحسب للقاهرة ويمكنك تغييرها من الإعدادات.</p>' +
+    '<button class="bigbtn" id="askCity">اختر المدينة</button>' +
+    '<button class="bigbtn ghost" id="askGeo" style="margin-top:10rem">استخدم موقعي</button>' +
+    '<button class="bigbtn ghost" id="askSkip" style="margin-top:10rem">تجاوز</button></div>');
+  $('#askCity', box).onclick = function () { window.closeOvl(); citySheet(s); };
+  $('#askGeo', box).onclick = function () {
+    window.closeOvl();
+    if (!navigator.geolocation) { toast('المتصفح لا يدعم تحديد الموقع'); return; }
+    toast('جاري تحديد الموقع…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      s.place = { n: 'موقعي الحالي', g: '', a: pos.coords.latitude, b: pos.coords.longitude };
+      setSave(s); toast('تم تحديد موقعك'); route();
+    }, function () { toast('لم يُسمح بالوصول إلى الموقع'); }, { timeout: 8000 });
+  };
+  $('#askSkip', box).onclick = function () { window.closeOvl(); };
+}
+
 function methodSheet(s) {
   var box = overlay('<div class="sheethead"><h2>طريقة الحساب</h2><button class="x" data-close>✕</button></div><div class="sheetbody">' +
     METHODS.map(function (m) { return '<div class="dhikr ' + (s.method === m.id ? 'on' : '') + '" data-m="' + m.id + '"><div class="col"><div class="dt">' + esc(m.label) + '</div></div></div>'; }).join('') + '</div>');
@@ -1069,6 +1094,7 @@ async function route() {
 window.addEventListener('hashchange', route);
 applyTheme();
 route();
+setTimeout(cityAskOnce, 900);
 
 function drawCard(canvas, h, collName) {
   return window.__drawCard(canvas, h, collName);

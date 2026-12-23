@@ -256,12 +256,9 @@ public class TasbihActivity extends BaseActivity {
 
         TextView home = Ui.text(this, "العودة إلى الصفحة الرئيسية", 15, R.color.on_brand, true);
         home.setGravity(Gravity.CENTER);
-        home.setSingleLine(true);
-        home.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            home.setAutoSizeTextTypeUniformWithConfiguration(11, 15, 1,
-                    android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        }
+        home.setSingleLine(false);
+        home.setMaxLines(2);
+        home.setEllipsize(null);
         home.setBackground(Ui.round(this, R.color.brand, 26));
         Ui.pad(home, this, 18, 10, 18, 10);
         home.setOnClickListener(v -> finish());
@@ -342,15 +339,13 @@ public class TasbihActivity extends BaseActivity {
         b.setBackground(Ui.goldFrame(this, R.color.surface, 18));
         Ui.pad(b, this, 6, 5, 6, 5);
         b.addView(Ui.icon(this, icon, 24));
-        boolean tight = com.elaraby.hadith.ui.ThemeManager.fontScale(this) > 1.15f;
-        TextView t = Ui.text(this, label, tight ? 10f : 11.5f, R.color.text_primary, true);
+        // The label follows the reader's font setting instead of shrinking to fit the third of
+        // the row it sits in: at a large scale it wraps to a second line, and the button grows.
+        TextView t = Ui.text(this, label, 11.5f, R.color.text_primary, true);
         t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            t.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1,
-                    android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        }
+        t.setSingleLine(false);
+        t.setMaxLines(2);
+        t.setEllipsize(null);
         Ui.margin(t, this, 0, 4, 0, 0);
         LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -599,15 +594,11 @@ public class TasbihActivity extends BaseActivity {
         b.addView(Glyph.bullseye(this, Ui.color(this, R.color.gold),
                         Ui.color(this, R.color.brand)),
                 new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
-        boolean tight2 = com.elaraby.hadith.ui.ThemeManager.fontScale(this) > 1.15f;
-        TextView t = Ui.text(this, "تحديد هدف", tight2 ? 10f : 11.5f, R.color.text_primary, true);
+        TextView t = Ui.text(this, "تحديد هدف", 11.5f, R.color.text_primary, true);
         t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            t.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1,
-                    android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM);
-        }
+        t.setSingleLine(false);
+        t.setMaxLines(2);
+        t.setEllipsize(null);
         Ui.margin(t, this, 0, 4, 0, 0);
         b.addView(t, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -310,7 +310,11 @@ function loadAsbab() {
   if (!ASBAB) ASBAB = fetch('data/asbab.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return ASBAB;
 }
-var SHARH4 = null, SHARH5 = null;
+var SHARH4 = null, SHARH5 = null, NARR = null;
+function loadNarr() {
+  if (!NARR) NARR = fetch('data/narrations.json').then(function (r) { return r.json(); }).catch(function () { return {p:{},c:{}}; });
+  return NARR;
+}
 function loadSharh4() {
   if (!SHARH4) SHARH4 = fetch('data/sharh4_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return SHARH4;
@@ -428,7 +432,7 @@ async function hadith(id) {
       '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الباب</div><div class="iv">' + esc(na(h.bt)) + '</div></div></div>' +
       (chain ? '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الإسناد</div><div class="iv isnad">' + esc(chain) + '</div></div></div>' : '') +
     '</div>' +
-    sharhHtml + '<div id="sharh2"></div><div id="sharh3"></div><div id="sharh4"></div><div id="sharh5"></div><div id="asbab"></div><div id="extra"></div></div>' +
+    sharhHtml + '<div id="sharh2"></div><div id="sharh3"></div><div id="sharh4"></div><div id="sharh5"></div><div id="narr"></div><div id="asbab"></div><div id="extra"></div></div>' +
     '<div class="fabbar"><button class="bigbtn' + (isFav ? ' ghost' : '') + '" id="fav">' + (isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') + '</button>' +
     '<div class="two"><button class="bigbtn ghost" id="copy">نسخ الحديث</button><button class="bigbtn ghost" id="share">مشاركة</button></div></div>';
 
@@ -470,6 +474,25 @@ async function hadith(id) {
         '<div class="meta-line" style="text-align:right;margin-top:10rem">إكمال المعلم بفوائد مسلم — القاضي عياض</div></div>';
     });
   }
+  loadNarr().then(function (nm) {
+    var el = document.getElementById('narr');
+    if (!el || !nm) return;
+    var kids = nm.p && nm.p[id];
+    var par = nm.c && nm.c[id];
+    if (par) {
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">رواية أخرى للحديث نفسه</div>' +
+        '<div class="sharh">هذه رواية أخرى للحديث رقم ' + esc(String(par[1])) + '. الشرح والفوائد والبطاقات كلها على الحديث الأم، لا على هذه الرواية.</div>' +
+        '<div style="margin-top:10rem"><a class="bigbtn ghost" href="#/hadith/' + encodeURIComponent(par[0]) + '">افتح الحديث الأم رقم ' + esc(String(par[1])) + '</a></div></div>';
+    } else if (kids && kids.length) {
+      var rows = kids.map(function (k) {
+        return '<a class="irow" style="display:flex;text-decoration:none" href="#/hadith/' + encodeURIComponent(k[0]) + '">' +
+          '<div class="col"><div class="ik">رواية رقم ' + esc(String(k[1])) + '</div><div class="iv">' + esc(k[2]) + '</div></div></a>';
+      }).join('');
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">روايات أخرى لهذا الرقم</div>' +
+        '<div class="tsrc" style="margin-bottom:8rem">الشرح والفوائد على الحديث الأم، لا على هذه الروايات. عددها ' + kids.length + ' ولا تُحسب في إجمالي الأحاديث.</div>' +
+        rows + '</div>';
+    }
+  });
   loadAsbab().then(function (a) {
     var el = document.getElementById('asbab');
     if (!el || !a || !a[id]) return;

@@ -200,4 +200,10 @@
     <string name="share_as_text">مشاركة كنص</string>
     <string name="share_how">إزاي تحب تشارك الحديث؟</string>
     <string name="share_failed">مش قادر أعمل الصورة</string>
+    <string name="narr_this_is_child">رواية أخرى للحديث نفسه</string>
+    <string name="narr_child_note">هذه رواية أخرى للحديث رقم %1$s. الشرح والفوائد والبطاقات كلها على الحديث الأم، لا على هذه الرواية.</string>
+    <string name="narr_open_parent">افتح الحديث الأم رقم %1$s</string>
+    <string name="narr_others">روايات أخرى لهذا الرقم</string>
+    <string name="narr_others_note">الشرح والفوائد على الحديث الأم، لا على هذه الروايات.</string>
+    <string name="narr_number">رواية رقم %1$s</string>
 </resources>

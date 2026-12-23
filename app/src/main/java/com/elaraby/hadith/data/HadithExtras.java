@@ -279,4 +279,60 @@ public final class HadithExtras {
     private static String clean(String s) {
         return s == null ? "" : s.trim();
     }
+
+    /** A narration that shares a printed number with the row the reader is on. */
+    public static final class Narration {
+        public String id = "";
+        public int number;
+        public String snippet = "";
+    }
+
+    /** The other narrations filed under the same printed number as this row's parent. */
+    public static List<Narration> narrations(Context c, String parentId, int limit) {
+        List<Narration> out = new ArrayList<>();
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT h.id, h.ref_number, substr(COALESCE(NULLIF(h.matn_display,''), h.text),1,140) "
+                            + "FROM narration_group g JOIN hadiths h ON h.id = g.hadith_id "
+                            + "WHERE g.parent_id = ? ORDER BY h.ref_number, h.id LIMIT ?",
+                    new String[]{parentId, String.valueOf(limit)});
+            try {
+                while (cur.moveToNext()) {
+                    Narration n = new Narration();
+                    n.id = clean(cur.getString(0));
+                    n.number = cur.getInt(1);
+                    n.snippet = clean(cur.getString(2));
+                    if (!n.id.isEmpty()) out.add(n);
+                }
+            } finally {
+                cur.close();
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    /** The row this narration belongs under, or null when it stands on its own. */
+    public static Narration parentOf(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery(
+                    "SELECT g.parent_id, h.ref_number "
+                            + "FROM narration_group g JOIN hadiths h ON h.id = g.parent_id "
+                            + "WHERE g.hadith_id = ?",
+                    new String[]{hadithId});
+            try {
+                if (!cur.moveToNext()) return null;
+                Narration n = new Narration();
+                n.id = clean(cur.getString(0));
+                n.number = cur.getInt(1);
+                return n.id.isEmpty() ? null : n;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
 }

@@ -51,6 +51,8 @@ public class HadithDetailActivity extends BaseActivity {
     private HadithExtras.Sharh sharhFifthRow;
     private boolean sharhExpected;
     private List<HadithExtras.Parallel> parallels;
+    private List<HadithExtras.Narration> narrations;
+    private HadithExtras.Narration parentRow;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +87,10 @@ public class HadithDetailActivity extends BaseActivity {
         body.addView(hadithCard());
         Ui.spacer(this, 12);
         body.addView(infoCard());
+        if (parentRow != null) {
+            Ui.spacer(this, 12);
+            body.addView(narrationParentCard());
+        }
         if (takhrij != null) {
             Ui.spacer(this, 12);
             body.addView(takhrijCard());
@@ -110,6 +116,10 @@ public class HadithDetailActivity extends BaseActivity {
             if (sharhFifthRow != null && !sharhFifthRow.text.isEmpty()) {
                 Ui.spacer(this, 12);
                 body.addView(sharhFifthCard());
+            }
+            if (narrations != null && !narrations.isEmpty()) {
+                Ui.spacer(this, 12);
+                body.addView(narrationListCard());
             }
             if (sharhRow != null && extraHasContent(extra)) {
                 Ui.spacer(this, 12);
@@ -344,6 +354,8 @@ public class HadithDetailActivity extends BaseActivity {
             sharhFifthRow = HadithExtras.sharhExtra(this, hadith.id, "iyad");
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
+            narrations = HadithExtras.narrations(this, hadith.id, 40);
+            parentRow = HadithExtras.parentOf(this, hadith.id);
         } catch (Exception e) {
             takhrij = null;
             extra = null;
@@ -354,6 +366,8 @@ public class HadithDetailActivity extends BaseActivity {
             sharhFourthRow = null;
             sharhFifthRow = null;
             parallels = null;
+            narrations = null;
+            parentRow = null;
         }
     }
 
@@ -478,6 +492,54 @@ public class HadithDetailActivity extends BaseActivity {
     }
 
     /** الشرح الرابع — شرح ابن بطال, its own card and its own name. */
+    /** A narration that belongs under another row: say so, and make the parent one tap away. */
+    private View narrationParentCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.narr_this_is_child), R.drawable.ic_book_mono));
+        Ui.spacer(this, 8);
+        card.addView(body(getString(R.string.narr_child_note, String.valueOf(parentRow.number))));
+        Ui.spacer(this, 10);
+        TextView open = Ui.text(this, getString(R.string.narr_open_parent, String.valueOf(parentRow.number)),
+                13, R.color.brand_deep, true);
+        open.setGravity(Gravity.CENTER);
+        open.setBackground(Ui.goldFrame(this, R.color.surface, 14));
+        Ui.pad(open, this, 12, 8, 12, 8);
+        open.setOnClickListener(v -> {
+            Intent i = new Intent(this, HadithDetailActivity.class);
+            i.putExtra(EXTRA_ID, parentRow.id);
+            startActivity(i);
+        });
+        card.addView(open);
+        return card;
+    }
+
+    /** Every narration filed under the same printed number, so none of them is orphaned. */
+    private View narrationListCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.narr_others), R.drawable.ic_book_mono));
+        Ui.spacer(this, 6);
+        card.addView(Ui.caption(this, getString(R.string.narr_others_note)));
+        for (int k = 0; k < narrations.size(); k++) {
+            final HadithExtras.Narration n = narrations.get(k);
+            Ui.spacer(this, 10);
+            LinearLayout row = Ui.column(this);
+            row.setBackground(Ui.round(this, R.color.surface, 12));
+            Ui.pad(row, this, 12, 10, 12, 10);
+            TextView head = Ui.text(this, getString(R.string.narr_number, String.valueOf(n.number)),
+                    12, R.color.brand_deep, true);
+            row.addView(head);
+            Ui.spacer(this, 4);
+            row.addView(Ui.caption(this, n.snippet));
+            row.setOnClickListener(v -> {
+                Intent i = new Intent(this, HadithDetailActivity.class);
+                i.putExtra(EXTRA_ID, n.id);
+                startActivity(i);
+            });
+            card.addView(row);
+        }
+        return card;
+    }
+
     private View sharhFourthCard() {
         LinearLayout card = sourcedCard();
         card.addView(pillHeader(getString(R.string.sharh4), R.drawable.ic_book_mono));

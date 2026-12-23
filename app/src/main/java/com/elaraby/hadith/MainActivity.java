@@ -34,10 +34,13 @@ public class MainActivity extends BaseActivity {
             repo = null;
         }
         setScreen(build(), true);
-        askCityOnce();
+        boolean cityAsked = askCityOnce();
+        if (!cityAsked) askNotificationsOnce();
         // once a day at most, off the main thread, and silent unless there is a newer build:
         // a newer one gets a strip at the top of this screen, one tap from installing
         com.elaraby.hadith.net.Updater.autoCheck(this, this::showUpdateStrip);
+        // the same once-a-day check for the text itself: silent, and it applies on next launch
+        com.elaraby.hadith.data.ContentPack.autoCheck(getApplicationContext());
     }
 
     /**
@@ -45,10 +48,10 @@ public class MainActivity extends BaseActivity {
      * Riyadh must not be handed Cairo's times without being told. Skipping is allowed and
      * leaves the card saying القاهرة plainly, which is the city the times are computed for.
      */
-    private void askCityOnce() {
+    private boolean askCityOnce() {
         final android.content.SharedPreferences p =
                 getSharedPreferences("settings", MODE_PRIVATE);
-        if (p.getBoolean("city_asked", false)) return;
+        if (p.getBoolean("city_asked", false)) return false;
         new android.app.AlertDialog.Builder(this)
                 .setTitle(getString(R.string.city_ask_title))
                 .setMessage(getString(R.string.city_ask_body))
@@ -68,6 +71,22 @@ public class MainActivity extends BaseActivity {
                         p.edit().putBoolean("city_asked", true).apply())
                 .setCancelable(true)
                 .show();
+        return true;
+    }
+
+    /**
+     * Android 13 and later refuse every notification until the app asks, and a fresh install
+     * that only asks from inside Settings is an install that never notifies. One request, on
+     * first launch, after the city question has had its turn.
+     */
+    private void askNotificationsOnce() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences p = getSharedPreferences("settings", MODE_PRIVATE);
+        if (p.getBoolean("notif_asked", false)) return;
+        p.edit().putBoolean("notif_asked", true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 90);
     }
 
     @Override

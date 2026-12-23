@@ -98,7 +98,12 @@ public final class HadithRepository {
 
         // Narrator names need no index of their own: the body index carries the whole
         // isnad, so a name search is a wording search over text_plain.
-        out.addAll(bodySearch(norm, coll, limit, offset));
+        out.addAll(bodySearch(norm, coll, limit, offset, sort));
+        // The index does not always hold what the text holds: a word that only occurs with a
+        // prefix («النية», «النيات», «الشهادات») can come back empty from MATCH while the
+        // plain column has it. A search that says «لا توجد نتائج» about text it owns is worse
+        // than a slower search, so an empty index result falls back to the plain column.
+        if (out.isEmpty()) out.addAll(likeSearch(norm, coll, limit, offset, sort));
         if (out.size() < limit) addNew(out, bookSearch(norm, coll, limit), limit);
         sortHits(out, sort);
         return out;
@@ -140,20 +145,37 @@ public final class HadithRepository {
         try {
             Cursor c = content.rawQuery(sql, args(ftsExpr(norm), coll));
             try {
-                return c.moveToFirst() ? c.getInt(0) : 0;
+                int n = c.moveToFirst() ? c.getInt(0) : 0;
+                if (n > 0) return n;
             } finally {
                 c.close();
             }
-        } catch (Exception e) {
-            return bodySearch(norm, coll, 500, 0).size();
+        } catch (Exception ignored) {
         }
+        return likeSearch(norm, coll, 500, 0, SORT_RELEVANCE).size();
     }
 
     private List<Hit> bodySearch(String norm, String coll, int limit, int offset) {
+        return bodySearch(norm, coll, limit, offset, SORT_RELEVANCE);
+    }
+
+    /** Ordering happens in SQL, so it holds across pages and not only inside one. */
+    private static String orderFor(String sort, boolean indexed) {
+        if (SORT_NUMBER.equals(sort))
+            return " ORDER BY h.ref_number IS NULL, h.ref_number, h.coll, h.kitab_n, h.bab_n";
+        if (SORT_COLLECTION.equals(sort))
+            return " ORDER BY h.coll, h.ref_number IS NULL, h.ref_number, h.kitab_n, h.bab_n";
+        if (SORT_RECENT.equals(sort)) return " ORDER BY h.rowid DESC";
+        // «الأكثر صلة»: the index's own relevance score, best first
+        if (indexed) return " ORDER BY bm25(fts)";
+        return " ORDER BY h.coll, h.kitab_n, h.bab_n, h.ref_number IS NULL, h.ref_number";
+    }
+
+    private List<Hit> bodySearch(String norm, String coll, int limit, int offset, String sort) {
         if (ftsAvailable()) {
             String sql = "SELECT h.id, h.coll, h.ref_number AS number, h.abd_baqi, h.text, h.kitab_title, h.bab_title, h.narrators, COALESCE(NULLIF(h.matn_display,''), h.text) AS matn "
                     + ", h.rowid FROM fts JOIN hadiths h ON h.rowid = fts.rowid WHERE fts MATCH ?" + collClause(coll)
-                    + " ORDER BY h.coll, h.kitab_n, h.bab_n, h.ref_number IS NULL, h.ref_number LIMIT ? OFFSET ?";
+                    + orderFor(sort, true) + " LIMIT ? OFFSET ?";
             List<String> a = new ArrayList<>();
             a.add(ftsExpr(norm));
             if (coll != null) a.add(coll);
@@ -162,19 +184,30 @@ public final class HadithRepository {
             try {
                 return readHits(sql, a.toArray(new String[0]));
             } catch (Exception ignored) {
+                // a SQLite without bm25(): same query, fixed order
+                String plain = sql.replace(orderFor(sort, true), orderFor(sort, false));
+                try {
+                    return readHits(plain, a.toArray(new String[0]));
+                } catch (Exception ignored2) {
+                }
             }
         }
-        // Fallback for a device whose SQLite lacks FTS5: scan the normalised column.
+        return likeSearch(norm, coll, limit, offset, sort);
+    }
+
+    /** The plain-column search: slower, but it finds text the index missed. */
+    private List<Hit> likeSearch(String norm, String coll, int limit, int offset, String sort) {
         StringBuilder sql = new StringBuilder(
-                "SELECT id, coll, ref_number AS number, abd_baqi, text, kitab_title, bab_title, narrators, COALESCE(NULLIF(matn_display,''), text) AS matn FROM hadiths WHERE 1=1");
+                "SELECT h.id, h.coll, h.ref_number AS number, h.abd_baqi, h.text, h.kitab_title, h.bab_title, h.narrators, COALESCE(NULLIF(h.matn_display,''), h.text) AS matn, h.rowid FROM hadiths h WHERE 1=1");
         List<String> a = new ArrayList<>();
         for (String t : norm.split(" ")) {
             if (t.isEmpty()) continue;
-            sql.append(" AND text_plain LIKE ?");
+            sql.append(" AND h.text_plain LIKE ?");
             a.add("%" + t + "%");
         }
-        if (coll != null) { sql.append(" AND coll = ?"); a.add(coll); }
-        sql.append(" ORDER BY coll, kitab_n, bab_n, ref_number IS NULL, ref_number LIMIT ? OFFSET ?");
+        if (coll != null) { sql.append(" AND h.coll = ?"); a.add(coll); }
+        sql.append(orderFor(sort, false));
+        sql.append(" LIMIT ? OFFSET ?");
         a.add(String.valueOf(limit));
         a.add(String.valueOf(offset));
         return readHits(sql.toString(), a.toArray(new String[0]));

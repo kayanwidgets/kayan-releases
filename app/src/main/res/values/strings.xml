@@ -129,7 +129,7 @@
     <string name="notif_permission_denied">الإشعارات غير مسموح بها من النظام، فلن تظهر التذكيرات.</string>
     <string name="notification_channel">حديث اليوم</string>
     <string name="notification_channel_desc">إشعار يومي بحديث من الصحيحين</string>
-    <string name="privacy_body">التطبيق يعمل بالكامل على جهازك: لا حساب، ولا إنترنت، ولا يجمع أي بيانات ولا يرسلها إلى أي جهة. المفضلة وإعدادات الإشعارات محفوظة على هاتفك فقط.</string>
+    <string name="privacy_body">التطبيق يعمل على جهازك: لا حساب، ولا يجمع أي بيانات ولا يرسلها إلى أي جهة. المفضلة وإعدادات الإشعارات محفوظة على هاتفك فقط. الشيء الوحيد الذي يستخدم الإنترنت هو التحقق من وجود تحديث للتطبيق أو تصحيح للنصوص، ولا يُرسل في هذا التحقق أي شيء عنك.</string>
     <string name="attribution">بيانات الأحاديث من open-hadith-data (samt-qa) — https://github.com/samt-qa/open-hadith-data — رخصة البيانات CC BY 4.0. المتون والأسانيد نصوص تراثية ملك عام.</string>
     <string name="attribution_short">Hadith data: open-hadith-data by samt-qa — CC BY 4.0</string>
     <string name="search_results_title">نتائج البحث</string>

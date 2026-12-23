@@ -42,20 +42,41 @@ public final class ShareCard {
     }
 
     public static Bitmap build(Context c, Hadith h) {
-        Bitmap bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(bmp);
-
-        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setShader(new LinearGradient(0, 0, 0, H,
-                Color.parseColor("#3A2160"), Color.parseColor("#1B0F2E"), Shader.TileMode.CLAMP));
-        cv.drawRect(0, 0, W, H, bg);
-
         Typeface naskh = Ui.naskh(c);
         Typeface cairo = Ui.cairo(c);
         int gold = Color.parseColor("#E3C069");
         int goldDim = Color.parseColor("#B9924A");
         int cream = Color.parseColor("#FBF8F3");
         int muted = Color.parseColor("#C9BCE4");
+
+        // Measure before drawing. The card is a fixed 1080 wide and grows as tall as the
+        // matn needs, so a long hadith is never cut: 65 of them run past 1,000 characters
+        // and he shares these publicly, so a silent ellipsis is the one thing not allowed.
+        String body = h.text == null ? "" : h.text.trim();
+        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        text.setTypeface(naskh);
+        text.setTextAlign(Paint.Align.CENTER);
+        float maxW = (W - 64 - 64) - 140;
+        float size = 56;
+        List<String> lines;
+        while (true) {
+            text.setTextSize(size);
+            lines = wrap(text, body, maxW);
+            if (lines.size() * size * 1.42f <= 950f || size <= 38) break;
+            size -= 2;
+        }
+        float lh = size * 1.42f;
+        float l = 64, t = 220, r = W - 64;
+        float b = t + Math.max(1, lines.size()) * lh + 140;
+        int hh = Math.max(H, Math.round(b + 330));
+
+        Bitmap bmp = Bitmap.createBitmap(W, hh, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(bmp);
+
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setShader(new LinearGradient(0, 0, 0, hh,
+                Color.parseColor("#3A2160"), Color.parseColor("#1B0F2E"), Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, W, hh, bg);
 
         // app name plate
         Paint name = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -71,7 +92,6 @@ public final class ShareCard {
         cv.drawLine(W / 2f - 90, 168, W / 2f + 90, 168, rule);
 
         // the frame
-        float l = 64, t = 220, r = W - 64, b = 1170;
         Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
         frame.setStyle(Paint.Style.STROKE);
         frame.setStrokeWidth(4);
@@ -83,31 +103,8 @@ public final class ShareCard {
         hair.setColor(goldDim);
         cv.drawRoundRect(new RectF(l + 14, t + 14, r - 14, b - 14), 26, 26, hair);
 
-        // the matn, exactly as the source holds it, shrinking to fit the frame
-        String body = h.text == null ? "" : h.text.trim();
-        float maxW = (r - l) - 140;
-        float maxH = (b - t) - 140;
-        float size = 56;
-        List<String> lines = new ArrayList<>();
-        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
-        text.setTypeface(naskh);
+        // the matn, exactly as the source holds it
         text.setColor(cream);
-        text.setTextAlign(Paint.Align.CENTER);
-        while (size >= 22) {
-            text.setTextSize(size);
-            lines = wrap(text, body, maxW);
-            if (lines.size() * size * 1.42f <= maxH) break;
-            size -= 2;
-        }
-        float lh = size * 1.42f;
-        // A long hadith can still overflow at the smallest size: cut at the frame and
-        // say so with an ellipsis, rather than drawing words over the source line.
-        int fit = Math.max(1, (int) (maxH / lh));
-        if (lines.size() > fit) {
-            lines = new ArrayList<>(lines.subList(0, fit));
-            String last = lines.get(lines.size() - 1);
-            lines.set(lines.size() - 1, last + "…");
-        }
         float y = (t + b) / 2f - (lines.size() * lh) / 2f + size;
         for (String line : lines) {
             cv.drawText(line, W / 2f, y, text);
@@ -141,7 +138,7 @@ public final class ShareCard {
         foot.setColor(muted);
         foot.setTextAlign(Paint.Align.CENTER);
         cv.drawText(c.getString(R.string.app_name) + " · " + c.getString(R.string.share_footer),
-                W / 2f, H - 60, foot);
+                W / 2f, hh - 60, foot);
 
         return bmp;
     }

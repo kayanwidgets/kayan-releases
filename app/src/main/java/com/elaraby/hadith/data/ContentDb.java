@@ -45,6 +45,10 @@ public final class ContentDb {
         if (parent != null && !parent.exists()) parent.mkdirs();
         if (!hasBundledData(ctx)) return;
 
+        // a content pack that is newer than this APK's asset wins: it is the only way a text
+        // correction reaches him without a new build, so an APK update must not undo it
+        if (ContentPack.packInstalled(ctx)) return;
+
         long assetSize = assetLength(ctx);
         String wanted = CONTENT_VERSION + ":" + assetSize;
         File stamp = new File(target.getPath() + ".stamp");

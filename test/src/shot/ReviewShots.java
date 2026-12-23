@@ -194,9 +194,15 @@ public abstract class ReviewShots {
         d.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:1");
         shot(launch(HadithDetailActivity.class, d, ThemeManager.LIGHT), "R" + tag + "-detail-L");
         shot(launch(HadithDetailActivity.class, d, ThemeManager.DARK), "R" + tag + "-detail-D");
+        // a hadith whose text is spliced with the vowelized matn (Dar al-Ta'sil)
+        Intent tk = new Intent(app, HadithDetailActivity.class);
+        tk.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:518");
+        shot(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L");
+        shot(launch(HadithDetailActivity.class, tk, ThemeManager.DARK), "R" + tag + "-detail-tashkeel-D");
+        shotBottom(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L-bottom");
+        write(launch(HadithDetailActivity.class, tk, ThemeManager.LIGHT), "R" + tag + "-detail-tashkeel-L-mid", 1150);
         Intent rich = new Intent(app, HadithDetailActivity.class);
-        rich.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:3902");
-        shot(launch(HadithDetailActivity.class, rich, ThemeManager.LIGHT), "R" + tag + "-detail-rich-L");
+        rich.putExtra(HadithDetailActivity.EXTRA_ID, "bukhari:3902");        shot(launch(HadithDetailActivity.class, rich, ThemeManager.LIGHT), "R" + tag + "-detail-rich-L");
         shot(launch(HadithDetailActivity.class, rich, ThemeManager.DARK), "R" + tag + "-detail-rich-D");
         shotBottom(launch(HadithDetailActivity.class, rich, ThemeManager.LIGHT), "R" + tag + "-detail-rich-L-bottom");
 

@@ -108,6 +108,25 @@ public final class HadithExtras {
         }
     }
 
+    /**
+     * سبب ورود الحديث — from «البيان والتعريف» لابن حمزة, imported only where the entry's
+     * own hadith text matched this row. Absent means it stayed out.
+     */
+    public static String asbab(Context c, String hadithId) {
+        try {
+            SQLiteDatabase db = ContentDb.open(c);
+            Cursor cur = db.rawQuery("SELECT text FROM asbab WHERE hadith_id = ?",
+                    new String[]{hadithId});
+            try {
+                return cur.moveToNext() ? (cur.getString(0) == null ? "" : cur.getString(0)) : null;
+            } finally {
+                cur.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public static boolean hasSharh(Context c, String coll) {
         if (!"bukhari".equals(coll) && !"muslim".equals(coll)) return false;
         try {

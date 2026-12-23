@@ -305,6 +305,11 @@ function loadTakhrij() {
   if (!TAKHRIJ) TAKHRIJ = fetch('data/takhrij.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return TAKHRIJ;
 }
+var ASBAB = null;
+function loadAsbab() {
+  if (!ASBAB) ASBAB = fetch('data/asbab.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  return ASBAB;
+}
 var SHARH2 = null;
 function loadSharh2() {
   if (!SHARH2) SHARH2 = fetch('data/sharh2_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
@@ -409,7 +414,7 @@ async function hadith(id) {
       '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الباب</div><div class="iv">' + esc(na(h.bt)) + '</div></div></div>' +
       (chain ? '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الإسناد</div><div class="iv isnad">' + esc(chain) + '</div></div></div>' : '') +
     '</div>' +
-    sharhHtml + '<div id="sharh2"></div><div id="extra"></div></div>' +
+    sharhHtml + '<div id="sharh2"></div><div id="asbab"></div><div id="extra"></div></div>' +
     '<div class="fabbar"><button class="bigbtn' + (isFav ? ' ghost' : '') + '" id="fav">' + (isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') + '</button>' +
     '<div class="two"><button class="bigbtn ghost" id="copy">نسخ الحديث</button><button class="bigbtn ghost" id="share">مشاركة</button></div></div>';
 
@@ -424,6 +429,13 @@ async function hadith(id) {
         '<div class="tsrc">نصّ الطبعة كما ورد في المكتبة الشاملة، وترقيمها موافق للمطبوع</div></div>';
     });
   }
+  loadAsbab().then(function (a) {
+    var el = document.getElementById('asbab');
+    if (!el || !a || !a[id]) return;
+    el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">سبب ورود الحديث</div>' +
+      '<div class="sharh">' + esc(a[id]) + '</div>' +
+      '<div class="meta-line" style="text-align:right;margin-top:10rem">البيان والتعريف في أسباب ورود الحديث الشريف — ابن حمزة الحسيني</div></div>';
+  });
   loadTakhrij().then(function (t) {
     var el = document.getElementById('extra');
     if (el && t[id]) el.insertAdjacentHTML('beforeend', takhrijCard(t[id]));

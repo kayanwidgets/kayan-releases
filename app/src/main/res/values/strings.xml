@@ -56,6 +56,8 @@
     <string name="city_ask_pick">اختر المدينة</string>
     <string name="city_ask_here">استخدم موقعي</string>
     <string name="city_ask_skip">تجاوز</string>
+    <string name="asbab">سبب ورود الحديث</string>
+    <string name="asbab_credit">البيان والتعريف في أسباب ورود الحديث الشريف — ابن حمزة الحسيني</string>
     <string name="exact_alarm_title">السماح بالتنبيهات في وقتها</string>
     <string name="exact_alarm_hint">أندرويد يؤخّر التنبيه إن لم تُمنح هذه الصلاحية. اضغط لفتح الإعداد ومنحها</string>
     <string name="sharh2">الشرح الثاني</string>

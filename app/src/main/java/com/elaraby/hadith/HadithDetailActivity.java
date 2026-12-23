@@ -45,6 +45,7 @@ public class HadithDetailActivity extends BaseActivity {
     private HadithExtras.Extra extra;
     private HadithExtras.Sharh sharhRow;
     private HadithExtras.Sharh sharhExtraRow;
+    private String asbabText;
     private boolean sharhExpected;
     private List<HadithExtras.Parallel> parallels;
 
@@ -102,6 +103,10 @@ public class HadithDetailActivity extends BaseActivity {
         } else if (extra != null) {
             Ui.spacer(this, 12);
             body.addView(sharhCard(getString(R.string.sharh)));
+        }
+        if (asbabText != null && !asbabText.isEmpty()) {
+            Ui.spacer(this, 12);
+            body.addView(asbabCard());
         }
         if (extra != null && !extra.benefits.isEmpty()) {
             Ui.spacer(this, 12);
@@ -318,6 +323,7 @@ public class HadithDetailActivity extends BaseActivity {
             extra = HadithExtras.extra(this, hadith.id);
             sharhRow = HadithExtras.sharh(this, hadith.id);
             sharhExtraRow = HadithExtras.sharhExtra(this, hadith.id);
+            asbabText = HadithExtras.asbab(this, hadith.id);
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
         } catch (Exception e) {
@@ -325,6 +331,7 @@ public class HadithDetailActivity extends BaseActivity {
             extra = null;
             sharhRow = null;
             sharhExtraRow = null;
+            asbabText = null;
             parallels = null;
         }
     }
@@ -422,6 +429,17 @@ public class HadithDetailActivity extends BaseActivity {
         card.addView(Ui.caption(this, getString(R.string.sharh_credit_umdat)));
         Ui.spacer(this, 4);
         card.addView(Ui.caption(this, getString(R.string.sharh2_edition)));
+        return card;
+    }
+
+    /** سبب ورود الحديث: the book's own words, with the book and the page under them. */
+    private View asbabCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.asbab), R.drawable.ic_book_mono));
+        Ui.spacer(this, 10);
+        card.addView(body(asbabText));
+        Ui.spacer(this, 12);
+        card.addView(Ui.caption(this, getString(R.string.asbab_credit)));
         return card;
     }
 

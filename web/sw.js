@@ -83,7 +83,7 @@ const SHELL = [
 /* بيانات الكتب ~٦٨ ميجابايت: تُخزَّن بعد تركيب الـSW، وفشلها لا يمنع التثبيت */
 const DATA = [
   './data/bukhari.json', './data/muslim.json', './data/sharh_bukhari.json',
-  './data/sharh_muslim.json', './data/sharh2_bukhari.json', './data/kitabs.json',
+  './data/sharh_muslim.json', './data/sharh2_bukhari.json', './data/asbab.json', './data/kitabs.json',
   './data/takhrij.json', './data/extras.json', './data/cities.json'
 ];
 self.addEventListener('install', e => {

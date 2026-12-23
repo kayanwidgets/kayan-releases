@@ -50,7 +50,9 @@ public class AdhkarDataTest {
         want.put("dhikr-133", 3);
         want.put("dhikr-151", 3);
         want.put("dhikr-171", 7);
-        want.put("dhikr-091", 3);   // count buried in the text
+        want.put("dhikr-089", 3);   // the three Quls are read together three times
+        want.put("dhikr-090", 3);
+        want.put("dhikr-091", 3);   // count buried in the text, and read together
         want.put("dhikr-117", 3);   // count buried in the text
         want.put("dhikr-075", 1);   // bracket repeats one clause, so the record counts once
         int withCount = 0, withTarget = 0;

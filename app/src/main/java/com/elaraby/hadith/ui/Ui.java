@@ -16,10 +16,30 @@ import com.elaraby.hadith.R;
 /** Small view kit: spacing, type, rounded surfaces, icons. */
 public final class Ui {
 
+    /** His dome band, drawn at the foot of the page as his mockup has it. */
+    public static android.widget.ImageView domeBand(Context c) {
+        android.widget.ImageView v = new android.widget.ImageView(c);
+        v.setImageResource(R.drawable.adhkar_dome_band);
+        v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 76)));
+        return v;
+    }
+
     /**
      * The page ground with his dome band along the bottom edge, cut from his mockup: the same
      * violet silhouette in both themes, so the page reads as his and not as a flat fill.
      */
+    /** his panorama band at the foot of the page, at the height his drawing gives it */
+    public static android.widget.ImageView domeBand(Context c, int res, float hDp) {
+        android.widget.ImageView v = new android.widget.ImageView(c);
+        v.setImageResource(res);
+        v.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, dp(c, hDp)));
+        return v;
+    }
+
     public static android.graphics.drawable.Drawable pageWithBand(Context c) {
         android.graphics.drawable.Drawable ground =
                 new android.graphics.drawable.ColorDrawable(color(c, R.color.bg));

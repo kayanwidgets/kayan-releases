@@ -1,6 +1,7 @@
 package com.elaraby.hadith;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -13,267 +14,252 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.elaraby.hadith.data.Adhkar;
-import com.elaraby.hadith.tasbih.Digits;
-import com.elaraby.hadith.ui.BaseActivity;
-import com.elaraby.hadith.ui.CircleImage;
-import com.elaraby.hadith.ui.Ornaments;
 import com.elaraby.hadith.ui.Ui;
+import com.elaraby.hadith.ui.BaseActivity;
+
 
 /**
- * شاشة الأذكار, to the owner's mockup: the night photo, the arch panel carrying the name, the
- * four filter chips, one card per set with a round photo, and the المفضلة button at the foot.
- * The counts are the dataset's, printed inside his own «( ٢٧ ذكرا )» pill.
+ * مكتبة الأذكار — his new library screen: the night arch at the top, the title under it, the
+ * search field, the six tiles in his checkerboard of purple and cream, then أذكار اليوم and the
+ * mosque band along the foot.
+ *
+ * Every picture here is cut from the sheets and the design he sent. Nothing is drawn by hand:
+ * the tiles carry his illustrations, the arch is his own night scene with the cream outside it
+ * keyed to transparency, and the band is his panorama from the second screen of his drawing.
  */
 public class AdhkarActivity extends BaseActivity {
 
-    private static final String[] CARD_TITLES = {"أذكار الصباح", "أذكار المساء",
-            "أذكار متنوعة", "أذكار النوم"};
-    private static final String[] CARD_SUBS = {"للبداية الطيبة والنشاط", "للسكينة والطمأنينة",
-            "لكل وقت وحين", "لنوم هادئ وراحة كبيرة"};
-    private static final int[] CARD_THUMBS = {R.drawable.adhkar_thumb_sunrise,
-            R.drawable.adhkar_thumb_mosque, R.drawable.adhkar_thumb_beads,
-            R.drawable.adhkar_thumb_bed};
+    private static final String[] TILE_LABELS = {
+            "أذكار المساء", "أذكار الصباح", "أذكار النوم",
+            "أذكار بعد الصلاة", "أذكار الدعاء", "أذكار متنوعة"};
 
-    private int chip = 0;
+    private static final int[] TILE_ART = {
+            R.drawable.adhkar_tile_moon, R.drawable.adhkar_tile_sun, R.drawable.adhkar_tile_bed,
+            R.drawable.adhkar_tile_mosque, R.drawable.adhkar_tile_hands,
+            R.drawable.adhkar_tile_beads};
 
-    @Override
-    protected boolean wantsDomeBand() { return true; }
+    /** his checkerboard: purple, cream / cream, purple / purple, cream */
+    private static final boolean[] TILE_PURPLE = {true, false, false, true, true, false};
+
+    /** the book keeps one chapter for morning and evening together: 27 */
+    private static final int CH_SABAH_MASAA = 27;
+    private static final int CH_SLEEP = 28;
+    private static final int CH_AFTER_PRAYER = 25;
+
+    private int today = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Adhkar.load(this);
-        if (savedInstanceState != null) chip = savedInstanceState.getInt("chip", 0);
+        if (savedInstanceState != null) today = savedInstanceState.getInt("today", 1);
         setScreen(build(), false);
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putInt("chip", chip);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        setScreen(build(), false);
-    }
-
-    private int countFor(int card) {
-        if (card == 0 || card == 1) {
-            Adhkar.Chapter ch = Adhkar.chapter(27);
-            return ch == null ? 0 : ch.dhikrCount();
-        }
-        if (card == 3) {
-            int n = 0;
-            for (Adhkar.Chapter ch : Adhkar.chapters()) {
-                if (Adhkar.T_SLEEP.equals(Adhkar.themeOf(ch.num))) n += ch.dhikrCount();
-            }
-            return n;
-        }
-        Adhkar.Chapter ch = Adhkar.chapter(27);
-        return Adhkar.dhikrCount() - (ch == null ? 0 : ch.dhikrCount());
+        out.putInt("today", today);
     }
 
     private View build() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Ui.color(this, R.color.bg));
-        LinearLayout page = Ui.column(this);
-        page.setPadding(0, 0, 0, 0);
+        scroll.setBackgroundColor(Color.TRANSPARENT);
 
-        page.addView(hero());
-        page.addView(ruleStrip());
+        LinearLayout page = Ui.column(this);
+        page.addView(header());
 
         LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 14, 10, 14, 20);
-        body.addView(chips());
+        Ui.pad(body, this, 16, 2, 16, 0);
+        body.addView(searchField());
+        Ui.spacer(this, 16);
+        body.addView(grid());
         Ui.spacer(this, 14);
-        for (int i = 0; i < CARD_TITLES.length; i++) {
-            if (visible(i)) {
-                body.addView(card(i));
-                Ui.spacer(this, 12);
-            }
-        }
-        Ui.spacer(this, 4);
-        body.addView(favouritesButton());
+        body.addView(todayStrip());
+        Ui.spacer(this, 6);
         page.addView(body);
+
+        page.addView(Ui.domeBand(this, R.drawable.adhkar_band_new, 92));
         scroll.addView(page);
         return scroll;
     }
 
-    private boolean visible(int card) {
-        if (chip == 0 || chip == 3) return true;
-        return card == chip - 1;
-    }
+    /** his arch, his title, and the line under it */
+    private View header() {
+        LinearLayout head = Ui.column(this);
+        head.setGravity(Gravity.CENTER_HORIZONTAL);
 
-    private View hero() {
-        FrameLayout frame = new FrameLayout(this);
-        ImageView art = new ImageView(this);
-        art.setImageResource(R.drawable.adhkar_hero);
-        art.setScaleType(ImageView.ScaleType.FIT_XY);
+        ImageView arch = new ImageView(this);
+        arch.setImageResource(R.drawable.adhkar_arch_header);
+        arch.setScaleType(ImageView.ScaleType.FIT_XY);
+        arch.setAdjustViewBounds(false);
         int w = getResources().getDisplayMetrics().widthPixels;
-        int h = Math.round(w * 1030f / 1024f);
-        frame.addView(art, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, h));
+        head.addView(arch, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(w * 315f / 523f)));
 
-        frame.addView(floatingIcon(R.drawable.ic_back, 180f, v -> finish()), atTop(false));
-        frame.addView(floatingIcon(R.drawable.i3_settings, 0f,
-                v -> startActivity(new Intent(this, SettingsActivity.class))), atTop(true));
-        return frame;
+        TextView title = Ui.text(this, "مكتبة الأذكار", 30, R.color.header_title, true);
+        title.setTypeface(Ui.naskh(this));
+        title.setGravity(Gravity.CENTER);
+        Ui.margin(title, this, 0, 6, 0, 0);
+        head.addView(title);
+
+        TextView sub = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 15, R.color.brand_light, false);
+        sub.setTypeface(Ui.naskh(this));
+        sub.setGravity(Gravity.CENTER);
+        Ui.margin(sub, this, 0, 2, 0, 6);
+        head.addView(sub);
+        return head;
     }
 
-    private FrameLayout.LayoutParams atTop(boolean end) {
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44));
-        p.gravity = Gravity.TOP | (end ? Gravity.END : Gravity.START);
-        p.setMarginStart(Ui.dp(this, 10));
-        p.setMarginEnd(Ui.dp(this, 10));
-        p.topMargin = Ui.dp(this, 10);
-        return p;
-    }
+    /** his white rounded field, the glass on the right in Arabic */
+    private View searchField() {
+        LinearLayout field = Ui.row(this);
+        field.setGravity(Gravity.CENTER_VERTICAL);
+        field.setBackground(Ui.stroked(this, R.color.surface, 26, R.color.gold_edge, 1));
+        Ui.pad(field, this, 16, 13, 16, 13);
 
-    private View floatingIcon(int icon, float rotation, View.OnClickListener click) {
-        FrameLayout box = new FrameLayout(this);
-        box.setBackground(Ui.round(this, R.color.brand, 999));
-        box.setAlpha(0.92f);
-        ImageView iv = Ui.icon(this, icon, 20);
-        if (rotation != 0f) iv.setRotation(rotation);
-        if (icon == R.drawable.ic_back) iv.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
-        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20));
-        ip.gravity = Gravity.CENTER;
-        box.addView(iv, ip);
-        box.setOnClickListener(click);
-        return box;
-    }
+        ImageView glass = Ui.icon(this, R.drawable.i3_search, 21);
+        field.addView(glass);
 
-    private View ruleStrip() {
-        View v = new View(this);
-        v.setBackground(new Ornaments.Rule(Ui.color(this, R.color.gold)));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 16));
-        p.leftMargin = Ui.dp(this, 60);
-        p.rightMargin = Ui.dp(this, 60);
-        v.setLayoutParams(p);
-        return v;
-    }
-
-    private View chips() {
-        LinearLayout row = Ui.row(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        String[] names = {"الكل", "الصباح", "المساء", "متنوعة"};
-        int[] icons = {R.drawable.adhkar_chip_star, R.drawable.adhkar_chip_sun,
-                R.drawable.adhkar_chip_moon, R.drawable.adhkar_chip_star};
-        for (int i = 0; i < names.length; i++) {
-            final int which = i;
-            boolean on = chip == i;
-            LinearLayout pill = Ui.row(this);
-            pill.setGravity(Gravity.CENTER);
-            pill.setBackground(on ? Ui.round(this, R.color.brand, 22)
-                    : Ui.stroked(this, R.color.surface, 22, R.color.gold_edge, 1));
-            Ui.pad(pill, this, 6, 8, 6, 8);
-            ImageView ic = Ui.icon(this, icons[i], 15);
-            pill.addView(ic);
-            TextView t = Ui.text(this, names[i], 12.5f,
-                    on ? R.color.on_brand : R.color.text_primary, on);
-            Ui.margin(t, this, 5, 0, 0, 0);
-            pill.addView(t);
-            pill.setOnClickListener(v -> {
-                chip = which;
-                setScreen(build(), false);
-            });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) p.setMarginStart(Ui.dp(this, 6));
-            row.addView(pill, p);
-        }
-        return row;
-    }
-
-    /**
-     * His card, read right to left: the round chevron at the right edge, then the title, the
-     * subtitle and the count pill, and the wide rounded thumbnail at the left edge.
-     */
-    private View card(final int which) {
-        LinearLayout card = Ui.row(this);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(Ui.stroked(this, R.color.surface, 20, R.color.gold_edge, 1));
-        card.setElevation(Ui.dp(this, 2));
-        Ui.pad(card, this, 12, 12, 12, 12);
-
-        FrameLayout go = new FrameLayout(this);
-        go.setBackground(Ui.round(this, R.color.brand, 999));
-        ImageView chev = Ui.icon(this, R.drawable.ic_back, 16);
-        chev.setRotation(180f);
-        chev.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
-        FrameLayout.LayoutParams chp = new FrameLayout.LayoutParams(Ui.dp(this, 16), Ui.dp(this, 16));
-        chp.gravity = Gravity.CENTER;
-        go.addView(chev, chp);
-        card.addView(go, new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
-
-        LinearLayout col = Ui.column(this);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0,
+        TextView hint = Ui.text(this, "ابحث عن ذكر ...", 15, R.color.text_muted, false);
+        hint.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cp.setMarginStart(Ui.dp(this, 12));
-        card.addView(col, cp);
+        hp.setMarginStart(Ui.dp(this, 10));
+        field.addView(hint, hp);
 
-        col.addView(Ui.text(this, CARD_TITLES[which], 15, R.color.text_primary, true));
-        TextView sub = Ui.text(this, CARD_SUBS[which], 11.5f, R.color.text_muted, false);
-        Ui.margin(sub, this, 0, 2, 0, 0);
-        col.addView(sub);
+        field.setOnClickListener(v -> {
+            Intent i = new Intent(this, AdhkarChaptersActivity.class);
+            i.putExtra(AdhkarChaptersActivity.EXTRA_SEARCH, true);
+            startActivity(i);
+        });
+        return field;
+    }
 
-        TextView pill = Ui.text(this, "( " + Digits.ar(countFor(which)) + " ذكرا )", 11.5f,
-                R.color.gold, true);
-        pill.setGravity(Gravity.CENTER);
-        pill.setBackground(Ui.stroked(this, R.color.surface_alt, 12, R.color.gold_edge, 1));
-        pill.setPadding(Ui.dp(this, 10), Ui.dp(this, 3), Ui.dp(this, 10), Ui.dp(this, 3));
-        LinearLayout.LayoutParams plp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.topMargin = Ui.dp(this, 6);
-        col.addView(pill, plp);
+    /** two columns of three, in the order his drawing has them */
+    private View grid() {
+        LinearLayout grid = Ui.column(this);
+        for (int r = 0; r < 3; r++) {
+            LinearLayout row = Ui.row(this);
+            row.setGravity(Gravity.CENTER);
+            for (int c = 0; c < 2; c++) {
+                final int which = r * 2 + c;
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        0, Ui.dp(this, 104), 1f);
+                int gap = Ui.dp(this, 6);
+                lp.setMargins(gap, gap, gap, gap);
+                row.addView(tile(which), lp);
+            }
+            grid.addView(row);
+        }
+        return grid;
+    }
 
-        FrameLayout thumb = new FrameLayout(this);
-        // His illustration originals, cut from the flat black sheet at native resolution and
-        // pre-composited into his 300x118 wide rounded shape. No upscale, nothing redrawn.
-        thumb.setBackground(Ui.stroked(this, R.color.surface_alt, 14, R.color.gold_edge, 1));
-        ImageView photo = new ImageView(this);
-        photo.setImageResource(CARD_THUMBS[which]);
-        photo.setScaleType(ImageView.ScaleType.FIT_XY);
-        FrameLayout.LayoutParams ph = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        ph.setMargins(Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2), Ui.dp(this, 2));
-        thumb.addView(photo, ph);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 48));
-        tp.setMarginStart(Ui.dp(this, 10));
-        card.addView(thumb, tp);
+    private View tile(final int which) {
+        LinearLayout tile = Ui.column(this);
+        tile.setGravity(Gravity.CENTER);
+        if (TILE_PURPLE[which]) {
+            tile.setBackground(Ui.gradient(this, R.color.brand, R.color.brand_light, 18, true));
+        } else {
+            tile.setBackground(Ui.stroked(this, R.color.surface, 18, R.color.gold_edge, 1));
+        }
+        Ui.pad(tile, this, 8, 8, 8, 8);
 
-        card.setOnClickListener(v -> open(which));
-        return card;
+        ImageView art = new ImageView(this);
+        art.setImageResource(TILE_ART[which]);
+        art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        tile.addView(art, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        TextView label = Ui.text(this, TILE_LABELS[which], 14,
+                TILE_PURPLE[which] ? R.color.on_brand : R.color.brand, true);
+        label.setGravity(Gravity.CENTER);
+        label.setTypeface(Ui.naskh(this));
+        Ui.margin(label, this, 0, 2, 0, 2);
+        tile.addView(label);
+
+        tile.setOnClickListener(v -> open(which));
+        return tile;
     }
 
     private void open(int which) {
-        Intent i = new Intent(this, AdhkarChapterActivity.class);
-        if (which == 2) {
-            i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 1);      // متنوعة: the whole book
-        } else if (which == 3) {
-            i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 28);     // النوم
-        } else {
-            i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);     // the book's one chapter
-            i.putExtra(AdhkarChapterActivity.EXTRA_TITLE, CARD_TITLES[which]);
+        switch (which) {
+            case 0: chapter(CH_SABAH_MASAA, "أذكار المساء"); break;
+            case 1: chapter(CH_SABAH_MASAA, "أذكار الصباح"); break;
+            case 2: chapter(CH_SLEEP, "أذكار النوم"); break;
+            case 3: chapter(CH_AFTER_PRAYER, "أذكار بعد الصلاة"); break;
+            case 4: list(true); break;
+            default: list(false); break;
         }
+    }
+
+    private void chapter(int num, String title) {
+        Adhkar.Chapter ch = Adhkar.chapter(num);
+        if (ch == null || ch.items.isEmpty()) return;
+        Intent i = new Intent(this, AdhkarChapterActivity.class);
+        i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, num);
+        i.putExtra(AdhkarChapterActivity.EXTRA_TITLE, title);
         startActivity(i);
     }
 
-    private View favouritesButton() {
-        LinearLayout btn = Ui.row(this);
-        btn.setGravity(Gravity.CENTER);
-        btn.setBackground(Ui.stroked(this, R.color.brand, 26, R.color.gold, 1));
-        btn.setElevation(Ui.dp(this, 3));
-        Ui.pad(btn, this, 16, 13, 16, 13);
-        btn.addView(Ui.icon(this, R.drawable.i3_star, 20));
-        TextView t = Ui.text(this, "المفضلة", 15, R.color.on_brand, true);
-        Ui.margin(t, this, 8, 0, 0, 0);
-        btn.addView(t);
-        btn.setOnClickListener(v -> startActivity(new Intent(this, FavouritesActivity.class)));
-        return btn;
+    /** his دعاء tile narrows the chapter list to the book's supplication chapters */
+    private void list(boolean duasOnly) {
+        Intent i = new Intent(this, AdhkarChaptersActivity.class);
+        i.putExtra(AdhkarChaptersActivity.EXTRA_DUAS, duasOnly);
+        startActivity(i);
+    }
+
+    /** أذكار اليوم: his strip, with the arrows moving through the day's sections */
+    private View todayStrip() {
+        LinearLayout strip = Ui.row(this);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        strip.setBackground(Ui.stroked(this, R.color.surface, 20, R.color.gold_edge, 1));
+        Ui.pad(strip, this, 10, 8, 10, 8);
+
+        ImageView prev = arrow(R.drawable.ic_back);
+        prev.setOnClickListener(v -> cycle(-1));
+        strip.addView(prev);
+
+        LinearLayout words = Ui.column(this);
+        words.setGravity(Gravity.CENTER);
+        TextView t = Ui.text(this, "أذكار اليوم", 15, R.color.brand, true);
+        t.setTypeface(Ui.naskh(this));
+        t.setGravity(Gravity.CENTER);
+        words.addView(t);
+        TextView s = Ui.text(this, subtitle(), 11.5f, R.color.text_muted, false);
+        s.setTypeface(Ui.naskh(this));
+        s.setGravity(Gravity.CENTER);
+        words.addView(s);
+        strip.addView(words, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageView next = arrow(R.drawable.ic_back);
+        next.setRotation(180f);
+        next.setOnClickListener(v -> cycle(1));
+        strip.addView(next);
+
+        strip.setOnClickListener(v -> open(today));
+        return strip;
+    }
+
+    private String subtitle() {
+        return "معنا نعيش مع ذكر الله · " + TILE_LABELS[today];
+    }
+
+    private void cycle(int step) {
+        today = (today + step + TILE_LABELS.length) % TILE_LABELS.length;
+        setScreen(build(), false);
+    }
+
+    private ImageView arrow(int icon) {
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setColorFilter(Ui.color(this, R.color.on_brand), PorterDuff.Mode.SRC_IN);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9));
+        iv.setBackground(Ui.round(this, R.color.brand, 999));
+        iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
+        return iv;
     }
 }

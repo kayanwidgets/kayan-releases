@@ -45,6 +45,14 @@ public class RingView extends View {
     private String bigText;
     private String subText;
 
+    /** his adhkar ring: a gold track and a purple arc instead of the wird's grey and gold */
+    public void setPalette(int trackRes, int arcRes) {
+        track.setColor(Ui.color(getContext(), trackRes));
+        arc.setShader(null);
+        arc.setColor(Ui.color(getContext(), arcRes));
+        invalidate();
+    }
+
     /** for records the book gives no count: the ring says the word, not an invented target */
     public void setCustom(String big, String sub) {
         bigText = big;

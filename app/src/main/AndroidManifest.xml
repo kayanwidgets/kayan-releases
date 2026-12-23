@@ -58,6 +58,7 @@
         <activity android:name=".BooksActivity" android:exported="false" />
         <activity android:name=".ChaptersActivity" android:exported="false" />
         <activity android:name=".AdhkarActivity" android:exported="false" />
+        <activity android:name=".AdhkarChaptersActivity" android:exported="false" />
         <activity android:name=".AdhkarChapterActivity" android:exported="false" />
         <activity android:name=".HadithListActivity" android:exported="false" />
         <activity android:name=".WirdActivity" android:exported="false" />

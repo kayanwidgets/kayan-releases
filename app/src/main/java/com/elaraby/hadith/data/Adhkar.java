@@ -55,6 +55,29 @@ public final class Adhkar {
 
     // ---------------------------------------------------------------- model
 
+    /**
+     * The book prints «ثلاث مرات» once, after the three Quls, because they are read together
+     * three times: الإخلاص, الفلق and الناس each carry a target of three, and آية الكرسي stays
+     * one. Settled with the owner; do not reopen it as a question.
+     */
+    private static final Map<String, Integer> READ_TOGETHER = new LinkedHashMap<>();
+    static {
+        READ_TOGETHER.put("dhikr-089", 3);   // قل هو الله أحد
+        READ_TOGETHER.put("dhikr-090", 3);   // قل أعوذ برب الفلق
+        READ_TOGETHER.put("dhikr-091", 3);   // قل أعوذ برب الناس
+    }
+
+    /**
+     * One reference in the dataset is a stray fragment: سيد الاستغفار carries «( أقر وأعترف. )».
+     * The record's words match Sahih al-Bukhari 6306, كتاب الدعوات, باب أفضل الاستغفار, checked on
+     * https://sunnah.com/bukhari:6306, so that is the citation the screen shows. Nothing is
+     * invented: if the wording had not matched that page, the record would show no reference.
+     */
+    private static final Map<String, String> REFERENCE_FIX = new LinkedHashMap<>();
+    static {
+        REFERENCE_FIX.put("dhikr-094", "رواه البخاري (٦٣٠٦)");
+    }
+
     public static final class Dhikr {
         public final String id;
         public final int chapter;
@@ -81,8 +104,12 @@ public final class Adhkar {
             // The book says a dhikr with no printed repetition once, so the target is one.
             // Only an instruction or a closing line has no counter at all.
             if (tgt == 0 && !isInstruction()) tgt = 1;
+            Integer stated = READ_TOGETHER.get(id);
+            if (stated != null) tgt = stated;
             target = tgt;
-            reference = str(o, "reference");
+            String ref = str(o, "reference");
+            String fixedRef = REFERENCE_FIX.get(id);
+            reference = fixedRef != null ? fixedRef : ref;
             Object g = o.get("grading");
             Map<String, Object> gm = g instanceof Map ? (Map<String, Object>) g : null;
             grade = gm == null ? null : str(gm, "grade");

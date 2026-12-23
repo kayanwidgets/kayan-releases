@@ -78,6 +78,7 @@ public class AdhkarShots extends ReviewShots {
             render(launch(AdhkarActivity.class, null, mode), "ADHKAR-" + tag + "-cats-top", -1);
             render(launch(AdhkarActivity.class, null, mode), "ADHKAR-" + tag + "-cats-mid", 900);
             render(launch(AdhkarActivity.class, null, mode), "ADHKAR-" + tag + "-cats-list", 2100);
+            render(launch(AdhkarActivity.class, null, mode), "ADHKAR-" + tag + "-cats-foot", Integer.MAX_VALUE);
 
             Intent ch = new Intent(RuntimeEnvironment.getApplication(), AdhkarChapterActivity.class);
             ch.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);

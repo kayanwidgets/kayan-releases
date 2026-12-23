@@ -293,6 +293,10 @@ img{display:block}
   text-overflow:ellipsis}
 
 /* البحث (SearchActivity) */
+/* the search header stays put while the results scroll under it: on a phone the
+   field must never leave the screen, or he cannot see or change what he searched */
+.stop{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:2rem;
+  border-bottom:1rem solid var(--divider)}
 .shead{display:flex;align-items:center;gap:8rem;padding:12rem 12rem 0}
 .shead .back{width:44rem;height:44rem;flex:none;display:flex;align-items:center;justify-content:center;
   background:none;border:0;padding:0;color:var(--text)}
@@ -303,7 +307,7 @@ img{display:block}
 .sbox{flex:1;display:flex;align-items:center;height:48rem;border-radius:16rem;
   border:1rem solid var(--divider);background:var(--surface);padding:0 12rem}
 .sbox input{flex:1;border:0;background:none;font-family:Cairo;font-size:15rem;color:var(--text);
-  text-align:right;outline:none;min-width:0}
+  text-align:right;outline:none;min-width:0;padding:0 8rem}
 .sbox .x{border:0;background:none;color:var(--muted);font-size:14rem;padding:0 4rem}
 .stopics{width:78rem;height:48rem;flex:none;display:flex;align-items:center;justify-content:center;
   border-radius:16rem;border:1rem solid var(--gold-edge);background:var(--surface);

@@ -16,6 +16,21 @@ const state = {
   filter: 'all',
 };
 
+// what the commentary covers, when it is not the matn itself
+function sharhNote(s) {
+  if (!s) return '';
+  if (s.sc === 'isnad') return SCOPE_NOTE.isnad;
+  if (s.k === 'abridged') return SCOPE_NOTE.abridged;
+  if (s.k === 'bab') return SCOPE_NOTE.bab;
+  return '';
+}
+
+const SCOPE_NOTE = {
+  isnad: 'هذا الكلام للنووي على إسناد الحديث ورجاله، لا على لفظ متنه.',
+  bab: 'شرح النووي على الباب الذي ورد فيه هذا الحديث.',
+  abridged: 'شرح النووي على الحديث الذي تختصره هذه الرواية.'
+};
+
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
 const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -257,6 +272,7 @@ async function topicChapters(name) {
 }
 function searchView() {
   view.innerHTML =
+    '<div class="stop">' +
     '<div class="shead">' +
       '<button class="back" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
       '<h1>نتائج البحث</h1><img class="lens" src="icons/i3_search.png" alt=""></div>' +
@@ -267,7 +283,7 @@ function searchView() {
       '<button class="chip ' + (state.filter === 'bukhari' ? 'on' : '') + '" data-f="bukhari">صحيح البخاري</button>' +
       '<button class="chip ' + (state.filter === 'muslim' ? 'on' : '') + '" data-f="muslim">صحيح مسلم</button></div>' +
     '<div class="sprompt">اكتب كلمة من الحديث، أو اسم راوٍ، أو رقم الحديث</div>' +
-    '<div class="scount" id="cnt"></div><div class="slist" id="res"></div>';
+    '<div class="scount" id="cnt"></div></div><div class="slist" id="res"></div>';
   wireBack();
   const q = $('#q');
   $('#clr').onclick = () => { q.value = ''; state.query = ''; run(); };
@@ -407,6 +423,7 @@ async function hadith(id) {
   } else {
     sharhHtml = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح</div>' +
       (s.k === 'shared' ? '<div class="tag">شرح رواية أخرى لنفس المتن' + (s.r ? ' — رقم ' + s.r : '') + '</div>' : '') +
+      (sharhNote(s) ? '<div class="meta-line" style="text-align:right;margin:0 0 6rem">' + sharhNote(s) + '</div>' : '') +
       '<div class="sharh">' + esc(s.s) + '</div>' +
       '<div class="meta-line" style="text-align:right;margin-top:10rem">' +
       (c === 'bukhari' ? 'فتح الباري شرح صحيح البخاري — ابن حجر العسقلاني' : 'المنهاج شرح صحيح مسلم — النووي') + '</div></div>';

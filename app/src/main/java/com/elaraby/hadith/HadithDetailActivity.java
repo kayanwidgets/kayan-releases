@@ -351,7 +351,7 @@ public class HadithDetailActivity extends BaseActivity {
             asbabText = HadithExtras.asbab(this, hadith.id);
             sharhThirdRow = HadithExtras.sharhExtra(this, hadith.id, "irshad");
             sharhFourthRow = HadithExtras.sharhExtra(this, hadith.id, "ibnbattal");
-            sharhFifthRow = HadithExtras.sharhExtra(this, hadith.id, "iyad");
+            sharhFifthRow = HadithExtras.sharhExtra(this, hadith.id, "maziri");
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
             narrations = HadithExtras.narrations(this, hadith.id, 40);

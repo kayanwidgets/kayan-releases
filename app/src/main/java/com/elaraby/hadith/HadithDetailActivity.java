@@ -46,6 +46,7 @@ public class HadithDetailActivity extends BaseActivity {
     private HadithExtras.Sharh sharhRow;
     private HadithExtras.Sharh sharhExtraRow;
     private String asbabText;
+    private HadithExtras.Sharh sharhThirdRow;
     private boolean sharhExpected;
     private List<HadithExtras.Parallel> parallels;
 
@@ -95,6 +96,10 @@ public class HadithDetailActivity extends BaseActivity {
             if (sharhExtraRow != null && !sharhExtraRow.text.isEmpty()) {
                 Ui.spacer(this, 12);
                 body.addView(sharhExtraCard());
+            }
+            if (sharhThirdRow != null && !sharhThirdRow.text.isEmpty()) {
+                Ui.spacer(this, 12);
+                body.addView(sharhThirdCard());
             }
             if (sharhRow != null && extraHasContent(extra)) {
                 Ui.spacer(this, 12);
@@ -324,6 +329,7 @@ public class HadithDetailActivity extends BaseActivity {
             sharhRow = HadithExtras.sharh(this, hadith.id);
             sharhExtraRow = HadithExtras.sharhExtra(this, hadith.id);
             asbabText = HadithExtras.asbab(this, hadith.id);
+            sharhThirdRow = HadithExtras.sharhExtra(this, hadith.id, "irshad");
             sharhExpected = HadithExtras.hasSharh(this, hadith.coll);
             parallels = HadithExtras.parallels(this, hadith.id, 1);
         } catch (Exception e) {
@@ -332,6 +338,7 @@ public class HadithDetailActivity extends BaseActivity {
             sharhRow = null;
             sharhExtraRow = null;
             asbabText = null;
+            sharhThirdRow = null;
             parallels = null;
         }
     }
@@ -440,6 +447,17 @@ public class HadithDetailActivity extends BaseActivity {
         card.addView(body(asbabText));
         Ui.spacer(this, 12);
         card.addView(Ui.caption(this, getString(R.string.asbab_credit)));
+        return card;
+    }
+
+    /** الشرح الثالث — إرشاد الساري للقسطلاني, its own card and its own name. */
+    private View sharhThirdCard() {
+        LinearLayout card = sourcedCard();
+        card.addView(pillHeader(getString(R.string.sharh3), R.drawable.ic_book_mono));
+        Ui.spacer(this, 10);
+        card.addView(body(sharhThirdRow.text));
+        Ui.spacer(this, 12);
+        card.addView(Ui.caption(this, getString(R.string.sharh_credit_irshad)));
         return card;
     }
 

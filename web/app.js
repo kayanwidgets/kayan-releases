@@ -310,6 +310,11 @@ function loadAsbab() {
   if (!ASBAB) ASBAB = fetch('data/asbab.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
   return ASBAB;
 }
+var SHARH3 = null;
+function loadSharh3() {
+  if (!SHARH3) SHARH3 = fetch('data/sharh3_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  return SHARH3;
+}
 var SHARH2 = null;
 function loadSharh2() {
   if (!SHARH2) SHARH2 = fetch('data/sharh2_bukhari.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
@@ -414,7 +419,7 @@ async function hadith(id) {
       '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الباب</div><div class="iv">' + esc(na(h.bt)) + '</div></div></div>' +
       (chain ? '<div class="irow"><img src="icons/light/ic_books.webp" alt=""><div class="col"><div class="ik">الإسناد</div><div class="iv isnad">' + esc(chain) + '</div></div></div>' : '') +
     '</div>' +
-    sharhHtml + '<div id="sharh2"></div><div id="asbab"></div><div id="extra"></div></div>' +
+    sharhHtml + '<div id="sharh2"></div><div id="sharh3"></div><div id="asbab"></div><div id="extra"></div></div>' +
     '<div class="fabbar"><button class="bigbtn' + (isFav ? ' ghost' : '') + '" id="fav">' + (isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') + '</button>' +
     '<div class="two"><button class="bigbtn ghost" id="copy">نسخ الحديث</button><button class="bigbtn ghost" id="share">مشاركة</button></div></div>';
 
@@ -427,6 +432,15 @@ async function hadith(id) {
         '<div class="sharh">' + esc(m[id]) + '</div>' +
         '<div class="meta-line" style="text-align:right;margin-top:10rem">عمدة القاري شرح صحيح البخاري — بدر الدين العيني</div>' +
         '<div class="tsrc">نصّ الطبعة كما ورد في المكتبة الشاملة، وترقيمها موافق للمطبوع</div></div>';
+    });
+  }
+  if (c === 'bukhari') {
+    loadSharh3().then(function (m3) {
+      var el = document.getElementById('sharh3');
+      if (!el || !m3 || !m3[id]) return;
+      el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">الشرح الثالث</div>' +
+        '<div class="sharh">' + esc(m3[id]) + '</div>' +
+        '<div class="meta-line" style="text-align:right;margin-top:10rem">إرشاد الساري لشرح صحيح البخاري — القسطلاني</div></div>';
     });
   }
   loadAsbab().then(function (a) {
@@ -1019,6 +1033,9 @@ function settingsView() {
 function cityAskOnce() {
   var s = setLoad();
   try { if (localStorage.getItem('cityAsked')) return; } catch (e) { return; }
+  // never over a page someone reached by a shared link: ask on the home screen only
+  var h = location.hash || '';
+  if (h && h !== '#/' && h !== '#') return;
   try { localStorage.setItem('cityAsked', '1'); } catch (e) { }
   var box = overlay('<div class="sheethead"><h2>أين تصلي؟</h2><button class="x" data-close>✕</button></div>' +
     '<div class="sheetbody"><p class="sheetnote">مواقيت الصلاة تُحسب لمدينتك. اختر مدينتك أو استخدم موقعك، وإن تجاوزت فالمواقيت تُحسب للقاهرة ويمكنك تغييرها من الإعدادات.</p>' +

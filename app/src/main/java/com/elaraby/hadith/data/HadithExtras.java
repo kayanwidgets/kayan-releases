@@ -88,11 +88,15 @@ public final class HadithExtras {
      * that the sharh said nothing.
      */
     public static Sharh sharhExtra(Context c, String hadithId) {
+        return sharhExtra(c, hadithId, "umdat");
+    }
+
+    public static Sharh sharhExtra(Context c, String hadithId, String kind) {
         try {
             SQLiteDatabase db = ContentDb.open(c);
             Cursor cur = db.rawQuery(
-                    "SELECT kind, sharh, source_ref FROM sharh_extra WHERE hadith_id = ? AND kind = 'umdat'",
-                    new String[]{hadithId});
+                    "SELECT kind, sharh, source_ref FROM sharh_extra WHERE hadith_id = ? AND kind = ?",
+                    new String[]{hadithId, kind});
             try {
                 if (!cur.moveToNext()) return null;
                 Sharh s = new Sharh();

@@ -210,7 +210,9 @@ public class HadithDetailActivity extends BaseActivity {
         card.addView(text, tp);
 
         // where the vowelized text comes from - one named edition per row
-        if (hadith.matnSrc != null && !hadith.matnSrc.trim().isEmpty()) {
+        // the source line belongs under the body only when the body itself is vowelized;
+        // for the unspliced rows the block below carries its own source line
+        if (!hadith.matnBlock && hadith.matnSrc != null && !hadith.matnSrc.trim().isEmpty()) {
             String line = getString(R.string.tashkeel_from) + " " + hadith.matnSrc.trim()
                     + (hadith.matnRef == null || hadith.matnRef.trim().isEmpty()
                        ? "" : " — " + hadith.matnRef.trim());

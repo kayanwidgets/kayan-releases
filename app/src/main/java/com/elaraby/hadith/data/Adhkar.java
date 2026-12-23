@@ -113,6 +113,8 @@ public final class Adhkar {
                 if (open >= 0 && isRepetition(text.substring(open + 1, close)))
                     return text.substring(open + 1, close);
             }
+            // A bracketed bare numeral («[ثلاثاً]») repeats one clause, not the whole record, so it
+            // is not the record's count. A bracketed «مرات» phrase is the record's own count.
             int br = text.indexOf(']');
             if (br > 0) {
                 int bo = text.lastIndexOf('[', br);
@@ -124,11 +126,7 @@ public final class Adhkar {
 
         private static boolean isRepetition(String s) {
             String n = norm(s);
-            if (n.contains("مره") || n.contains("مرات") || n.contains("مرتين")) return true;
-            // A bracketed bare numeral: «[ثلاثاً]».
-            for (String tok : n.split("[^\\p{L}]+"))
-                if (WORDS.containsKey(tok)) return true;
-            return false;
+            return n.contains("مره") || n.contains("مرات") || n.contains("مرتين");
         }
 
         /** An instruction or a closing line is not a dhikr: no counter, no «تم». */

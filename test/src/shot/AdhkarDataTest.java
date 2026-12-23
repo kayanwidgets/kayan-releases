@@ -52,7 +52,7 @@ public class AdhkarDataTest {
         want.put("dhikr-171", 7);
         want.put("dhikr-091", 3);   // count buried in the text
         want.put("dhikr-117", 3);   // count buried in the text
-        want.put("dhikr-075", 3);   // count in a bracketed note
+        want.put("dhikr-075", 1);   // bracket repeats one clause, so the record counts once
         int withCount = 0, withTarget = 0;
         for (Adhkar.Chapter ch : Adhkar.chapters()) {
             for (Adhkar.Dhikr d : ch.items) {
@@ -66,8 +66,8 @@ public class AdhkarDataTest {
             }
         }
         System.out.println("ADHKAR withCount=" + withCount + " withTarget=" + withTarget);
-        assertEquals(24, withCount);   // the three buried counts, plus dhikr-074 whose text also carries one
-        assertEquals(24, withTarget);
+        assertEquals(22, withCount);
+        assertEquals(22, withTarget);
 
         int noTarget = 0;
         for (Adhkar.Chapter ch : Adhkar.chapters())

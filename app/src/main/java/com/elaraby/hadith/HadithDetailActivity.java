@@ -437,10 +437,14 @@ public class HadithDetailActivity extends BaseActivity {
             return card;
         }
 
-        if ("isnad".equals(sharhRow.scope)) {
-            // the commentary is on the chain, not on the wording: say it before the text,
-            // so a note about narrators is never read as an explanation of the matn
-            TextView scope = Ui.caption(this, getString(R.string.sharh_scope_isnad));
+        // what the commentary actually covers, said before the text: a note on the chain,
+        // on the باب, or on the fuller hadith this narration abridges is never the matn's own
+        int scopeNote = 0;
+        if ("isnad".equals(sharhRow.scope)) scopeNote = R.string.sharh_scope_isnad;
+        else if ("abridged".equals(sharhRow.kind)) scopeNote = R.string.sharh_scope_abridged;
+        else if ("bab".equals(sharhRow.kind)) scopeNote = R.string.sharh_scope_bab;
+        if (scopeNote != 0) {
+            TextView scope = Ui.caption(this, getString(scopeNote));
             Ui.margin(scope, this, 0, 10, 0, 0);
             card.addView(scope);
         }

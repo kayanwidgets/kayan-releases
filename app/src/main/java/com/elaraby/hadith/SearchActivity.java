@@ -70,9 +70,17 @@ public class SearchActivity extends BaseActivity {
         if (preset != null && !preset.isEmpty()) {
             input.setText(preset);
             input.setSelection(input.getText().length());
+            input.post(() -> input.scrollTo(0, 0));
             runSearch(preset);
         }
         input.requestFocus();
+        // focusing and placing the caret before the first layout can leave the field
+        // scrolled far past its own text; put it back once the view has a width
+        input.post(() -> {
+            if (input.getLayout() != null && input.getLayout().getLineWidth(0) <= input.getWidth()) {
+                input.scrollTo(0, 0);
+            }
+        });
         input.postDelayed(() -> {
             InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
@@ -122,20 +130,17 @@ public class SearchActivity extends BaseActivity {
         input.setBackground(null);
         input.setSingleLine(true);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        // the field carries no icon of its own; the padding is even on both sides
-        input.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        input.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
-        // the field starts after a fixed lane for the lens, not after a padding:
-        // padding on an EditText is not reliably kept once it gains a hint
+        input.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // the field carries no icon of its own; the text sits inside its own padding,
+        // clear of the clear button's lane, so a long query stays readable while typing
+        input.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
         LinearLayout field = Ui.row(this);
         field.setGravity(Gravity.CENTER_VERTICAL);
         box.addView(field, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-
         field.addView(input, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-
 
         ImageView clear = Ui.icon(this, R.drawable.i3_close, 20);
         clear.setOnClickListener(v -> {
@@ -146,13 +151,15 @@ public class SearchActivity extends BaseActivity {
             adapter.notifyDataSetChanged();
             count.setText("");
             empty.setVisibility(View.VISIBLE);
+            input.requestFocus();
         });
         clearBtn = clear;
         clear.setVisibility(View.GONE);
-        FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(Ui.dp(this, 16), Ui.dp(this, 16));
-        lp2.gravity = Gravity.CENTER_VERTICAL | Gravity.END;
-        lp2.setMarginEnd(Ui.dp(this, 14));
-        box.addView(clear, lp2);
+        // the clear button gets its own lane beside the text, not a layer on top of it:
+        // laid over the field it cut into the first characters of the query
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 44), ViewGroup.LayoutParams.MATCH_PARENT);
+        field.addView(clear, clp);
 
         bar.addView(box, bp);
 

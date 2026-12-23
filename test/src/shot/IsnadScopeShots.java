@@ -24,8 +24,9 @@ public class IsnadScopeShots extends ReviewShots {
 
     @Test
     public void go() throws Exception {
-        open("muslim:9", "SCOPE-isnad-3", 2600);
-        open("muslim:9", "SCOPE-isnad-4", 3400);
-        open("muslim:1", "SCOPE-matn-2", 2600);
+        open("muslim:2", "LBL-isnad", 3100);
+        open("muslim:6", "LBL-bab", 3100);
+        open("muslim:13", "LBL-abridged", 3100);
+        open("muslim:1", "LBL-own", 3100);
     }
 }

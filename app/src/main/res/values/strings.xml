@@ -152,6 +152,8 @@
     <string name="bubble_permission">التطبيق محتاج إذن «العرض فوق التطبيقات التانية» عشان الفقاعة تبان.</string>
     <string name="bubble_tile">الفقاعة العائمة</string>
     <string name="widget_desc">حديث اليوم على الشاشة الرئيسية</string>
+    <string name="sharh_scope_bab">شرح النووي على الباب الذي ورد فيه هذا الحديث.</string>
+    <string name="sharh_scope_abridged">شرح النووي على الحديث الذي تختصره هذه الرواية.</string>
     <string name="sharh_scope_isnad">هذا الكلام للنووي على إسناد الحديث ورجاله، لا على لفظ متنه.</string>
     <string name="update_title">التحقق من التحديثات</string>
     <string name="update_checking">بيدوّر على تحديث…</string>

@@ -434,7 +434,7 @@ async function hadith(id) {
     if (!el || !a || !a[id]) return;
     el.innerHTML = '<div class="sheet" style="margin-top:12rem"><div class="section" style="margin:0 0 8rem">سبب ورود الحديث</div>' +
       '<div class="sharh">' + esc(a[id]) + '</div>' +
-      '<div class="meta-line" style="text-align:right;margin-top:10rem">البيان والتعريف في أسباب ورود الحديث الشريف — ابن حمزة الحسيني</div></div>';
+      '<div class="meta-line" style="text-align:right;margin-top:10rem">البيان والتعريف في أسباب الحديث الشريف — ابن حمزة الحسيني</div></div>';
   });
   loadTakhrij().then(function (t) {
     var el = document.getElementById('extra');

@@ -34,7 +34,7 @@ public class AdhkarActivity extends BaseActivity {
     private static final float[] SLOT_R = {0.5120f, 0f, 0.4160f, 0f};
     private static final float[][] ROWS = {
             {0.4470f, 0.0980f}, {0.5580f, 0.0980f}, {0.6680f, 0.0980f}};
-    private static final float[] STRIP = {0.1280f, 0.8210f, 0.7440f, 0.0700f};
+    private static final float[] STRIP = {0.1280f, 0.7860f, 0.7440f, 0.0700f};
     private static final float[] NAV = {0.03f, 0.8720f, 0.94f, 0.1100f};
     private static final float[] HEAD = {0.10f, 0.2880f, 0.80f, 0.0880f};
 
@@ -242,6 +242,10 @@ public class AdhkarActivity extends BaseActivity {
     private View navBar() {
         LinearLayout bar = Ui.row(this);
         bar.setGravity(Gravity.CENTER);
+        // the template's own centre disc would sit under «المفضلة» and read as the active tab.
+        // The bar carries its own ground and fills the item for the section the reader is in.
+        bar.setBackground(Ui.round(this, R.color.brand_deep, 24));
+        Ui.pad(bar, this, 6, 4, 6, 4);
         // drawn left to right; an Arabic reader meets them right to left, so the order here is the
         // reverse of the order he sees: الرئيسية، الأذكار، المفضلة، البحث، الإعدادات — the same five
         // the rest of the app carries, not a second set.
@@ -253,10 +257,20 @@ public class AdhkarActivity extends BaseActivity {
             LinearLayout cell = Ui.column(this);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
 
+            boolean active = which == 3;   // الأذكار: the section this screen belongs to
             ImageView ic = new ImageView(this);
             ic.setImageResource(icons[i]);
             ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            cell.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+            if (active) {
+                ic.setBackground(Ui.round(this, R.color.brand, 999));
+                ic.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+                LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
+                        Ui.dp(this, 38), Ui.dp(this, 38));
+                ap.bottomMargin = Ui.dp(this, 2);
+                cell.addView(ic, ap);
+            } else {
+                cell.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+            }
 
             TextView tv = Ui.text(this, names[i], 9.5f, R.color.on_brand, false);
             tv.setGravity(Gravity.CENTER);

@@ -113,11 +113,12 @@ public class AdhkarListActivity extends BaseActivity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         Ui.pad(row, this, 16, 6, 16, 8);
 
-        row.addView(sortButton());
+        // his reference puts «رتّب» at the far end of the row, after the two segments
+        row.addView(segment("الصباح", "morning"), weight());
         row.addView(Ui.hspace(this, 8));
         row.addView(segment("المساء", "evening"), weight());
         row.addView(Ui.hspace(this, 8));
-        row.addView(segment("الصباح", "morning"), weight());
+        row.addView(sortButton());
         return row;
     }
 

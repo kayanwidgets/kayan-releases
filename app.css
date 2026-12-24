@@ -202,7 +202,7 @@ img{display:block}
   color:#fff;padding:10rem 16rem;border-radius:999rem;font-size:13rem;z-index:40}
 
 /* حلقة الخرز (السبحة): ٧٤٪ من عرض الشاشة كما في BeadRing */
-.ring{position:relative;width:291rem;height:291rem;margin:0 auto}
+.ring{position:relative;width:var(--ring-tas,291rem);height:var(--ring-tas,291rem);margin:0 auto}
 .ring svg{display:block;width:100%;height:100%}
 .ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .fabbar .two{display:grid;grid-template-columns:1fr 1fr;gap:10rem;margin-top:10rem}
@@ -423,3 +423,137 @@ img{display:block}
 .mblock { margin-top: 18rem; }
 .mhead { font-size: 13rem; font-weight: 700; color: var(--brand, #4b2a7b); text-align: center; }
 .mtext { font-size: 20rem; text-align: center; margin-top: 8rem; line-height: 2.05; }
+
+/* ==========================================================================
+   الأذكار — مكتبة وأبواب وشاشة ذكر واحدة، على موك ٦٧٢×١٤٥٦ المعتمد.
+   المقاسات بالنسبة من عرض الشاشة (١rem = ١dp) لا بأرقام الموك مباشرة، لأن
+   الموك رُسم على لوحة ٦٧٢px فلو نُقلت أرقامه حرفيًا صار الخط الصغير ٧dp.
+   ========================================================================== */
+.adh-hero{position:relative;background:var(--bg)}
+.adh-hero img{width:100%;height:auto;aspect-ratio:1920/1000;object-fit:cover;object-position:50% 0}
+.adh-hero-t{font-family:Naskh,serif;font-size:24rem;font-weight:700;color:var(--brand);
+  text-align:center;margin-top:6rem}
+.adh-hero-s{font-size:11.5rem;color:var(--text-2);text-align:center;margin-top:2rem}
+.adh-body{padding:0 14rem 14rem}
+
+.adh-big{display:block;position:relative;margin-top:14rem;padding:14rem 34rem 14rem 16rem;
+  background:var(--surface);border:1.5rem solid var(--gold-edge);border-radius:16rem;
+  box-shadow:var(--shadow)}
+.adh-big .bt{font-family:Naskh,serif;font-size:17rem;font-weight:700;color:var(--brand)}
+.adh-big .bs{font-size:11.5rem;color:var(--text-2);margin-top:3rem}
+.adh-big .bar{display:block;height:6rem;border-radius:999rem;background:var(--chip-bg);
+  margin-top:9rem;overflow:hidden}
+.adh-big .bar i{display:block;height:100%;background:var(--brand);border-radius:999rem}
+.adh-big .chev{position:absolute;top:50%;left:13rem;width:9rem;height:9rem;margin-top:-6rem;
+  border-left:2rem solid var(--brand);border-bottom:2rem solid var(--brand);
+  transform:rotate(45deg);opacity:.55}
+
+.adh-search{display:flex;align-items:center;gap:8rem;height:42rem;margin:12rem 0 6rem;
+  padding:0 12rem;border-radius:12rem;background:var(--surface);border:1rem solid var(--gold-edge-soft)}
+.adh-search img{width:18rem;height:18rem;opacity:.6}
+.adh-search input{flex:1;min-width:0;border:0;background:none;outline:none;
+  font-family:Cairo;font-size:13rem;color:var(--text)}
+.adh-search input::placeholder{color:var(--muted)}
+
+.adh-ch,.adh-row{display:flex;align-items:center;gap:10rem;padding:11rem 4rem;
+  border-bottom:1rem solid var(--divider)}
+.adh-ch .n{width:26rem;height:26rem;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--chip-bg);color:var(--brand);font-size:11rem;font-weight:700}
+.adh-ch .t{flex:1;min-width:0;font-size:13.5rem;color:var(--text)}
+.adh-ch .c{flex:none;font-size:11rem;color:var(--text-2);padding:2rem 8rem;border-radius:999rem;
+  background:var(--chip-bg)}
+
+.adh-rows{padding-top:4rem}
+.adh-row{align-items:flex-start}
+.adh-row .n{width:24rem;height:24rem;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1rem solid var(--gold-edge);color:var(--gold-deep);font-size:10.5rem;font-weight:700}
+.adh-row .tx{flex:1;min-width:0}
+.adh-row .t{display:block;font-family:Naskh,serif;font-size:15rem;line-height:1.75;color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.adh-row .cnt{display:inline-block;margin-top:4rem;font-size:10.5rem;color:var(--gold-deep);
+  background:var(--chip-bg);padding:2rem 8rem;border-radius:999rem}
+.adh-row .ok{flex:none;color:var(--gold);font-size:15rem;font-weight:700;margin-top:2rem}
+.adh-row.done .t{color:var(--text-2)}
+
+/* البطاقة: نص الذكر ثم هامش صيغة المساء ثم سطر المصدر */
+.adh-card{margin:4rem 14rem 0;padding:16rem 15rem 12rem;background:var(--surface);
+  border:1.5rem solid var(--gold-edge);border-radius:16rem;box-shadow:var(--shadow)}
+.adh-text{font-family:Naskh,serif;font-size:19rem;line-height:1.85;color:var(--text);text-align:right}
+.adh-eve{margin-top:9rem;padding:8rem 9rem 7rem;border-radius:10rem;background:var(--surface-alt);
+  border:1rem solid var(--gold-edge-soft)}
+.adh-eve .et{font-family:Naskh,serif;font-size:13.5rem;line-height:1.7;color:var(--gold-deep);text-align:right}
+.adh-eve .es{margin-top:4rem;font-size:9.5rem;color:var(--muted);text-align:right}
+.adh-hair{height:1rem;background:var(--divider);margin:11rem 0 8rem}
+.adh-src{display:flex;align-items:center;gap:6rem;min-height:18rem;cursor:pointer}
+.adh-src b{flex:none;font-size:11.5rem;color:var(--brand)}
+.adh-src .t{flex:1;min-width:0;font-size:11.5rem;line-height:1.6;color:var(--text-2);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.adh-src .cv{flex:none;font-size:11rem;color:var(--muted);transition:transform .15s}
+.adh-src.open .t{white-space:normal}
+.adh-src.open .cv{transform:rotate(180deg)}
+
+/* العدّاد: حلقة ١٤٠rem بين زرّين دائريين، كما في الموك المعتمد */
+.adh-mid{display:flex;align-items:center;justify-content:center;gap:10rem;padding:12rem 8rem 0}
+.adh-ringwrap{display:flex;flex-direction:column;align-items:center;gap:6rem}
+.adh-ring{position:relative;width:var(--ring-adh,140rem);height:var(--ring-adh,140rem);flex:none;border:0;padding:0;background:none;
+  border-radius:50%;cursor:pointer}
+.adh-ring svg{display:block;width:100%;height:100%}
+.adh-ring:active{transform:scale(.985)}
+.adh-mid-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.adh-num{font-family:Naskh,serif;font-size:30rem;font-weight:700;line-height:1;color:var(--num-ink)}
+.adh-of{font-size:11rem;color:var(--text-2);margin-top:2rem}
+.adh-hint{font-size:9.5rem;color:var(--text-2);margin-top:3rem}
+.adh-mark{margin-top:4rem;padding:2rem 9rem;border-radius:999rem;background:var(--gold-soft);
+  color:#2B1745;font-family:Naskh,serif;font-weight:700;font-size:11rem;line-height:1.6}
+.adh-remain{font-size:11.5rem;font-weight:700;color:var(--brand);min-height:15rem}
+.adh-cbtn{width:58rem;flex:none;display:flex;flex-direction:column;align-items:center;gap:5rem;
+  border:0;background:none;padding:0;cursor:pointer}
+.adh-cbtn .d{width:40rem;height:40rem;border-radius:50%;background:var(--surface);
+  border:1rem solid var(--gold-edge);display:flex;align-items:center;justify-content:center}
+.adh-cbtn .d img{width:19rem;height:19rem}
+.adh-cbtn span:last-child{font-size:9.5rem;color:var(--text-2);text-align:center;line-height:1.25}
+
+.adh-donebtn{display:block;width:calc(100% - 28rem);margin:12rem 14rem 0;height:44rem;border:0;
+  border-radius:13rem;background:var(--brand);color:#fff;font-size:16rem;font-weight:700;
+  font-family:Naskh,serif;box-shadow:var(--shadow)}
+.adh-donebtn:active{transform:scale(.99)}
+.adh-nav{display:flex;gap:10rem;padding:9rem 14rem 20rem}
+.adh-nav .nb{flex:1;display:flex;align-items:center;justify-content:center;gap:6rem;height:38rem;
+  border-radius:12rem;border:1rem solid var(--gold-edge);background:var(--surface);
+  color:var(--brand);font-size:13rem;font-weight:700}
+.adh-nav .nb.off{color:var(--muted);opacity:.55}
+.adh-nav .cv{font-size:14rem;color:var(--gold-deep)}
+
+/* الشريط السفلي: خمسة عناصر، والأذكار في الوسط مرفوعة (BottomNav) */
+#tabs a.raised{position:relative}
+#tabs a.raised .rc{width:44rem;height:44rem;border-radius:50%;background:var(--brand);
+  border:2rem solid var(--gold);display:flex;align-items:center;justify-content:center;
+  margin-top:-16rem;box-shadow:var(--shadow)}
+#tabs a.raised .rc img{width:24rem;height:24rem;opacity:1}
+#tabs a.raised span:last-child{margin-top:1rem}
+/* the book's own opening line for a chapter, set above the list as the print sets it */
+.adh-open{margin:0 18rem 10rem;padding:0 0 10rem;text-align:center;font-family:var(--naskh);
+  font-size:14rem;line-height:1.9;color:var(--ink-soft);border-bottom:1rem solid var(--hair)}
+/* a card the book gives no count for carries no ring; the words take its place */
+.adh-ringwrap.nocount{display:none}
+
+/* iOS Safari يكبّر الصفحة كلها عند لمس حقل خطه أصغر من ١٦px، فتظهر الحلقة أكبر وأصغر */
+.searchfield input,.sbox input,.adh-search input{font-size:16rem}
+
+/* زرار الاستماع وهو شغال: نفس الزرار بشكل «وقف» */
+.adh-cbtn.playing .d{border-color:var(--gold);box-shadow:0 0 0 3rem rgba(201,162,39,.18)}
+.adh-cbtn.playing span:last-child{color:var(--brand);font-weight:700}
+
+/* كارت «تم بفضل الله» بعد إتمام كل أذكار الباب */
+.adh-done-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;
+  align-items:center;justify-content:center;z-index:60;padding:24rem}
+.adh-done-card{width:min(320rem,84vw);border-radius:26rem;padding:26rem 22rem 20rem;text-align:center;
+  background:linear-gradient(180deg,var(--daily-start),var(--daily-end));
+  border:1rem solid var(--gold-edge);box-shadow:0 12rem 30rem rgba(43,23,69,.35)}
+.adh-done-card .dc-t{font-family:Naskh,serif;font-weight:700;font-size:24rem;color:var(--brand-deep);line-height:1.3}
+.adh-done-card .dc-s{font-family:Naskh,serif;font-size:14rem;color:var(--text-2);margin-top:8rem;line-height:1.5}
+.adh-done-card .dc-b{margin-top:16rem;border:0;border-radius:22rem;background:var(--brand);color:#fff;
+  font-family:Cairo;font-weight:700;font-size:15rem;padding:10rem 28rem}
+
+/* خط عريض لكل الواجهة، زي إعداد الخط العريض على الموبايل */
+html.boldtext body,html.boldtext .adh-text,html.boldtext .rowcard .t,html.boldtext .adh-row .t{font-weight:700}

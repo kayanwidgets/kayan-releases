@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>share card test</title>
+<style>@font-face{font-family:Cairo;src:url(fonts/cairo.ttf)}@font-face{font-family:Naskh;src:url(fonts/noto_naskh.ttf)}
+canvas{display:block}</style>
+</head>
+<body style="margin:0;background:#222">
+<canvas id="c" width="1080" height="1350"></canvas>
+<script src="share-card.js"></script>
+<script>
+(async () => {
+  const p = new URLSearchParams(location.search);
+  const id = p.get('id') || 'bukhari:1';
+  const coll = id.split(':')[0];
+  const rows = await fetch(`data/${coll}.json`).then(r => r.json());
+  const h = rows.find(x => x.i === id);
+  if (typeof h.nr === 'string' && h.nr.trim().startsWith('[')) {
+    try { h.nr = JSON.parse(h.nr).map(x => x.name).filter(Boolean).join(' ← '); } catch { h.nr = ''; }
+  }
+  await document.fonts.ready;
+  await drawCard(document.getElementById('c'), h, coll === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم');
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>

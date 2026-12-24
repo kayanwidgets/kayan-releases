@@ -64,8 +64,6 @@ public class AdhkarSortActivity extends BaseActivity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        // the file shows no scrollbar; the list still scrolls
-        scroll.setVerticalScrollBarEnabled(false);
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 16, 4, 16, 10);
         cards = Ui.column(this);

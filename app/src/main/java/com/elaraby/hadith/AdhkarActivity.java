@@ -34,8 +34,8 @@ public class AdhkarActivity extends BaseActivity {
     private static final float[] SLOT_R = {0.5120f, 0f, 0.4160f, 0f};
     private static final float[][] ROWS = {
             {0.4470f, 0.0980f}, {0.5580f, 0.0980f}, {0.6680f, 0.0980f}};
-    private static final float[] STRIP = {0.1280f, 0.7970f, 0.7440f, 0.0680f};
-    private static final float[] NAV = {0.03f, 0.8800f, 0.94f, 0.0900f};
+    private static final float[] STRIP = {0.1280f, 0.7560f, 0.7440f, 0.0680f};
+    private static final float[] NAV = {0.03f, 0.8720f, 0.94f, 0.1100f};
     private static final float[] HEAD = {0.10f, 0.2880f, 0.80f, 0.0880f};
 
     private static final String[] TILE_LABELS = {
@@ -228,9 +228,12 @@ public class AdhkarActivity extends BaseActivity {
     private View navBar() {
         LinearLayout bar = Ui.row(this);
         bar.setGravity(Gravity.CENTER);
-        int[] icons = {R.drawable.i3_settings, R.drawable.i3_bookmark, R.drawable.i3_home,
-                R.drawable.i3_book_open, R.drawable.i3_badge};
-        String[] names = {"الإعدادات", "المفضلة", "الرئيسية", "عن التطبيق", "معلومات"};
+        // drawn left to right; an Arabic reader meets them right to left, so the order here is the
+        // reverse of the order he sees: الرئيسية، الأذكار، المفضلة، البحث، الإعدادات — the same five
+        // the rest of the app carries, not a second set.
+        int[] icons = {R.drawable.i3_settings, R.drawable.i3_search, R.drawable.i3_bookmark,
+                R.drawable.i3_misbaha, R.drawable.i3_home};
+        String[] names = {"الإعدادات", "البحث", "المفضلة", "الأذكار", "الرئيسية"};
         for (int i = 0; i < 5; i++) {
             final int which = i;
             LinearLayout cell = Ui.column(this);
@@ -243,19 +246,19 @@ public class AdhkarActivity extends BaseActivity {
 
             TextView tv = Ui.text(this, names[i], 9.5f, R.color.on_brand, false);
             tv.setGravity(Gravity.CENTER);
-            tv.setMaxLines(2);
-            tv.setAutoSizeTextTypeUniformWithConfiguration(6, 10, 1,
+            tv.setSingleLine(true);
+            tv.setPadding(Ui.dp(this, 1), 0, Ui.dp(this, 1), 0);
+            tv.setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1,
                     android.util.TypedValue.COMPLEX_UNIT_SP);
             cell.addView(tv);
 
-            if (i == 2) {
-                // his raised middle circle sits higher than the row
-                cell.setTranslationY(-Ui.dp(this, 10));
-            }
+            // no cell is lifted: the ground draws its own disc at the centre, and lifting a cell
+            // that is not over it clipped the icon against the bar's edge
             cell.setOnClickListener(v -> {
                 if (which == 0) openTab(TAB_SETTINGS);
-                else if (which == 1) openTab(TAB_FAV);
-                else if (which == 2) openTab(TAB_HOME);
+                else if (which == 1) openTab(TAB_SEARCH);
+                else if (which == 2) openTab(TAB_FAV);
+                else if (which == 4) openTab(TAB_HOME);
             });
             bar.addView(cell, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

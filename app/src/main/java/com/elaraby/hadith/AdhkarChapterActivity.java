@@ -198,9 +198,14 @@ public class AdhkarChapterActivity extends BaseActivity {
         int ringPx = Math.round(hh * 240f / 1456f);
         int crowPx = ringPx + Ui.dp(this, 12);
         int ctasPx = Math.round(Ui.dp(this, 30.4f)) + Ui.dp(this, 7);
-        int cardPx = Math.min(Math.round(hh * 560f / 1456f),
-                hh - navPx - heroPx - titlePx - cardTopPx - crowPx - ctasPx);
-        cardPx = Math.max(cardPx, Ui.dp(this, 180));
+        int slackPx = Ui.dp(this, 16);   // a real margin, so the pill row can never be clipped
+        // his rule for a frame that will not fit: the header art gives height first, never a row,
+        // an icon, a title or the reading type
+        int room = hh - navPx - titlePx - cardTopPx - crowPx - ctasPx - slackPx;
+        heroPx = Math.max(Ui.dp(this, 56),
+                Math.min(heroPx, room - Math.round(hh * 560f / 1456f)));
+        int cardPx = Math.min(Math.round(hh * 560f / 1456f), room - heroPx);
+        cardPx = Math.max(cardPx, Ui.dp(this, 140));
         page.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, heroPx));
 

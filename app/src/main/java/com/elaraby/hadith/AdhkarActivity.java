@@ -55,10 +55,34 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.setBackgroundColor(Ui.color(this, R.color.bg));
 
-        ImageView hero = new TopCropImage(this, 393f / 170f);
-        hero.setImageResource(R.drawable.header_real);
+        // the art at its own 1920:1000, fitted to the width and anchored at the top, never zoomed
+        android.widget.FrameLayout hero = new android.widget.FrameLayout(this);
+        hero.setClipChildren(true);
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.header_real);
+        art.setScaleType(ImageView.ScaleType.FIT_XY);
+        int artW = 1920, artH = 1000;
+        android.graphics.drawable.Drawable ad = art.getDrawable();
+        if (ad != null && ad.getIntrinsicWidth() > 0) {
+            artW = ad.getIntrinsicWidth();
+            artH = ad.getIntrinsicHeight();
+        }
+        int naturalH = Math.round(getResources().getDisplayMetrics().widthPixels
+                * (float) artH / artW);
+        hero.addView(art, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, naturalH,
+                android.view.Gravity.TOP));
+        // its foot dissolves into the page, as the file's does, instead of ending on a hard line
+        View fade = new View(this);
+        int bg = Ui.color(this, R.color.bg);
+        fade.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{bg & 0x00FFFFFF, bg}));
+        android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 53), android.view.Gravity.BOTTOM);
+        hero.addView(fade, fp);
         page.addView(hero, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)));
+                ViewGroup.LayoutParams.MATCH_PARENT, naturalH));
 
         View head = head();
         page.addView(head);
@@ -66,7 +90,7 @@ public class AdhkarActivity extends BaseActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 16, 2, 16, 6);
+        Ui.pad(body, this, 16, 2, 16, 2);
         body.addView(search());
         body.addView(today());
         body.addView(rows());
@@ -79,7 +103,10 @@ public class AdhkarActivity extends BaseActivity {
         body.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         head.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int need = body.getMeasuredHeight() + head.getMeasuredHeight();
-        int heroH = Math.max(Ui.dp(this, 120), h - Ui.dp(this, 65) - need);
+        // the art keeps its own 1920:1000 height; only a short screen makes it give way
+        int heroH = naturalH;
+        int room = h - Ui.dp(this, 65);
+        if (need + heroH > room) heroH = Math.max(Ui.dp(this, 150), heroH - (need + heroH - room));
         hero.getLayoutParams().height = heroH;
         return page;
     }
@@ -237,7 +264,7 @@ public class AdhkarActivity extends BaseActivity {
         });
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 42));
-        bp.bottomMargin = Ui.dp(this, 6);
+        bp.bottomMargin = Ui.dp(this, 4);
         box.setLayoutParams(bp);
         return box;
     }
@@ -305,7 +332,7 @@ public class AdhkarActivity extends BaseActivity {
 
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 61));
-        bp.bottomMargin = Ui.dp(this, 6);
+        bp.bottomMargin = Ui.dp(this, 4);
         card.setElevation(Ui.dp(this, 2));
         return ornaments(card, bp);
     }
@@ -395,7 +422,7 @@ public class AdhkarActivity extends BaseActivity {
         row.setOnClickListener(click);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 57));
-        bp.bottomMargin = Ui.dp(this, 6);
+        bp.bottomMargin = Ui.dp(this, 4);
         row.setElevation(Ui.dp(this, 1.5f));
         return ornaments(row, bp);
     }

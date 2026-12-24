@@ -21,6 +21,7 @@ public class BootReceiver extends BroadcastReceiver {
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
             DailyScheduler.ensureScheduled(context);
             Scheduler.rescheduleAll(context);
+            AdhkarAuto.scheduleAll(context);
         }
     }
 }

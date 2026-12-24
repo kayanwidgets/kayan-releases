@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name=".App"
@@ -80,6 +82,9 @@
 
         <receiver android:name=".daily.DailyReceiver" android:exported="false" />
         <receiver android:name=".notify.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".daily.AutoReceiver" android:exported="false" />
+        <service android:name=".daily.AdhkarPlayService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".daily.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

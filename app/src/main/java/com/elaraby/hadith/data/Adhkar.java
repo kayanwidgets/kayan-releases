@@ -312,6 +312,22 @@ public final class Adhkar {
      */
     public static int parseTarget(String countText) {
         if (countText == null) return 0;
+        // The stored count is sometimes a plain digit («3») and sometimes the print's own
+        // parenthetical («(مائةَ مرَّةٍ إذا أصبحَ)»). A digit is the count and needs no words.
+        java.util.regex.Matcher digits =
+                java.util.regex.Pattern.compile("[0-9\\u0660-\\u0669]+").matcher(countText);
+        if (digits.find()) {
+            String d = digits.group();
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < d.length(); i++) {
+                char ch = d.charAt(i);
+                b.append(ch >= '\u0660' && ch <= '\u0669' ? (char) ('0' + (ch - '\u0660')) : ch);
+            }
+            try {
+                return Integer.parseInt(b.toString());
+            } catch (NumberFormatException ignored) {
+            }
+        }
         String[] toks = norm(countText).split("[^\\p{L}]+");
         // The export sometimes splits a numeral with a space («ثَ لاثَ»); rejoin it.
         for (int i = 0; i < toks.length - 1; i++) {

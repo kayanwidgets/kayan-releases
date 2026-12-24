@@ -21,7 +21,9 @@ import com.elaraby.hadith.data.Adhkar;
 import com.elaraby.hadith.data.AdhkarOrder;
 import com.elaraby.hadith.tasbih.Digits;
 import com.elaraby.hadith.ui.Frac;
+import com.elaraby.hadith.ui.BeadRing;
 import com.elaraby.hadith.ui.RingView;
+import com.elaraby.hadith.ui.TopCropImage;
 import com.elaraby.hadith.ui.Ui;
 import com.elaraby.hadith.ui.BaseActivity;
 import com.elaraby.hadith.ui.ThemeManager;
@@ -48,6 +50,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     private Adhkar.Chapter ch;
     private String titleOverride;
     private RingView ring;
+    private BeadRing beads;
     private TextView countBig;
     private TextView countSub;
     private TextView progressWords;
@@ -145,64 +148,138 @@ public class AdhkarChapterActivity extends BaseActivity {
     private static final float[] B_CTA = {0.260f, 0.915f, 0.475f, 0.070f};
     private static final float[] B_NEXT = {0.755f, 0.918f, 0.190f, 0.067f};
 
-    /** his whole dhikr screen is one picture; this class only writes into the boxes he left empty */
+    /**
+     * The card as mrg-089 draws it: the library's header art, the section title on the ground, one
+     * thin gold-bordered card with the dhikr large in it and the source along its bottom edge,
+     * «استمع للذكر» and «مشاركة» either side of the bead counter, then «التالي» and «السابق».
+     */
     private View build() {
-        Frac frame = new Frac(this);
-        frame.setBackgroundColor(Ui.color(this, R.color.bg));
-
-        ImageView ground = new ImageView(this);
-        ground.setImageResource(R.drawable.adhkar_dhikr_ground);
-        ground.setScaleType(ImageView.ScaleType.FIT_XY);
-        frame.addFull(ground);
-
+        LinearLayout page = Ui.column(this);
+        page.setBackgroundColor(Ui.color(this, R.color.bg));
         final Adhkar.Dhikr d = item();
 
-        TextView title = Ui.text(this, screenTitle(), 17, R.color.on_brand, true);
-        title.setTypeface(Ui.naskh(this));
+        ImageView hero = new TopCropImage(this, 672f / 282f);
+        hero.setImageResource(R.drawable.header_real);
+        page.addView(hero, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView title = Ui.text(this, screenTitle(), 26, R.color.header_title, true);
+        title.setTypeface(Ui.display(this));
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
-        title.setAutoSizeTextTypeUniformWithConfiguration(11, 17, 1,
+        title.setAutoSizeTextTypeUniformWithConfiguration(15, 26, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
-        frame.add(title, B_TITLE);
+        Ui.pad(title, this, 16, 8, 16, 4);
+        page.addView(title);
 
-        // a card the book gives no count for carries no ring at all: the ring's space goes to
-        // the words, down to the button row. Drawing an empty ring would invent a counter.
-        boolean hasCount = d.target > 0;
-        frame.add(archText(d), hasCount ? B_ARCH : B_ARCH_WIDE);
+        // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
+        LinearLayout card = Ui.column(this);
+        card.setBackground(Ui.stroked(this, R.color.surface, 14, R.color.gold_edge, 1));
+        Ui.pad(card, this, 16, 12, 16, 6);
+        card.addView(archText(d), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        if (hasCount) {
-            ring = new RingView(this);
-            ring.setPalette(R.color.gold_soft, R.color.brand);
-            ring.setOnClickListener(v -> tap(d));
-            frame.add(ring, B_RING);
-            frame.add(countText(d), B_RING);
-        }
+        View hair = new View(this);
+        hair.setBackgroundColor(Ui.color(this, R.color.divider));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1)));
+        hlp.setMargins(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        card.addView(hair, hlp);
 
-        frame.add(roundButton(R.drawable.i3_volume_on, true, "استمع للذكر", v -> play(d)), B_LISTEN);
+        LinearLayout src = Ui.row(this);
+        src.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView chev = new ImageView(this);
+        chev.setImageResource(R.drawable.ic_back);
+        chev.setRotation(270f);
+        chev.setColorFilter(Ui.color(this, R.color.text_muted), PorterDuff.Mode.SRC_IN);
+        src.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 12), Ui.dp(this, 12)));
+        TextView lbl = Ui.text(this, "المصدر", 10, R.color.brand, true);
+        lbl.setTypeface(Ui.naskh(this));
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.setMargins(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0);
+        src.addView(lbl, llp);
+        TextView ref = Ui.text(this, d.reference == null ? "" : d.reference.trim(),
+                10, R.color.text_secondary, false);
+        ref.setTypeface(Ui.naskh(this));
+        ref.setGravity(Gravity.START);
+        src.addView(ref, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(src);
 
-        frame.add(roundButton(R.drawable.i3_share, true, "مشاركة الذكر", v -> {
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        clp.setMargins(Ui.dp(this, 13), Ui.dp(this, 6), Ui.dp(this, 13), 0);
+        page.addView(card, clp);
+
+        // ---- listen | the bead counter | share ----
+        LinearLayout crow = Ui.row(this);
+        crow.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(crow, this, 13, 8, 13, 4);
+        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        beads = new BeadRing(this);
+        beads.setOnClickListener(v -> tap(d));
+        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
+
+        crow.addView(sideButton(R.drawable.i3_share, "مشاركة", v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
             send.putExtra(Intent.EXTRA_TEXT, d.text.trim());
             startActivity(Intent.createChooser(send, "مشاركة الذكر"));
-        }), B_SHARE);
+        }), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        page.addView(crow);
 
-        frame.add(progressPill(d), B_PILL);
-
+        // ---- «التالي» and «السابق», both outlined ----
+        LinearLayout ctas = Ui.row(this);
+        Ui.pad(ctas, this, 13, 4, 13, 8);
         boolean hasNext = nextDhikr() >= 0;
-        // paging runs the way Arabic reads: the left chevron goes on to the next dhikr
-        frame.add(pageButton(R.drawable.ic_back, hasNext, "الذكر التالي", v -> {
-            int t2 = nextDhikr();
-            if (t2 >= 0) goTo(t2);
-        }), B_PREV);
-        ImageView back = pageButton(R.drawable.ic_back, index > 0, "الذكر السابق", v -> go(-1));
-        back.setRotation(180f);
-        frame.add(back, B_NEXT);
-
-        frame.add(nextButton(hasNext), B_CTA);
+        TextView next = cta("التالي");
+        next.setAlpha(hasNext ? 1f : 0.45f);
+        next.setOnClickListener(v -> {
+            int t = nextDhikr();
+            if (t >= 0) goTo(t);
+        });
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
+        nlp.setMarginEnd(Ui.dp(this, 10));
+        ctas.addView(next, nlp);
+        TextView prev = cta("السابق");
+        prev.setAlpha(index > 0 ? 1f : 0.45f);
+        prev.setOnClickListener(v -> go(-1));
+        ctas.addView(prev, new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f));
+        page.addView(ctas);
 
         refresh(d);
-        return frame;
+        return page;
+    }
+
+    /** the circle-and-label button the mockup puts either side of the beads */
+    private View sideButton(int icon, String label, View.OnClickListener click) {
+        LinearLayout col = Ui.column(this);
+        col.setGravity(Gravity.CENTER);
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setPadding(Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9));
+        iv.setBackground(Ui.stroked(this, R.color.surface, 999, R.color.gold_edge, 1));
+        col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46)));
+        TextView t = Ui.text(this, label, 10, R.color.brand, true);
+        t.setTypeface(Ui.naskh(this));
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        Ui.margin(t, this, 0, 4, 0, 0);
+        col.addView(t);
+        col.setOnClickListener(click);
+        return col;
+    }
+
+    private TextView cta(String label) {
+        TextView t = Ui.text(this, label, 15, R.color.brand, true);
+        t.setTypeface(Ui.naskh(this));
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(Ui.stroked(this, R.color.surface, 22, R.color.gold_edge, 1));
+        return t;
     }
 
     /** the number inside his ring, drawn as text on top of the arc so it never lands on a glyph edge */
@@ -393,19 +470,20 @@ public class AdhkarChapterActivity extends BaseActivity {
     }
 
     private void refresh(Adhkar.Dhikr d) {
-        if (progressWords == null) return;
+        if (progressWords == null && beads == null) return;
         int done = Adhkar.Progress.taps(this, d.id);
         boolean finished = Adhkar.Progress.done(this, d);
         if (d.target > 0) {
             if (ring != null) ring.set(done, d.target);
             // the number is its own text on top of the ring; his screen opens on ١, never on ٠
             if (ring != null) ring.setCustom("", "");
+            // the ring, the number and the line say the same thing: before the first tap the
+            // ring shows what the card asks for and its arc is empty, never a part-filled lie
+            if (beads != null) beads.set(done, d.target, done >= d.target ? "تم" : "اضغط للعد");
             if (countBig != null) {
-                countBig.setText(Digits.ar(Math.max(1, done)));
-                countSub.setText("من " + Digits.ar(d.target));
+                countBig.setText(Digits.ar(done > 0 ? done : d.target));
+                countSub.setText(done > 0 ? "من " + Digits.ar(d.target) : "مرات");
             }
-            progressWords.setText("تم التسبيح " + Digits.ar(done) + " مرة من "
-                    + Digits.ar(d.target));
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);
         } else {

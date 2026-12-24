@@ -1,0 +1,213 @@
+package com.elaraby.hadith.daily;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+
+import com.elaraby.hadith.MainActivity;
+import com.elaraby.hadith.R;
+import com.elaraby.hadith.data.Adhkar;
+import com.elaraby.hadith.data.AdhkarOrder;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Plays one list from start to end with the app closed and the phone locked: every card its own
+ * recording, in the order he arranged. A card the dataset has no recording for is passed over
+ * rather than given its neighbour's voice.
+ */
+public class AdhkarPlayService extends Service {
+
+    public static final String CHANNEL = "adhkar_play";
+    private static final int NOTIF_ID = 7302;
+
+    private MediaPlayer player;
+    private PowerManager.WakeLock lock;
+    private AudioManager audio;
+    private AudioFocusRequest focus;
+    private final List<Adhkar.Dhikr> queue = new ArrayList<>();
+    private final List<Integer> reps = new ArrayList<>();
+    private int at = 0;
+    /** which repetition of the current card is playing: the book's count is how many times it is said */
+    private int rep = 0;
+    private String which = AdhkarAuto.MORNING;
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && intent.getStringExtra("which") != null) {
+            which = intent.getStringExtra("which");
+        }
+        if (intent != null && "stop".equals(intent.getAction())) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        startInForeground();
+        Adhkar.load(this);
+        buildQueue();
+        if (queue.isEmpty()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        at = 0;
+        rep = 0;
+        playCurrent();
+        return START_NOT_STICKY;
+    }
+
+    private void buildQueue() {
+        queue.clear();
+        Adhkar.Chapter ch = Adhkar.chapter(27);
+        if (ch == null) return;
+        List<Adhkar.Dhikr> list = AdhkarOrder.apply(this, 27, which, ch.items(which));
+        for (Adhkar.Dhikr d : list) {
+            if (d.audio == null) continue;
+            queue.add(d);
+            reps.add(d.target > 0 ? d.target : 1);
+        }
+    }
+
+    private void startInForeground() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "تشغيل الأذكار",
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("يظهر أثناء تشغيل الأذكار تلقائيًا");
+            ch.setSound(null, null);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(this, MainActivity.class);
+        int pflags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pflags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(this, 12, open, pflags);
+
+        Intent stop = new Intent(this, AdhkarPlayService.class);
+        stop.setAction("stop");
+        PendingIntent stopPi = PendingIntent.getService(this, 13, stop, pflags);
+
+        Notification n = new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setContentTitle(AdhkarAuto.MORNING.equals(which) ? "أذكار الصباح" : "أذكار المساء")
+                .setContentText("يعمل الآن")
+                .setOngoing(true)
+                .setContentIntent(pi)
+                .addAction(new Notification.Action.Builder(null, "إيقاف", stopPi).build())
+                .build();
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+            startForeground(NOTIF_ID, n);
+        }
+    }
+
+    private void playCurrent() {
+        if (at >= queue.size()) {
+            stopSelf();
+            return;
+        }
+        Adhkar.Dhikr d = queue.get(at);
+        try {
+            AssetFileDescriptor afd = getAssets().openFd(d.audio);
+            player = new MediaPlayer();
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            player.setOnCompletionListener(mp -> {
+                releasePlayer();
+                advance();
+                playCurrent();
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                releasePlayer();
+                advance();
+                playCurrent();
+                return true;
+            });
+            player.prepare();
+            player.start();
+        } catch (Exception e) {
+            releasePlayer();
+            advance();
+            playCurrent();
+        }
+    }
+
+    /** one more turn of the same card while its count lasts, then the next card */
+    private void advance() {
+        rep++;
+        if (at < reps.size() && rep < reps.get(at)) return;
+        at++;
+        rep = 0;
+    }
+
+    private void releasePlayer() {
+        if (player != null) {
+            try { player.stop(); } catch (Exception ignored) { }
+            player.release();
+            player = null;
+        }
+    }
+
+    private void holdWake() {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm != null) {
+            lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hadith:adhkar-auto");
+            lock.setReferenceCounted(false);
+            lock.acquire(45 * 60 * 1000L);
+        }
+        audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audio != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build())
+                    .build();
+            audio.requestAudioFocus(focus);
+        }
+    }
+
+    private void dropWake() {
+        if (lock != null && lock.isHeld()) lock.release();
+        lock = null;
+        if (audio != null && focus != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audio.abandonAudioFocusRequest(focus);
+        }
+        audio = null;
+        focus = null;
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        holdWake();
+    }
+
+    @Override
+    public void onDestroy() {
+        releasePlayer();
+        dropWake();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

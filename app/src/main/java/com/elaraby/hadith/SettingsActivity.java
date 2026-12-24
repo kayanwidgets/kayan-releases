@@ -92,6 +92,8 @@ public class SettingsActivity extends BaseActivity {
         }
         body.addView(themeRow);
 
+        adhkarAutoSection(body);
+
         notificationsSection(body);
 
         body.addView(sectionLabel(getString(R.string.favourites)));
@@ -125,6 +127,82 @@ public class SettingsActivity extends BaseActivity {
         scroll.addView(body);
         page.addView(scroll);
         return page;
+    }
+
+    /**
+     * «الأذكار في وقتها»: a time for the morning list and a time for the evening list, each with
+     * its own switch, and the plain lines about what the phone will and will not do.
+     */
+    private void adhkarAutoSection(LinearLayout body) {
+        body.addView(sectionLabel("الأذكار في وقتها"));
+
+        LinearLayout box = card();
+        box.addView(autoRow(com.elaraby.hadith.daily.AdhkarAuto.MORNING, "أذكار الصباح"));
+        box.addView(Ui.divider(this));
+        box.addView(autoRow(com.elaraby.hadith.daily.AdhkarAuto.EVENING, "أذكار المساء"));
+        body.addView(box);
+
+        LinearLayout notes = card();
+        notes.addView(note("إن لم تفتح التطبيق خلال "
+                + com.elaraby.hadith.tasbih.Digits.ar(com.elaraby.hadith.daily.AdhkarAuto.GRACE_MINUTES)
+                + " دقائق من الموعد، يبدأ التشغيل تلقائيًا من أول ذكر، وكل ذكر بتسجيله، ويعمل والتطبيق مغلق والشاشة مقفولة."));
+        notes.addView(Ui.divider(this));
+        notes.addView(note("لو رفضت إذن الإشعارات، التشغيل يبدأ في وقته، لكن لن يظهر تنبيه على الشاشة ولا زر إيقاف في شريط الإشعارات."));
+        notes.addView(Ui.divider(this));
+        notes.addView(note("على سامسونج وشاومي وأوبو وفيفو قد يوقف النظام التشغيل إذا بقيت الشاشة مقفولة طويلًا. من إعدادات البطارية للتطبيق اختر «بلا قيود»."));
+        Ui.margin(notes, this, 0, 8, 0, 0);
+        body.addView(notes);
+    }
+
+    private View note(String text) {
+        TextView t = Ui.text(this, text, 12, R.color.text_secondary, false);
+        t.setTypeface(Ui.naskh(this));
+        Ui.pad(t, this, 14, 10, 14, 10);
+        return t;
+    }
+
+    private View autoRow(String which, String title) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(row, this, 14, 8, 14, 8);
+        row.addView(Ui.text(this, title, 14.5f, R.color.text_primary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView clock = Ui.text(this, com.elaraby.hadith.daily.AdhkarAuto.label(this, which),
+                13, R.color.brand, true);
+        clock.setOnClickListener(v -> pickAutoTime(which));
+        row.addView(clock);
+
+        Switch sw = new Switch(this);
+        sw.setChecked(com.elaraby.hadith.daily.AdhkarAuto.on(this, which));
+        sw.setOnCheckedChangeListener((b, on) -> {
+            com.elaraby.hadith.daily.AdhkarAuto.setOn(this, which, on);
+            if (on) askNotifForAuto();
+            Toast.makeText(this, on
+                    ? "سيبدأ في " + com.elaraby.hadith.daily.AdhkarAuto.label(this, which)
+                    : "أُوقف", Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout.LayoutParams slp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.setMarginStart(Ui.dp(this, 12));
+        row.addView(sw, slp);
+        return row;
+    }
+
+    private void pickAutoTime(String which) {
+        int m = com.elaraby.hadith.daily.AdhkarAuto.minutes(this, which);
+        new TimePickerDialog(this, (view, h, min) -> {
+            com.elaraby.hadith.daily.AdhkarAuto.setMinutes(this, which, h * 60 + min);
+            recreate();
+        }, m / 60, m % 60, true).show();
+    }
+
+    /** Android 13 and up asks once; a refusal is allowed and only costs the banner. */
+    private void askNotifForAuto() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) return;
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7310);
     }
 
     private LinearLayout card() {

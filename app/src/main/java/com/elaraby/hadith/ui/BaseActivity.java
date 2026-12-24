@@ -32,6 +32,10 @@ public abstract class BaseActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try {
+            com.elaraby.hadith.daily.AdhkarAuto.opened(this);
+        } catch (Throwable ignored) {
+        }
         // The mode is baked into this activity's context at creation time, so a
         // screen that is only brought back to the front (home, favourites, …)
         // keeps the old palette until it is rebuilt. Rebuild it here.

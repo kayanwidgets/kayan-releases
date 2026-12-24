@@ -1,0 +1,84 @@
+package com.elaraby.hadith.daily;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+import com.elaraby.hadith.MainActivity;
+import com.elaraby.hadith.R;
+
+/** The two beats of the daily adhkar: the notification, and five minutes later the playback. */
+public class AutoReceiver extends BroadcastReceiver {
+
+    public static final String NOTIFY = "com.elaraby.hadith.AUTO_NOTIFY";
+    public static final String PLAY = "com.elaraby.hadith.AUTO_PLAY";
+
+    public static final String CHANNEL = "adhkar_auto";
+    private static final int NOTIF_ID = 7301;
+
+    @Override
+    public void onReceive(Context c, Intent intent) {
+        String action = intent == null ? null : intent.getAction();
+        String which = intent == null ? AdhkarAuto.MORNING : intent.getStringExtra("which");
+        if (which == null) which = AdhkarAuto.MORNING;
+        if (NOTIFY.equals(action)) {
+            try {
+                notifyNow(c, which);
+            } catch (Exception ignored) {
+            }
+            AdhkarAuto.scheduleGrace(c, which);
+            AdhkarAuto.schedule(c, which);       // tomorrow's
+        } else if (PLAY.equals(action)) {
+            try {
+                Intent svc = new Intent(c, AdhkarPlayService.class);
+                svc.putExtra("which", which);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(svc);
+                else c.startService(svc);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** «أذكار الصباح» with the one line that says what happens if he does nothing. */
+    public static void notifyNow(Context c, String which) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذكار في وقتها",
+                    NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه بموعد أذكار الصباح والمساء، ويبدأ التشغيل بعده");
+            ch.enableVibration(true);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        boolean morning = AdhkarAuto.MORNING.equals(which);
+        String title = morning ? "أذكار الصباح" : "أذكار المساء";
+        String body = "يفتح التشغيل تلقائيًا بعد " + com.elaraby.hadith.tasbih.Digits.ar(AdhkarAuto.GRACE_MINUTES)
+                + " دقائق إن لم تفتح التطبيق";
+
+        Intent open = new Intent(c, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(c, 11, open, flags);
+
+        Notification n = new Notification.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build();
+        try {
+            nm.notify(NOTIF_ID, n);
+        } catch (SecurityException ignored) {
+        }
+    }
+}

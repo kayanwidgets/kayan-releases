@@ -221,11 +221,12 @@ public class AdhkarChapterActivity extends BaseActivity {
         title.setAutoSizeTextTypeUniformWithConfiguration(18, 31, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         // the file's title bar block is 45dp tall (hero 193 + 45 + 10 margin = the card at 248dp)
-        title.setIncludeFontPadding(false);
         title.setLineSpacing(0, 1f);
         Ui.pad(title, this, 24, 0, 24, 0);
+        // a floor, not a fixed height: at his larger font the 45dp bar cut the title's descenders
+        title.setMinimumHeight(titlePx);
         page.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, titlePx));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
         LinearLayout card = Ui.column(this);

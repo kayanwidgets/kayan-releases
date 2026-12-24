@@ -44,6 +44,7 @@ public class BooksActivity extends BaseActivity {
         page.addView(Bars.top(this, title, true));
 
         ListView list = new ListView(this);
+        list.setVerticalScrollBarEnabled(false);   // no grey bar anywhere
         list.setDivider(null);
         list.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 14));
         list.setClipToPadding(false);

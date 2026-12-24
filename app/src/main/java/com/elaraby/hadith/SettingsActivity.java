@@ -666,6 +666,7 @@ public class SettingsActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final ListView list = new ListView(this);
+ list.setVerticalScrollBarEnabled(false);   // no grey bar anywhere
         final java.util.List<Place> shown = new java.util.ArrayList<>();
         final boolean[] withMine = {true};
 

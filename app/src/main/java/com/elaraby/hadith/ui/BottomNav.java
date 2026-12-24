@@ -36,7 +36,7 @@ public final class BottomNav {
             ImageView ic = Ui.icon(a, icons[i], 28);
             ic.setAlpha(i == selected ? 1f : 0.72f);
             item.addView(ic);
-            TextView tv = Ui.text(a, a.getString(labels[i]), 10.5f,
+            TextView tv = Ui.text(a, a.getString(labels[i]), 10f,
                     i == selected ? R.color.brand : R.color.text_muted, i == selected);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);

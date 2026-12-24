@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.elaraby.hadith"
-    android:versionCode="22"
-    android:versionName="0.7.4">
+    android:versionCode="23"
+    android:versionName="0.7.5">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -60,6 +60,8 @@
         <activity android:name=".AdhkarActivity" android:exported="false" />
         <activity android:name=".AdhkarChaptersActivity" android:exported="false" />
         <activity android:name=".AdhkarChapterActivity" android:exported="false" />
+        <activity android:name=".AdhkarListActivity" android:exported="false" />
+        <activity android:name=".AdhkarSortActivity" android:exported="false" />
         <activity android:name=".HadithListActivity" android:exported="false" />
         <activity android:name=".WirdActivity" android:exported="false" />
         <activity android:name=".TopicsActivity" android:exported="false" />

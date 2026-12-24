@@ -34,7 +34,7 @@ public class AdhkarActivity extends BaseActivity {
     private static final float[] SLOT_R = {0.5120f, 0f, 0.4160f, 0f};
     private static final float[][] ROWS = {
             {0.4470f, 0.0980f}, {0.5580f, 0.0980f}, {0.6680f, 0.0980f}};
-    private static final float[] STRIP = {0.1280f, 0.7560f, 0.7440f, 0.0680f};
+    private static final float[] STRIP = {0.1280f, 0.8210f, 0.7440f, 0.0700f};
     private static final float[] NAV = {0.03f, 0.8720f, 0.94f, 0.1100f};
     private static final float[] HEAD = {0.10f, 0.2880f, 0.80f, 0.0880f};
 
@@ -179,13 +179,21 @@ public class AdhkarActivity extends BaseActivity {
 
     private void open(int which) {
         switch (which) {
-            case 0: chapter(CH_SABAH_MASAA, "أذكار المساء", "evening"); break;
-            case 1: chapter(CH_SABAH_MASAA, "أذكار الصباح", "morning"); break;
+            case 0: listOfTheDay("evening", "أذكار المساء"); break;
+            case 1: listOfTheDay("morning", "أذكار الصباح"); break;
             case 2: chapter(CH_SLEEP, "أذكار النوم", null); break;
             case 3: chapter(CH_AFTER_PRAYER, "أذكار بعد الصلاة", null); break;
             case 4: list(true); break;
             default: list(false); break;
         }
+    }
+
+    /** the tile opens the list of cards, the way his reference draws it, not one card on its own */
+    private void listOfTheDay(String filter, String title) {
+        Intent i = new Intent(this, AdhkarListActivity.class);
+        i.putExtra(AdhkarListActivity.EXTRA_FILTER, filter);
+        i.putExtra(AdhkarListActivity.EXTRA_TITLE, title);
+        startActivity(i);
     }
 
     private void chapter(int num, String title, String filter) {
@@ -208,12 +216,18 @@ public class AdhkarActivity extends BaseActivity {
     private View todayStrip() {
         LinearLayout words = Ui.column(this);
         words.setGravity(Gravity.CENTER);
-        TextView t = Ui.text(this, "أذكار اليوم", 15, R.color.brand, true);
+        // the card is drawn here, not left empty: the two lines sit inside its border
+        words.setBackground(Ui.stroked(this, R.color.surface, 14, R.color.gold_edge_soft, 1));
+        Ui.pad(words, this, 10, 3, 10, 3);
+        TextView t = Ui.text(this, "أذكار اليوم", 14, R.color.brand, true);
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         words.addView(t);
-        TextView s = Ui.text(this, "معنا نعيش مع ذكر الله · " + TILE_LABELS[today], 11,
+        TextView s = Ui.text(this, "معنا نعيش مع ذكر الله · " + TILE_LABELS[today], 10.5f,
                 R.color.text_muted, false);
+        s.setSingleLine(true);
+        s.setAutoSizeTextTypeUniformWithConfiguration(8, 10, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
         s.setTypeface(Ui.naskh(this));
         s.setGravity(Gravity.CENTER);
         words.addView(s);

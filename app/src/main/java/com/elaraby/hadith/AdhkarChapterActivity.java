@@ -18,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.elaraby.hadith.data.Adhkar;
+import com.elaraby.hadith.data.AdhkarOrder;
 import com.elaraby.hadith.tasbih.Digits;
 import com.elaraby.hadith.ui.Frac;
 import com.elaraby.hadith.ui.RingView;
@@ -70,7 +71,9 @@ public class AdhkarChapterActivity extends BaseActivity {
             return;
         }
         String filter = getIntent().getStringExtra(EXTRA_FILTER);
-        items = ch.items(filter);
+        this.filter = filter;
+        // the reader's own order if he sorted this list, otherwise the book's
+        items = AdhkarOrder.apply(this, chapterNum, filter, ch.items(filter));
         if (items.isEmpty()) {
             finish();
             return;
@@ -80,6 +83,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     }
 
     private List<Adhkar.Dhikr> items;
+    private String filter;
 
     private android.media.MediaPlayer player;
 

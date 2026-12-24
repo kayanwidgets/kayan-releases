@@ -192,13 +192,23 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         Ui.pad(row, this, 14, 8, 14, 8);
-        row.addView(Ui.text(this, title, 14.5f, R.color.text_primary, false),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView name = Ui.text(this, title, 14.5f, R.color.text_primary, false);
+        name.setSingleLine(true);
+        name.setAutoSizeTextTypeUniformWithConfiguration(11, 14, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView clock = Ui.text(this, com.elaraby.hadith.daily.AdhkarAuto.label(this, which),
                 13, R.color.brand, true);
         clock.setOnClickListener(v -> pickAutoTime(which));
-        row.addView(clock);
+        // عند الخط العريض على ٣٦٠dp كان الوقت بيتزنق تحت المفتاح؛ سطر واحد ومساحة محفوظة
+        clock.setSingleLine(true);
+        clock.setMinWidth(Ui.dp(this, 62));
+        clock.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams clp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.setMarginStart(Ui.dp(this, 8));
+        row.addView(clock, clp);
 
         Switch sw = new Switch(this);
         sw.setChecked(com.elaraby.hadith.daily.AdhkarAuto.on(this, which));

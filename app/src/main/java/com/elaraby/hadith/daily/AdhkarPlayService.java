@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.app.TaskStackBuilder;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
@@ -17,6 +18,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 
 import com.elaraby.hadith.MainActivity;
+import com.elaraby.hadith.AdhkarChapterActivity;
+import com.elaraby.hadith.AdhkarListActivity;
 import com.elaraby.hadith.R;
 import com.elaraby.hadith.ui.ThemeManager;
 import com.elaraby.hadith.data.Adhkar;
@@ -38,6 +41,8 @@ public class AdhkarPlayService extends Service {
     /** the service says which record it is on, so the card can follow the run */
     public static final String ACTION_AT = "com.elaraby.hadith.PLAY_AT";
     public static final String ACTION_STATE = "com.elaraby.hadith.PLAY_STATE";
+    /** the last record of the list finished: the screen shows «تم بفضل الله» and the phone is told */
+    public static final String ACTION_DONE = "com.elaraby.hadith.PLAY_DONE";
     private static final int NOTIF_ID = 7302;
 
     private MediaPlayer player;
@@ -68,7 +73,6 @@ public class AdhkarPlayService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        startInForeground();
         Adhkar.load(this);
         buildQueue();
         if (queue.isEmpty()) {
@@ -82,6 +86,7 @@ public class AdhkarPlayService extends Service {
                 if (startDhikr.equals(queue.get(k).id)) { at = k; break; }
             }
         }
+        startInForeground();   // after the queue is known, so the tap can name the record
         playCurrent();
         return START_NOT_STICKY;
     }
@@ -98,6 +103,50 @@ public class AdhkarPlayService extends Service {
         }
     }
 
+
+    /**
+     * الدوسة على الإشعار تفتح الذكر اللي بيتشغّل دلوقتي، مش الصفحة الرئيسية:
+     * الرئيسية ← قائمة الأذكار ← كارت الذكر، فالرجوع بيرجع خطوة خطوة.
+     */
+    private Notification buildNotification() {
+        int pflags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pflags |= PendingIntent.FLAG_IMMUTABLE;
+
+        Intent card = new Intent(this, AdhkarChapterActivity.class);
+        card.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);
+        card.putExtra(AdhkarChapterActivity.EXTRA_FILTER, which);
+        if (at >= 0 && at < queue.size()) {
+            card.putExtra(AdhkarChapterActivity.EXTRA_ID, queue.get(at).id);
+        }
+        card.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        TaskStackBuilder stack = TaskStackBuilder.create(this);
+        stack.addNextIntent(new Intent(this, MainActivity.class));
+        stack.addNextIntent(new Intent(this, AdhkarListActivity.class));
+        stack.addNextIntent(card);
+        PendingIntent pi = stack.getPendingIntent(12, pflags);
+
+        Intent stop = new Intent(this, AdhkarPlayService.class);
+        stop.setAction("stop");
+        PendingIntent stopPi = PendingIntent.getService(this, 13, stop, pflags);
+
+        String nowTitle = AdhkarAuto.MORNING.equals(which) ? "أذكار الصباح" : "أذكار المساء";
+        return new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setContentTitle(nowTitle)
+                .setContentText("اضغط للرجوع إلى الذكر الذي يعمل الآن")
+                .setOngoing(true)
+                .setContentIntent(pi)
+                .addAction(new Notification.Action.Builder(null, "إيقاف", stopPi).build())
+                .build();
+    }
+
+    /** the card on screen changes with every track, so the tap target has to change with it */
+    private void refreshNotification() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(NOTIF_ID, buildNotification());
+    }
+
     private void startInForeground() {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -107,23 +156,7 @@ public class AdhkarPlayService extends Service {
             ch.setSound(null, null);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(this, MainActivity.class);
-        int pflags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pflags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getActivity(this, 12, open, pflags);
-
-        Intent stop = new Intent(this, AdhkarPlayService.class);
-        stop.setAction("stop");
-        PendingIntent stopPi = PendingIntent.getService(this, 13, stop, pflags);
-
-        Notification n = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle(AdhkarAuto.MORNING.equals(which) ? "أذكار الصباح" : "أذكار المساء")
-                .setContentText("يعمل الآن")
-                .setOngoing(true)
-                .setContentIntent(pi)
-                .addAction(new Notification.Action.Builder(null, "إيقاف", stopPi).build())
-                .build();
+        Notification n = buildNotification();
 
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -134,6 +167,12 @@ public class AdhkarPlayService extends Service {
 
     private void playCurrent() {
         if (at >= queue.size()) {
+            // القائمة خلصت: الإشعار بيفضل يطلع حتى لو التطبيق مقفول
+            com.elaraby.hadith.notify.Notifier.adhkarDone(this,
+                    AdhkarAuto.MORNING.equals(which) ? "أذكار الصباح" : "أذكار المساء");
+            Intent done = new Intent(ACTION_DONE);
+            done.setPackage(getPackageName());
+            sendBroadcast(done);
             state(false);
             stopSelf();
             return;
@@ -163,6 +202,7 @@ public class AdhkarPlayService extends Service {
             player.start();
             applySpeed(player);   // after start(): a pre-start PlaybackParams is dropped on many devices
             state(true);
+            refreshNotification();
             Intent now = new Intent(ACTION_AT);
             now.setPackage(getPackageName());
             now.putExtra("id", d.id);

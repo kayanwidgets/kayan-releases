@@ -48,6 +48,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     public static final String EXTRA_AUTOPLAY = "adhkar_autoplay";
     /** "morning" or "evening" for the two lists of the day-and-night chapter; null for all of it */
     public static final String EXTRA_FILTER = "adhkar_filter";
+    /** الذكر اللي بيتشغّل، لما المستخدم يدوس على إشعار التشغيل */
+    public static final String EXTRA_ID = "adhkar_id";
 
     private int chapterNum = 27;
     private int index = 0;
@@ -88,12 +90,19 @@ public class AdhkarChapterActivity extends BaseActivity {
             finish();
             return;
         }
+        String openId = getIntent().getStringExtra(EXTRA_ID);
+        if (openId != null) {
+            for (int k = 0; k < items.size(); k++) {
+                if (openId.equals(items.get(k).id)) { index = k; break; }
+            }
+        }
         index = Math.max(0, Math.min(items.size() - 1, index));
         // the file keeps the app's bottom bar on this screen too
         setScreen(build(), true);
         android.content.IntentFilter rf = new android.content.IntentFilter();
         rf.addAction(com.elaraby.hadith.daily.AdhkarPlayService.ACTION_AT);
         rf.addAction(com.elaraby.hadith.daily.AdhkarPlayService.ACTION_STATE);
+        rf.addAction(com.elaraby.hadith.daily.AdhkarPlayService.ACTION_DONE);
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             registerReceiver(playRx, rf, android.content.Context.RECEIVER_NOT_EXPORTED);
         } else {
@@ -160,6 +169,8 @@ public class AdhkarChapterActivity extends BaseActivity {
                 for (int k = 0; k < items.size(); k++) {
                     if (id.equals(items.get(k).id) && k != index) { goTo(k); return; }
                 }
+            } else if (com.elaraby.hadith.daily.AdhkarPlayService.ACTION_DONE.equals(i.getAction())) {
+                showDoneCard();
             } else if (com.elaraby.hadith.daily.AdhkarPlayService.ACTION_STATE.equals(i.getAction())) {
                 setListening(i.getBooleanExtra("playing", false));
             }

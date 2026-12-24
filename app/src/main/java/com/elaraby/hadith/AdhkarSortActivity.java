@@ -64,6 +64,7 @@ public class AdhkarSortActivity extends BaseActivity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);   // he asked for the grey bar to be gone
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 16, 4, 16, 10);
         cards = Ui.column(this);

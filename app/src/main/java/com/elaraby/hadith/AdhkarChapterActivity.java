@@ -43,6 +43,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     public static final String EXTRA_CHAPTER = "adhkar_chapter";
     public static final String EXTRA_INDEX = "adhkar_index";
     public static final String EXTRA_TITLE = "adhkar_title";
+    /** true when the reader started the run from the start of the list: the chain keeps going */
+    public static final String EXTRA_AUTOPLAY = "adhkar_autoplay";
     /** "morning" or "evening" for the two lists of the day-and-night chapter; null for all of it */
     public static final String EXTRA_FILTER = "adhkar_filter";
 
@@ -85,18 +87,43 @@ public class AdhkarChapterActivity extends BaseActivity {
         index = Math.max(0, Math.min(items.size() - 1, index));
         // the file keeps the app's bottom bar on this screen too
         setScreen(build(), true);
+        if (getIntent().getBooleanExtra(EXTRA_AUTOPLAY, false)) {
+            // a continuous run hands over from the previous record: this one starts by itself
+            getWindow().getDecorView().post(() -> {
+                if (!isFinishing()) play(item(), true);
+            });
+        }
     }
 
     private List<Adhkar.Dhikr> items;
     private String filter;
 
     private android.media.MediaPlayer player;
+    /** how many times the current record's own file has been played in this run */
+    private int played = 0;
+    /** the continuous run: after the record's repetitions, the next record plays by itself */
+    private boolean chaining = false;
+    private TextView listenLabel;
 
     /**
      * Plays this card's own recording. A card the dataset has no recording for says so instead of
      * playing its neighbour's: one recitation belongs to one card.
      */
     private void play(Adhkar.Dhikr d) {
+        play(d, false);
+    }
+
+    /**
+     * @param chain true when this record is part of the continuous run: it repeats by its own
+     *              count and then hands over to the next record in the order the reader set
+     */
+    private void play(final Adhkar.Dhikr d, final boolean chain) {
+        chaining = chain;
+        played = 0;
+        startFile(d, chain);
+    }
+
+    private void startFile(final Adhkar.Dhikr d, final boolean chain) {
         if (d.audio == null) {
             Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
             return;
@@ -116,9 +143,40 @@ public class AdhkarChapterActivity extends BaseActivity {
                 player.setPlaybackParams(new android.media.PlaybackParams()
                         .setSpeed(sp).setPitch(1f));
             }
+            if (chain) {
+                final int want = Math.max(1, d.target);
+                player.setOnCompletionListener(mp -> {
+                    played++;
+                    if (played < want) {
+                        try {
+                            mp.seekTo(0);
+                            mp.start();
+                        } catch (Exception ignored) {
+                            startFile(d, true);
+                        }
+                        return;
+                    }
+                    int next = nextDhikr();
+                    if (next >= 0) {
+                        goTo(next, true);
+                    } else {
+                        chaining = false;
+                        setListening(false);
+                    }
+                });
+                setListening(true);
+            }
         } catch (Exception e) {
             stop();
             Toast.makeText(this, "تعذّر تشغيل التسجيل", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** the card says which record is being recited right now */
+    private void setListening(boolean on) {
+        if (listenLabel != null) {
+            listenLabel.setText(on ? "يُشغَّل الآن" : "استمع للذكر");
+            listenLabel.setTextColor(Ui.color(this, on ? R.color.gold_deep : R.color.brand));
         }
     }
 
@@ -372,6 +430,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
+        if (listenLabel == null && "استمع للذكر".equals(label)) listenLabel = t;
         Ui.margin(t, this, 0, 4, 0, 0);
         col.addView(t);
         col.setOnClickListener(click);
@@ -618,9 +677,14 @@ public class AdhkarChapterActivity extends BaseActivity {
     }
 
     private void goTo(int target) {
+        goTo(target, false);
+    }
+
+    private void goTo(int target, boolean autoplay) {
         Intent i = new Intent(this, AdhkarChapterActivity.class);
         i.putExtra(EXTRA_CHAPTER, chapterNum);
         i.putExtra(EXTRA_INDEX, target);
+        i.putExtra(EXTRA_AUTOPLAY, autoplay);
         if (titleOverride != null) i.putExtra(EXTRA_TITLE, titleOverride);
         startActivity(i);
         finish();

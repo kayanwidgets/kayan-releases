@@ -554,3 +554,6 @@ img{display:block}
 .adh-done-card .dc-s{font-family:Naskh,serif;font-size:14rem;color:var(--text-2);margin-top:8rem;line-height:1.5}
 .adh-done-card .dc-b{margin-top:16rem;border:0;border-radius:22rem;background:var(--brand);color:#fff;
   font-family:Cairo;font-weight:700;font-size:15rem;padding:10rem 28rem}
+
+/* خط عريض لكل الواجهة، زي إعداد الخط العريض على الموبايل */
+html.boldtext body,html.boldtext .adh-text,html.boldtext .rowcard .t,html.boldtext .adh-row .t{font-weight:700}

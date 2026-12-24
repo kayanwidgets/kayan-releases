@@ -1004,6 +1004,16 @@ function setSave(s) { localStorage.setItem('settings2', JSON.stringify(s)); }
 function adhSpeed() { var s = setLoad(); return (s && s.adhSpeed) || 1.5; }
 function adhSetSpeed(v) { var s = setLoad(); s.adhSpeed = v; setSave(s); }
 
+/* حجم الخط والعرض زي إعدادات الموبايل: كل المقاسات في الموقع rem، فتكبير الجذر يكبّر
+   الواجهة كلها بنسبة واحدة، والحلقة تفضل بمقاسها المقفول. */
+function fontScale() { var s = setLoad(); return (s && s.fontScale) || 1; }
+function boldText() { var s = setLoad(); return !!(s && s.boldText); }
+function applyFontScale() {
+  document.documentElement.style.fontSize =
+    'calc(min(100vw, 430px) / 393 * ' + fontScale() + ')';
+  document.documentElement.classList.toggle('boldtext', boldText());
+}
+
 /* مقاس حلقة الخرز يُقفل مرة واحدة عند التحميل، فلا يتغيّر مع السكرول ولا مع شريط سفاري.
    في الأندرويد المقاس من ارتفاع الإطار (٢٤٠/١٤٥٦)، وهنا نفس النسبة بسقف عرض الشاشة. */
 var __ringW = 0;
@@ -1084,6 +1094,12 @@ function settingsView() {
     html += '<button class="chip ' + (s.theme === p[0] ? 'on' : '') + '" data-th="' + p[0] + '">' + p[1] + '</button>';
   });
   html += '</div></div>';
+  html += '<div class="sec-title">حجم الخط</div><div class="card" style="padding:14rem"><div class="chips" style="margin:0">';
+  [['1','عادي'],['1.15','كبير'],['1.3','أكبر']].forEach(function (p) {
+    html += '<button class="chip ' + (fontScale() === parseFloat(p[0]) ? 'on' : '') + '" data-fs="' + p[0] + '">' + p[1] + '</button>';
+  });
+  html += '</div><div class="srow" style="padding:12rem 0 0"><span class="k">خط عريض</span>' +
+    '<button class="switch ' + (boldText() ? 'on' : '') + '" id="boldtx"></button></div></div>';
   html += '<div class="sec-title">سرعة صوت الأذكار</div><div class="card" style="padding:14rem"><div class="chips" style="margin:0">';
   [1, 1.25, 1.5, 2, 2.5].forEach(function (v) {
     html += '<button class="chip ' + (adhSpeed() === v ? 'on' : '') + '" data-spd="' + v + '">×' + (v === 1 ? '1' : String(v).replace('.', '٫')) + '</button>';
@@ -1123,6 +1139,11 @@ function settingsView() {
   $$('[data-th]').forEach(function (b) { b.onclick = function () { setTheme(b.dataset.th); s.theme = b.dataset.th; setSave(s); settingsView(); }; });
   $$('[data-pre]').forEach(function (b) { b.onclick = function () { s.preAdhan = +b.dataset.pre; setSave(s); settingsView(); }; });
   $$('[data-spd]').forEach(function (b) { b.onclick = function () { adhSetSpeed(parseFloat(b.dataset.spd)); settingsView(); }; });
+  $$('[data-fs]').forEach(function (b) { b.onclick = function () {
+    var s2 = setLoad(); s2.fontScale = parseFloat(b.dataset.fs); setSave(s2); applyFontScale(); settingsView(); }; });
+  var bt = $('#boldtx');
+  if (bt) bt.onclick = function () {
+    var s2 = setLoad(); s2.boldText = !s2.boldText; setSave(s2); applyFontScale(); settingsView(); };
   $('#notif').onclick = function () {
     if (s.notif) { s.notif = false; setSave(s); scheduleNotifs(); settingsView(); return; }
     if (typeof Notification === 'undefined') { toast('المتصفح لا يدعم الإشعارات'); return; }
@@ -1606,6 +1627,7 @@ async function route() {
 }
 
 lockRingSizes();
+applyFontScale();
 window.addEventListener('orientationchange', function () {
   // الدوران يغيّر العرض فعلًا؛ أما ارتفاع شريط سفاري فلا يحرّك الحلقة
   if (Math.min(window.innerWidth || 393, 430) !== __ringW) lockRingSizes();

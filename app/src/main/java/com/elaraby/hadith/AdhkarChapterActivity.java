@@ -158,24 +158,46 @@ public class AdhkarChapterActivity extends BaseActivity {
         page.setBackgroundColor(Ui.color(this, R.color.bg));
         final Adhkar.Dhikr d = item();
 
-        ImageView hero = new TopCropImage(this, 672f / 282f);
-        hero.setImageResource(R.drawable.header_real);
+        // the file's art window: 330 of the 1456 frame, top-aligned at the art's own scale
+        android.widget.FrameLayout hero = new android.widget.FrameLayout(this);
+        hero.setClipChildren(true);
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.header_real);
+        art.setScaleType(ImageView.ScaleType.FIT_XY);
+        int artW = 1920, artH = 1000;
+        android.graphics.drawable.Drawable ad = art.getDrawable();
+        if (ad != null && ad.getIntrinsicWidth() > 0) {
+            artW = ad.getIntrinsicWidth();
+            artH = ad.getIntrinsicHeight();
+        }
+        int naturalH = Math.round(getResources().getDisplayMetrics().widthPixels
+                * (float) artH / artW);
+        hero.addView(art, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, naturalH, Gravity.TOP));
+        View fade = new View(this);
+        int bg = Ui.color(this, R.color.bg);
+        fade.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{bg & 0x00FFFFFF, bg}));
+        hero.addView(fade, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 53), Gravity.BOTTOM));
+        int hh = getResources().getDisplayMetrics().heightPixels;
         page.addView(hero, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 330f / 1456f)));
 
-        TextView title = Ui.text(this, screenTitle(), 22, R.color.header_title, true);
+        TextView title = Ui.text(this, screenTitle(), 30, R.color.header_title, true);
         title.setTypeface(Ui.display(this));
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
-        title.setAutoSizeTextTypeUniformWithConfiguration(14, 22, 1,
+        title.setAutoSizeTextTypeUniformWithConfiguration(18, 30, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
-        Ui.pad(title, this, 28, 10, 28, 6);
+        Ui.pad(title, this, 24, 6, 24, 3);
         page.addView(title);
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
         LinearLayout card = Ui.column(this);
-        card.setBackground(Ui.stroked(this, R.color.surface, 14, R.color.gold_edge, 1));
-        Ui.pad(card, this, 16, 12, 16, 6);
+        card.setBackground(Ui.goldFrame(this, R.color.surface, 15));
+        Ui.pad(card, this, 15, 13, 15, 9);
         card.addView(archText(d), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -183,7 +205,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         hair.setBackgroundColor(Ui.color(this, R.color.divider));
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1)));
-        hlp.setMargins(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+        hlp.setMargins(0, Ui.dp(this, 9), 0, Ui.dp(this, 7));
         card.addView(hair, hlp);
 
         LinearLayout src = Ui.row(this);
@@ -192,26 +214,33 @@ public class AdhkarChapterActivity extends BaseActivity {
         chev.setImageResource(R.drawable.ic_back);
         chev.setRotation(270f);
         chev.setColorFilter(Ui.color(this, R.color.text_muted), PorterDuff.Mode.SRC_IN);
-        src.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 12), Ui.dp(this, 12)));
-        TextView lbl = Ui.text(this, "المصدر", 10, R.color.brand, true);
+        src.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 11), Ui.dp(this, 11)));
+        TextView lbl = Ui.text(this, "المصدر", 8, R.color.brand, true);
         lbl.setTypeface(Ui.naskh(this));
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         llp.setMargins(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0);
         src.addView(lbl, llp);
-        TextView ref = Ui.text(this, d.reference == null ? "" : d.reference.trim(),
-                10, R.color.text_secondary, false);
+        final String fullRef = d.reference == null ? "" : d.reference.trim();
+        TextView ref = Ui.text(this, fullRef, 8, R.color.text_secondary, false);
         ref.setTypeface(Ui.naskh(this));
         ref.setGravity(Gravity.START);
-        ref.setMaxLines(2);
+        ref.setSingleLine(true);
         ref.setEllipsize(android.text.TextUtils.TruncateAt.END);
         src.addView(ref, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        src.setOnClickListener(v -> {
+            if (fullRef.isEmpty()) return;
+            new android.app.AlertDialog.Builder(this)
+                    .setMessage(fullRef)
+                    .setPositiveButton("حسنًا", null)
+                    .show();
+        });
         card.addView(src);
 
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        clp.setMargins(Ui.dp(this, 13), Ui.dp(this, 6), Ui.dp(this, 13), 0);
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 560f / 1456f));
+        clp.setMargins(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), 0);
         page.addView(card, clp);
 
         // ---- listen | the bead counter | share ----
@@ -227,7 +256,7 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         beads = new BeadRing(this);
         beads.setOnClickListener(v -> tap(d));
-        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
+        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 140), Ui.dp(this, 140)));
 
         crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -240,7 +269,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         TextView prev = cta("السابق");
         prev.setAlpha(index > 0 ? 1f : 0.45f);
         prev.setOnClickListener(v -> go(-1));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f);
         plp.setMarginEnd(Ui.dp(this, 10));
         ctas.addView(prev, plp);
         TextView next = cta("التالي");
@@ -249,7 +278,7 @@ public class AdhkarChapterActivity extends BaseActivity {
             int t = nextDhikr();
             if (t >= 0) goTo(t);
         });
-        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f));
+        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f));
         page.addView(ctas);
 
         refresh(d);

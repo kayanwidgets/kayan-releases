@@ -397,13 +397,13 @@ public class AdhkarActivity extends BaseActivity {
         row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 50)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, label, 15, R.color.brand, true);
+        TextView t = Ui.text(this, label, 15, R.color.text_primary, true);
         t.setTypeface(Ui.naskh(this));
         t.setSingleLine(true);
         t.setAutoSizeTextTypeUniformWithConfiguration(12, 15, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         words.addView(t);
-        TextView s = Ui.text(this, sub, 10.5f, R.color.text_muted, false);
+        TextView s = Ui.text(this, sub, 10.5f, R.color.text_secondary, false);
         s.setTypeface(Ui.naskh(this));
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(

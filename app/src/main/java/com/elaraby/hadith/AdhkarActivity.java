@@ -157,7 +157,6 @@ public class AdhkarActivity extends BaseActivity {
         // the magnifier sits at the reading edge, the placeholder after it, as his design has them
         ImageView ic = new ImageView(this);
         ic.setImageResource(R.drawable.i3_search);
-        ic.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20));
         ip.setMargins(0, 0, Ui.dp(this, 8), 0);
         box.addView(ic, ip);
@@ -300,7 +299,7 @@ public class AdhkarActivity extends BaseActivity {
         ImageView icon = new ImageView(this);
         icon.setImageResource(art);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 33), Ui.dp(this, 33)));
+        row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
 
         LinearLayout words = Ui.column(this);
         TextView t = Ui.text(this, label, 11.5f, R.color.brand, true);

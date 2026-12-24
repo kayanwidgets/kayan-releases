@@ -60,6 +60,7 @@ public class AdhkarListShots extends ReviewShots {
         AdhkarOrder.reset(ApplicationProvider.getApplicationContext(), 27, "morning");
         AdhkarOrder.reset(ApplicationProvider.getApplicationContext(), 27, "evening");
 
+        render(launch(AdhkarListActivity.class, list("morning", "أذكار الصباح"), "dark"), "LIST-dark-morning");
         render(launch(AdhkarListActivity.class, list("morning", "أذكار الصباح"), "light"),
                 "LIST-morning");
         render(launch(AdhkarListActivity.class, list("evening", "أذكار المساء"), "light"),
@@ -68,6 +69,7 @@ public class AdhkarListShots extends ReviewShots {
         Intent s = new Intent(ApplicationProvider.getApplicationContext(),
                 AdhkarSortActivity.class);
         s.putExtra(AdhkarSortActivity.EXTRA_FILTER, "morning");
+        render(launch(AdhkarSortActivity.class, s, "dark"), "SORT-dark-morning");
         render(launch(AdhkarSortActivity.class, s, "light"), "SORT-morning");
 
         // a saved order must be the order the list shows: reverse the morning list and re-render

@@ -83,7 +83,7 @@ public class RingView extends View {
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         int size = Math.min(w, h);
-        float stroke = Math.max(3f, size * 0.075f);
+        float stroke = Math.max(3f, size * 0.105f);
         track.setStrokeWidth(stroke);
         arc.setStrokeWidth(stroke);
         float pad = stroke / 2f + 1f;
@@ -100,7 +100,7 @@ public class RingView extends View {
         // stacked, as the mockup has it: the count big and centred, «من ٣٣» small under it
         String big = bigText != null ? bigText : Digits.ar(done);
         String sub = bigText != null ? subText : "من " + Digits.ar(total);
-        num.setTextSize(size * (bigText != null ? 0.30f : 0.34f));
+        num.setTextSize(size * (bigText != null ? 0.40f : 0.34f));
         small.setTextSize(size * 0.13f);
         canvas.drawText(big, cx, cy + num.getTextSize() * 0.18f, num);
         if (sub != null && !sub.isEmpty()) {

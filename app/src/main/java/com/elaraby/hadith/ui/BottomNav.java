@@ -39,8 +39,8 @@ public final class BottomNav {
             if (i == raised) {
                 // the new section is the raised one: a brand disc behind the icon, lifted a little
                 android.widget.FrameLayout disc = new android.widget.FrameLayout(a);
-                disc.setBackground(Ui.round(a, R.color.brand, 999));
-                disc.setElevation(Ui.dp(a, 6));
+                disc.setBackground(Ui.stroked(a, R.color.nav_bg, 999, R.color.gold, 2));
+                disc.setElevation(Ui.dp(a, 4));
                 int s = Ui.dp(a, 46);
                 ic.setPadding(Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9));
                 disc.addView(ic, new android.widget.FrameLayout.LayoutParams(s, s));

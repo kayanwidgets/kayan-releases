@@ -2,6 +2,8 @@ package com.elaraby.hadith.net;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.database.Cursor;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.Intent;
@@ -162,12 +164,105 @@ public final class Updater {
     /** progress value meaning "the connection dropped, trying again from where it stopped" */
     public static final int PROGRESS_RETRY = -2;
 
-    private static final int MAX_TRIES = 5;
+    // The download itself is handed to the system's DownloadManager: it survives this app being
+    // closed or killed, it resumes a cut connection from the byte it reached (Range on its own
+    // partial file, kept on disk), it retries with backoff without asking anyone, and it shows
+    // one notification instead of a dialog that comes back every launch.
+    private static final String KEY_DL_ID = "update_dl_id";
+    private static final String KEY_DL_VC = "update_dl_vc";
+    private static final String KEY_DL_SHA = "update_dl_sha";
+    private static final String KEY_DL_SIZE = "update_dl_size";
+
+    /** true while a download for a newer version is queued or running */
+    public static boolean downloading(Context c) {
+        SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long id = p.getLong(KEY_DL_ID, -1L);
+        if (id < 0) return false;
+        int st = statusOf(c, id);
+        return st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING
+                || st == DownloadManager.STATUS_PAUSED;
+    }
+
+    /** the version code a running download is fetching, or 0 */
+    public static int downloadingVersion(Context c) {
+        if (!downloading(c)) return 0;
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DL_VC, 0);
+    }
+
+    private static int statusOf(Context c, long id) {
+        try {
+            DownloadManager dm = (DownloadManager) c.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) return -1;
+            try (Cursor cur = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                if (cur == null || !cur.moveToFirst()) return -1;
+                return cur.getInt(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            }
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** bytes already on disk for this system download, and its total; -1 when unknown */
+    private static long[] progressOf(Context c, long id) {
+        try {
+            DownloadManager dm = (DownloadManager) c.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) return null;
+            try (Cursor cur = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                if (cur == null || !cur.moveToFirst()) return null;
+                long got = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long total = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                return new long[]{got, total};
+            }
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     /**
-     * Downloads with resume into a .part file, checks the sha256, then renames into place.
-     * A dropped connection does not fail the update: the bytes already on disk stay, and the
-     * next attempt asks the server for the rest of the file only.
+     * Queues the APK once per version. A second call while that version is already downloading
+     * returns the same system download instead of starting another one.
+     */
+    private static long enqueue(Context app, Info info, File target) {
+        SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long old = p.getLong(KEY_DL_ID, -1L);
+        if (old >= 0 && p.getInt(KEY_DL_VC, 0) == info.versionCode) {
+            int st = statusOf(app, old);
+            if (st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING
+                    || st == DownloadManager.STATUS_PAUSED) return old;
+        }
+        try {
+            File dir = target.getParentFile();
+            if (dir != null && dir.exists()) {
+                File[] stale = dir.listFiles();
+                if (stale != null) for (File f : stale) if (!f.equals(target)) f.delete();
+            }
+            if (target.exists()) target.delete();
+            DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) return -1L;
+            String rel = "updates/" + target.getName();
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(info.url))
+                    .setTitle(app.getString(R.string.update_available))
+                    .setDescription(app.getString(R.string.update_message, info.versionName))
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setAllowedOverMetered(true)
+                    .setAllowedOverRoaming(false)
+                    .setDestinationInExternalFilesDir(app, null, rel);
+            long id = dm.enqueue(r);
+            p.edit().putLong(KEY_DL_ID, id)
+                    .putInt(KEY_DL_VC, info.versionCode)
+                    .putString(KEY_DL_SHA, info.sha256)
+                    .putLong(KEY_DL_SIZE, info.size).apply();
+            return id;
+        } catch (Throwable t) {
+            return -1L;
+        }
+    }
+
+    /**
+     * Downloads the APK with the system downloader, checks its sha256, then leaves it ready for
+     * the installer. A cut connection does not fail the update: the system resumes the bytes it
+     * already has, and if this app is closed the download carries on without it.
      */
     public static void download(final Context app, final Info info, final DownloadCallback cb) {
         final Handler main = new Handler(Looper.getMainLooper());
@@ -177,21 +272,54 @@ public final class Updater {
             File done = null;
             if (target == null) {
                 error = ERR_FILE;
+            } else if (target.exists() && isGood(target, info)) {
+                done = target;
+            } else if (!hasRoom(target, info.size)) {
+                error = ERR_SPACE;
             } else {
-                File part = new File(target.getPath() + ".part");
-                try {
-                    if (target.exists() && info.size > 0 && target.length() == info.size
-                            && (info.sha256.isEmpty()
-                            || info.sha256.equalsIgnoreCase(sha256(target)))) {
-                        done = target;
-                    } else if (!hasRoom(target, info.size)) {
-                        error = ERR_SPACE;
-                    } else {
-                        error = fetchWithRetry(info, target, part, main, cb);
-                        if (error == null) done = target;
+                long id = enqueue(app, info, target);
+                if (id < 0) {
+                    error = ERR_FILE;
+                } else {
+                    int failedOnce = 0;
+                    while (true) {
+                        int st = statusOf(app, id);
+                        if (st == DownloadManager.STATUS_SUCCESSFUL) break;
+                        if (st == -1) { error = ERR_FILE; break; }
+                        if (st == DownloadManager.STATUS_FAILED) {
+                            // the system gave up (a server refusal, not a dropped line). One more
+                            // queue from the top; the sha check below still guards the result.
+                            if (failedOnce++ >= 1) { error = ERR_HTTP; break; }
+                            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                                    .remove(KEY_DL_ID).apply();
+                            id = enqueue(app, info, target);
+                            if (id < 0) { error = ERR_FILE; break; }
+                            continue;
+                        }
+                        long[] pr = progressOf(app, id);
+                        if (pr != null) {
+                            final int pct = pr[1] > 0 ? (int) Math.min(100, pr[0] * 100 / pr[1]) : -1;
+                            main.post(() -> cb.onProgress(pct));
+                        }
+                        try {
+                            Thread.sleep(700L);
+                        } catch (InterruptedException ie) {
+                            break;
+                        }
                     }
-                } catch (Exception e) {
-                    error = ERR_NET;
+                    if (error == null) {
+                        if (!target.exists()) error = ERR_FILE;
+                        else if (!isGood(target, info)) {
+                            // a corrupt file must not be offered again: drop it so the next
+                            // attempt starts clean rather than failing the sha forever
+                            target.delete();
+                            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                                    .remove(KEY_DL_ID).remove(KEY_DL_VC).apply();
+                            error = ERR_SHA;
+                        } else {
+                            done = target;
+                        }
+                    }
                 }
             }
             final File fd = done;
@@ -200,87 +328,14 @@ public final class Updater {
         }, "update-download").start();
     }
 
-    /** one attempt after another, each resuming the .part left by the one before it */
-    private static String fetchWithRetry(Info info, File target, File part,
-                                         Handler main, DownloadCallback cb) {
-        String last = ERR_NET;
-        for (int attempt = 1; attempt <= MAX_TRIES; attempt++) {
-            try {
-                long have = part.exists() ? part.length() : 0;
-                if (info.size > 0 && have > info.size) { part.delete(); have = 0; }
-                if (info.size > 0 && have == info.size) {
-                    if (info.sha256.isEmpty() || info.sha256.equalsIgnoreCase(sha256(part))) {
-                        return finish(part, target);
-                    }
-                    part.delete();
-                    have = 0;
-                }
-                if (attempt > 1) {
-                    main.post(() -> cb.onProgress(PROGRESS_RETRY));
-                    Thread.sleep(700L * (attempt - 1));
-                }
-                HttpURLConnection con = (HttpURLConnection) new URL(info.url).openConnection();
-                con.setConnectTimeout(15000);
-                con.setReadTimeout(30000);
-                con.setInstanceFollowRedirects(true);
-                con.setRequestProperty("Accept-Encoding", "identity");
-                con.setRequestProperty("Cache-Control", "no-cache");
-                if (have > 0) con.setRequestProperty("Range", "bytes=" + have + "-");
-                int code = con.getResponseCode();
-                if (code == 416) {                 // the server will not resume: start clean
-                    con.disconnect();
-                    part.delete();
-                    last = ERR_NET;
-                    continue;
-                }
-                if (code != 200 && code != 206) {
-                    con.disconnect();
-                    last = code >= 500 ? ERR_NET : ERR_HTTP;
-                    continue;
-                }
-                boolean append = code == 206 && have > 0;
-                long total = info.size > 0 ? info.size
-                        : con.getContentLengthLong() + (append ? have : 0);
-                try (InputStream in = con.getInputStream();
-                     FileOutputStream out = new FileOutputStream(part, append)) {
-                    byte[] buf = new byte[64 * 1024];
-                    long got = append ? have : 0;
-                    int prev = Integer.MIN_VALUE;
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                        got += n;
-                        int pct = total > 0 ? (int) Math.min(100, got * 100 / total) : -1;
-                        if (pct != prev) {
-                            prev = pct;
-                            final int p = pct;
-                            main.post(() -> cb.onProgress(p));
-                        }
-                    }
-                    out.flush();
-                }
-                con.disconnect();
-                long now = part.length();
-                if (info.size > 0 && now < info.size) {   // the stream ended early, resume next time
-                    last = ERR_NET;
-                    continue;
-                }
-                if (!info.sha256.isEmpty() && !info.sha256.equalsIgnoreCase(sha256(part))) {
-                    part.delete();
-                    last = ERR_SHA;
-                    continue;
-                }
-                return finish(part, target);
-            } catch (Exception e) {
-                last = ERR_NET;      // the .part stays: the next attempt continues from it
-            }
+    private static boolean isGood(File f, Info info) {
+        try {
+            if (!f.exists() || f.length() == 0) return false;
+            if (info.size > 0 && f.length() != info.size) return false;
+            return info.sha256.isEmpty() || info.sha256.equalsIgnoreCase(sha256(f));
+        } catch (Exception e) {
+            return false;
         }
-        return last;
-    }
-
-    private static String finish(File part, File target) {
-        if (target.exists() && !target.delete()) return ERR_FILE;
-        return part.renameTo(target) ? null : ERR_FILE;
     }
 
     /** true when there is room for the file plus a little slack */
@@ -358,6 +413,11 @@ public final class Updater {
     /** a newer version on the server: ask, then download and install */
     public static void promptAndInstall(final Activity a, final Info info) {
         if (a == null || a.isFinishing()) return;
+        // already fetching this very version: do not ask again, just show how far it got
+        if (downloading(a) && downloadingVersion(a) == info.versionCode) {
+            downloadAndInstall(a, info);
+            return;
+        }
         new AlertDialog.Builder(a)
                 .setTitle(R.string.update_available)
                 .setMessage(a.getString(R.string.update_message, info.versionName))
@@ -446,8 +506,13 @@ public final class Updater {
         });
     }
 
-    /** Called from every screen's onResume: finishes an install whose permission was just granted. */
+    /**
+     * Called from every screen's onResume: an APK the system downloaded while the app was closed
+     * is picked up here, and an install whose permission was just granted is finished.
+     */
     public static void resumePending(Activity a) {
+        if (a == null || a.isFinishing()) return;
+        if (pendingApk == null) adoptFinishedDownload(a);
         if (pendingApk == null || a == null || a.isFinishing()) return;
         if (!pendingApk.exists()) {
             pendingApk = null;
@@ -457,6 +522,30 @@ public final class Updater {
         File apk = pendingApk;
         pendingApk = null;
         install(a, apk);
+    }
+
+    /** a system download that finished while this app was closed, checked and offered once */
+    private static void adoptFinishedDownload(Activity a) {
+        SharedPreferences p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long id = p.getLong(KEY_DL_ID, -1L);
+        if (id < 0) return;
+        int vc = p.getInt(KEY_DL_VC, 0);
+        if (vc <= 0 || vc <= currentVersionCode(a)) {
+            p.edit().remove(KEY_DL_ID).remove(KEY_DL_VC).apply();
+            return;
+        }
+        if (statusOf(a, id) != DownloadManager.STATUS_SUCCESSFUL) return;
+        File f = apkFile(a, vc);
+        Info info = new Info();
+        info.versionCode = vc;
+        info.sha256 = p.getString(KEY_DL_SHA, "");
+        info.size = p.getLong(KEY_DL_SIZE, 0L);
+        p.edit().remove(KEY_DL_ID).remove(KEY_DL_VC).apply();
+        if (f == null || !isGood(f, info)) {
+            if (f != null) f.delete();
+            return;
+        }
+        pendingApk = f;
     }
 
     /** Turns the updater's cause into something he can act on, in Arabic. */

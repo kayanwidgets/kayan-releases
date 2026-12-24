@@ -239,17 +239,40 @@ public class MainActivity extends BaseActivity {
         // that a multi-line TextView overlaps its own lines.
         // the name sits on one line now: «هدي النبي ﷺ» is short enough to breathe,
         // and it shrinks its own type on a narrow screen instead of wrapping
-        TextView name = Ui.text(this, getString(R.string.app_name), 32, R.color.header_title, true);
+        // «هدي النبي» and the ﷺ mark are two views: in the title face the ﷺ ligature came from a
+        // fallback font whose advance was short, so it drew on top of the last letter of «النبي»
+        String full = getString(R.string.app_name);
+        int cut = full.lastIndexOf(' ');
+        String head = cut > 0 ? full.substring(0, cut) : full;
+        String mark = cut > 0 ? full.substring(cut + 1) : "";
+        LinearLayout titleRow = Ui.row(this);
+        titleRow.setGravity(Gravity.CENTER);
+        TextView name = Ui.text(this, head, 32, R.color.header_title, true);
         name.setTypeface(Ui.title(this));
         name.setGravity(Gravity.CENTER);
         name.setIncludeFontPadding(false);
-        name.setSingleLine(true);
+        name.setMaxLines(1);
         name.setAutoSizeTextTypeUniformWithConfiguration(20, 32, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
+        titleRow.addView(name, Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (!mark.isEmpty()) {
+            TextView salla = Ui.text(this, mark, 24, R.color.header_title, true);
+            salla.setTypeface(Ui.title(this));
+            salla.setIncludeFontPadding(false);
+            salla.setMaxLines(1);
+            // the ﷺ ligature comes from a fallback font whose ink runs past its advance, so the
+            // mark keeps a real gap from the last letter instead of sitting on it
+            // the gap has to be on the side that faces the name: in RTL the mark sits to the
+            // left of it, so the margin goes on the right edge, not the left
+            Ui.margin(salla, this, 0, 0, 18, 0);
+            titleRow.addView(salla, Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         LinearLayout.LayoutParams nlp = Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = Ui.dp(this, 2);
-        h.addView(name, nlp);
+        h.addView(titleRow, nlp);
 
         TextView tagline = Ui.text(this, getString(R.string.app_tagline), 13,
                 R.color.header_sub, false);

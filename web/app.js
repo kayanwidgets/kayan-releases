@@ -33,7 +33,7 @@ const SCOPE_NOTE = {
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
-const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function norm(s) {
   return (s || '')
@@ -1344,6 +1344,33 @@ function adhTarget(txt) {
   return th * 1000 + h + t + u;
 }
 
+/* العدد كما في الأصل: الرقم المخزّن، وإلا القوس اللي فيه «مرة/مرات» جوه نص الذكر،
+   وإلا مرة واحدة لكل ذكر. سطر تعليمات أو ختام مالوش عدّاد. نفس ترتيب Adhkar.java */
+function adhBuried(text) {
+  if (!text) return null;
+  var close = text.lastIndexOf(')');
+  if (close > 0) {
+    var open = text.lastIndexOf('(', close);
+    if (open >= 0 && adhIsRep(text.slice(open + 1, close))) return text.slice(open + 1, close);
+  }
+  var br = text.indexOf(']');
+  if (br > 0) {
+    var bo = text.lastIndexOf('[', br);
+    if (bo >= 0 && adhIsRep(text.slice(bo + 1, br))) return text.slice(bo + 1, br);
+  }
+  return null;
+}
+function adhIsRep(s) {
+  var n = adhNorm(s);
+  return n.indexOf('مره') > -1 || n.indexOf('مرات') > -1 || n.indexOf('مرتين') > -1;
+}
+function adhRecordTarget(a) {
+  var t = adhTarget(a.count);
+  if (!t) t = adhTarget(adhBuried(a.text));
+  if (!t && a.type !== 'instruction' && a.type !== 'closing') t = 1;
+  return t;
+}
+
 /* حلقة الخرز: نفس هندسة BeadRing.java المعتمدة (٣٣ حبة، فاصل ذهبي كل ١١،
    هالة على الحبة الحالية، الشرابة أسفل الحلقة). المقاس نسبةً من عرض الشاشة
    كما في الموك المعتمد. */
@@ -1377,23 +1404,46 @@ function adhRingSvg(taps, target, done) {
   return out + '</svg>';
 }
 function adhRingMid(taps, target, done) {
-  var shown = taps > 0 ? ar(taps) : '';
-  var mark = done ? '<div class="adh-mark">تم بفضل الله</div>'
-    : '<div class="adh-hint">اضغط للعدّ</div>';
+  var shown = ar(taps);                     // «٠ من ٧» من أول لحظة، زي الأندرويد
+  var mark = done ? '<div class="adh-mark">تم بفضل الله</div>' : '';
   return '<div class="adh-mid-in">' +
     '<div class="adh-num">' + shown + '</div>' +
     (target > 0 ? '<div class="adh-of">من ' + ar(target) + '</div>' : '') + mark + '</div>';
 }
 
 /* ---------------------------------------------------------------- المكتبة */
+/* نفس تقسيم الأبواب في Adhkar.java (themeOf): لا نجمع أبوابًا من عندنا */
+var ADH_THEMES = {
+  'النوم': [1, 28, 29, 30, 31],
+  'الصلاة': [8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 32, 33],
+  'الصباح والمساء': [27],
+  'الطعام': [68, 69, 70, 71, 72, 73, 74, 75, 76],
+  'السفر': [95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105],
+  'المرض والموت': [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 124],
+  'المناسبات': [2, 3, 4, 5, 6, 7, 10, 11, 47, 77, 78, 79, 80, 81, 84, 85, 86, 87, 88, 89, 90,
+    91, 92, 93, 94, 108, 109, 110, 115, 116, 117, 118, 119, 120, 121, 122, 123],
+  'الأدعية والذكر': [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 61, 62, 63, 64, 65, 66,
+    67, 82, 83, 106, 107, 111, 112, 113, 114, 125, 126, 127, 128, 129, 130, 131, 132]
+};
+
 async function adhkarView() {
   var d = await loadAdhkar();
   var chs = d.chapters || [], recs = d.adhkar || [];
   function nOf(num) { var n = 0; recs.forEach(function (a) { if (a.chapter === num) n++; }); return n; }
-  var sab = null;
-  chs.forEach(function (c) { if (c.num === 27) sab = c; });
-  var sabN = sab ? nOf(sab.num) : 0;
+  var sabN = nOf(27);
   var done = adhDoneToday();
+  var TILES = [
+    ['أذكار الصباح', 'adhkar_tile_sun.png', '#/adhkar/c/27'],
+    ['أذكار المساء', 'adhkar_tile_moon.png', '#/adhkar/c/27'],
+    ['أذكار النوم', 'adhkar_tile_bed.png', '#/adhkar/t/' + encodeURIComponent('النوم')],
+    ['أذكار بعد الصلاة', 'adhkar_tile_mosque.png', '#/adhkar/t/' + encodeURIComponent('الصلاة')],
+    ['أذكار متنوعة', 'adhkar_tile_beads.png', '#/adhkar/all'],
+    ['الأدعية والأذكار', 'adhkar_tile_hands.png', '#/adhkar/t/' + encodeURIComponent('الأدعية والذكر')]
+  ];
+  var tiles = TILES.map(function (t) {
+    return '<a class="lib-card" href="' + t[2] + '">' +
+      '<img src="icons/' + t[1] + '" alt=""><span>' + t[0] + '</span></a>';
+  }).join('');
   var rows = chs.map(function (c) {
     return '<a class="adh-ch" href="#/adhkar/c/' + c.num + '">' +
       '<span class="n">' + ar(c.num) + '</span>' +
@@ -1401,28 +1451,65 @@ async function adhkarView() {
       '<span class="c">' + ar(nOf(c.num)) + '</span></a>';
   }).join('');
   view.innerHTML =
-    '<div class="adh-hero"><img src="icons/header.webp" alt="">' +
-      '<div class="adh-hero-t">الأذكار</div>' +
-      '<div class="adh-hero-s">حصن المسلم · ' + ar(chs.length) + ' بابًا · ' + ar(recs.length) + ' ذكرًا</div>' +
-    '</div>' +
-    '<div class="adh-body">' +
-      (sab ? '<a class="adh-big" href="#/adhkar/c/' + sab.num + '">' +
-        '<div class="bt">' + esc(sab.title) + '</div>' +
-        '<div class="bs">' + ar(sabN) + ' ذكرًا · ' + (done > 0 ? ('أنجزت ' + ar(done) + ' اليوم') : 'لم تبدأ بعد اليوم') + '</div>' +
-        '<span class="bar"><i style="width:' + Math.min(100, Math.round(done * 100 / Math.max(1, sabN))) + '%"></i></span>' +
-        '<span class="chev"></span></a>' : '') +
-      '<div class="adh-search"><img src="icons/i3_search.png" alt="">' +
-        '<input id="adhq" placeholder="ابحث في الأبواب"></div>' +
-      '<div class="adh-list" id="adhl">' + rows + '</div>' +
+    '<div class="lib">' +
+      '<div class="lib-tt">مكتبة الأذكار</div>' +
+      '<div class="lib-sub">كن دائم الذكر واطمئن قلبك</div>' +
+      '<div class="lib-rule"></div>' +
+      '<div class="lib-hero"><img src="icons/header.webp" alt=""></div>' +
+      '<div class="lib-search"><img src="icons/i3_search.png" alt="">' +
+        '<input id="adhq" placeholder="ابحث عن ذكر…"></div>' +
+      '<div class="lib-grid" id="libg">' + tiles + '</div>' +
+      '<a class="lib-day" href="#/adhkar/c/27">' +
+        '<img src="icons/i3_calendar_clock.png" alt="">' +
+        '<span class="d1">أذكار اليوم</span>' +
+        '<span class="d2">' + (done > 0 ? ('أنجزت ' + ar(done) + ' من ' + ar(sabN)) : ('معنى نعيشه مع ذكر الله')) + '</span>' +
+      '</a>' +
+      '<div class="adh-list" id="adhl" hidden>' + rows + '</div>' +
     '</div>';
   var box = $('#adhq');
   box.oninput = function () {
     var q = norm(box.value);
+    var list = $('#adhl');
+    list.hidden = !q;
+    $('#libg').hidden = !!q;
+    if (!q) return;
     $$('#adhl .adh-ch').forEach(function (el) {
-      var hit = !q || norm(el.querySelector('.t').textContent).indexOf(q) >= 0;
+      var hit = norm(el.querySelector('.t').textContent).indexOf(q) >= 0;
       el.style.display = hit ? '' : 'none';
     });
   };
+}
+
+/* باب واحد من قائمة أبواب مجموعة معيّنة */
+async function adhkarTheme(theme) {
+  var d = await loadAdhkar();
+  var nums = ADH_THEMES[theme] || [];
+  var recs = d.adhkar || [];
+  function nOf(num) { var n = 0; recs.forEach(function (a) { if (a.chapter === num) n++; }); return n; }
+  var rows = (d.chapters || []).filter(function (c) { return nums.indexOf(c.num) >= 0; })
+    .map(function (c) {
+      return '<a class="adh-ch" href="#/adhkar/c/' + c.num + '">' +
+        '<span class="n">' + ar(c.num) + '</span>' +
+        '<span class="t">' + esc(c.title) + '</span>' +
+        '<span class="c">' + ar(nOf(c.num)) + '</span></a>';
+    }).join('');
+  view.innerHTML = topbar(theme) + '<div class="adh-body"><div class="adh-list">' + rows + '</div></div>';
+  wireBack();
+}
+
+/* كل الأبواب */
+async function adhkarAll() {
+  var d = await loadAdhkar();
+  var recs = d.adhkar || [];
+  function nOf(num) { var n = 0; recs.forEach(function (a) { if (a.chapter === num) n++; }); return n; }
+  var rows = (d.chapters || []).map(function (c) {
+    return '<a class="adh-ch" href="#/adhkar/c/' + c.num + '">' +
+      '<span class="n">' + ar(c.num) + '</span>' +
+      '<span class="t">' + esc(c.title) + '</span>' +
+      '<span class="c">' + ar(nOf(c.num)) + '</span></a>';
+  }).join('');
+  view.innerHTML = topbar('كل الأبواب') + '<div class="adh-body"><div class="adh-list">' + rows + '</div></div>';
+  wireBack();
 }
 
 /* ---------------------------------------------------------------- باب */
@@ -1433,11 +1520,11 @@ async function adhkarChapter(num) {
   (d.adhkar || []).forEach(function (a) { if (a.chapter === num) recs.push(a); });
   if (!ch) { location.hash = '#/adhkar'; return; }
   var rows = recs.map(function (a, i) {
-    var t = adhTarget(a.count), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
+    var t = adhRecordTarget(a), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
     return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + '">' +
       '<span class="n">' + ar(i + 1) + '</span>' +
       '<span class="tx"><span class="t">' + esc(a.text) + '</span>' +
-      (a.count ? '<span class="cnt">' + esc(a.count) + '</span>' : '') + '</span>' +
+      (a.count ? '<span class="cnt">' + esc(String(a.count)) + '</span>' : '') + '</span>' +
       (done ? '<span class="ok">✓</span>' : '') + '</a>';
   }).join('');
   var opening = (d.chapter_openings || {})[String(num)] || '';
@@ -1456,7 +1543,7 @@ async function adhkarDhikr(id) {
   var sib = recs.filter(function (x) { return x.chapter === a.chapter; });
   var i = sib.indexOf(a);
   var prev = i > 0 ? sib[i - 1] : null, next = i >= 0 && i < sib.length - 1 ? sib[i + 1] : null;
-  var t = adhTarget(a.count);
+  var t = adhRecordTarget(a);
   view.innerHTML = topbar(a.chapter_title || 'الأذكار') +
     '<div class="adh-card">' +
       '<div class="adh-text">' + esc(a.text) + '</div>' +
@@ -1477,17 +1564,17 @@ async function adhkarDhikr(id) {
     '</div>' +
     '<button class="adh-donebtn" id="finish">تم التسبيح</button>' +
     '<div class="adh-nav">' +
-      (prev ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(prev.id) + '"><span class="cv">›</span>السابق</a>'
-            : '<span class="nb off">السابق</span>') +
       (next ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(next.id) + '">التالي<span class="cv">‹</span></a>'
             : '<span class="nb off">التالي</span>') +
+      (prev ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(prev.id) + '"><span class="cv">›</span>السابق</a>'
+            : '<span class="nb off">السابق</span>') +
     '</div>';
 
   function chapterDone() {
     var all = recs.filter(function (x) { return x.chapter === a.chapter; });
     var seen = false;
     for (var k = 0; k < all.length; k++) {
-      var tt = adhTarget(all[k].count);
+      var tt = adhRecordTarget(all[k]);
       if (tt <= 0) continue;
       seen = true;
       if (adhTaps(all[k].id) < tt) return false;
@@ -1549,6 +1636,29 @@ async function adhkarDhikr(id) {
     stopAudio();
     var want = Math.max(1, t), said = 0;
     audioEl = new Audio(a.audio);
+    // لوحة الوسائط في iOS/أندرويد تعرض الذكر اللي بيتشغّل، والدوسة عليها ترجّع لنفس الكارت
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: (a.text || '').slice(0, 60),
+          artist: 'هدي النبي ﷺ — أذكار',
+          album: a.chapter_title || 'الأذكار'
+        });
+        navigator.mediaSession.setActionHandler('pause', function () { stopAudio(); });
+        navigator.mediaSession.setActionHandler('play', function () { startAudio(); });
+        navigator.mediaSession.setActionHandler('stop', function () { stopAudio(); });
+        if (next) {
+          navigator.mediaSession.setActionHandler('nexttrack', function () {
+            location.hash = '#/adhkar/d/' + encodeURIComponent(next.id);
+          });
+        }
+        if (prev) {
+          navigator.mediaSession.setActionHandler('previoustrack', function () {
+            location.hash = '#/adhkar/d/' + encodeURIComponent(prev.id);
+          });
+        }
+      } catch (e) { }
+    }
     audioEl.playbackRate = adhSpeed();
     audioEl.preservesPitch = true;
     audioEl.webkitPreservesPitch = true;
@@ -1586,6 +1696,8 @@ async function adhkarDhikr(id) {
 async function adhkarRoute(parts) {
   if (parts[1] === 'c' && parts[2]) return adhkarChapter(parseInt(parts[2], 10));
   if (parts[1] === 'd' && parts[2]) return adhkarDhikr(decodeURIComponent(parts[2]));
+  if (parts[1] === 't' && parts[2]) return adhkarTheme(decodeURIComponent(parts[2]));
+  if (parts[1] === 'all') return adhkarAll();
   return adhkarView();
 }
 

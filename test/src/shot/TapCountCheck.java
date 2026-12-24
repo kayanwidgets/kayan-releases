@@ -55,10 +55,18 @@ public class TapCountCheck extends ReviewShots {
         List<Adhkar.Dhikr> items = AdhkarOrderOf(a);
         Adhkar.Dhikr d = items.get(5);
         int before = Adhkar.Progress.taps(a, d.id);
+        System.out.println("TAPDATA id=" + d.id + " target=" + d.target + " before=" + before);
         ring.performClick();
+        // the card rebuilds itself after a tap, so the first ring is detached: tap the ring that
+        // is on screen now, the way a finger would
+        List<View> after1 = new ArrayList<>();
+        collect(a.getWindow().getDecorView(), after1);
+        for (View v : after1) if (v instanceof BeadRing) { ring = (BeadRing) v; break; }
         ring.performClick();
         int after = Adhkar.Progress.taps(a, d.id);
-        assertTrue("two taps must be stored, before=" + before + " after=" + after, after >= before + 2);
+        int want = Math.min(2, Math.max(1, d.target));
+        assertTrue("taps must rise by " + want + " (target=" + d.target + "), before=" + before
+                + " after=" + after, after >= before + want);
 
         String number = null;
         for (View v : all) {

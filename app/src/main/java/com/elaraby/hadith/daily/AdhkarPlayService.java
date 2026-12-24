@@ -38,6 +38,11 @@ public class AdhkarPlayService extends Service {
     public static final String CHANNEL = "adhkar_play";
     /** true while a recitation is running, so a screen can show the right button */
     public static volatile boolean running = false;
+    /**
+     * The record playing right now. A screen that was opened from the notification reads this
+     * instead of starting over, so the card it shows is the one the service is actually playing.
+     */
+    public static volatile String currentId = null;
     /** the service says which record it is on, so the card can follow the run */
     public static final String ACTION_AT = "com.elaraby.hadith.PLAY_AT";
     public static final String ACTION_STATE = "com.elaraby.hadith.PLAY_STATE";
@@ -69,7 +74,12 @@ public class AdhkarPlayService extends Service {
             startDhikr = intent.getStringExtra("start_id");
         }
         if (intent != null && "stop".equals(intent.getAction())) {
+            // stopping must stop: the player is released here, before anything else can start,
+            // and no advance runs, so the next record never begins on its own
+            releasePlayer();
+            currentId = null;
             state(false);
+            stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -180,27 +190,35 @@ public class AdhkarPlayService extends Service {
         Adhkar.Dhikr d = queue.get(at);
         try {
             AssetFileDescriptor afd = getAssets().openFd(d.audio);
-            player = new MediaPlayer();
+            // one player at a time: a start that arrives while something is playing replaces it
+            // instead of stacking a second voice on top
+            releasePlayer();
+            final MediaPlayer mp = new MediaPlayer();
+            player = mp;
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
-            player.setOnCompletionListener(mp -> {
+            // a callback from a player we already let go of must not move the queue
+            mp.setOnCompletionListener(x -> {
+                if (x != player) return;
                 releasePlayer();
                 advance();
                 playCurrent();
             });
-            player.setOnErrorListener((mp, what, extra) -> {
+            mp.setOnErrorListener((x, what, extra) -> {
+                if (x != player) return true;
                 releasePlayer();
                 advance();
                 playCurrent();
                 return true;
             });
-            player.prepare();
-            player.start();
-            applySpeed(player);   // after start(): a pre-start PlaybackParams is dropped on many devices
+            mp.prepare();
+            mp.start();
+            currentId = d.id;
+            applySpeed(mp);   // after start(): a pre-start PlaybackParams is dropped on many devices
             state(true);
             refreshNotification();
             Intent now = new Intent(ACTION_AT);
@@ -289,6 +307,7 @@ public class AdhkarPlayService extends Service {
 
     @Override
     public void onDestroy() {
+        currentId = null;
         state(false);
         releasePlayer();
         dropWake();

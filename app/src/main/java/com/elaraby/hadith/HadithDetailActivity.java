@@ -759,14 +759,17 @@ public class HadithDetailActivity extends BaseActivity {
         pill.setBackground(Ui.stroked(this, R.color.surface, 22, R.color.gold_edge, 1));
         Ui.pad(pill, this, 8, 10, 8, 10);
         ImageView ic = Ui.icon(this, iconRes, 22);
-        pill.addView(ic);
+        // the icon owns its 22dp box and the label gets what is left, so neither can run over
+        // the other at a large bold font
+        pill.addView(ic, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
         TextView t = Ui.text(this, label, 14, R.color.brand, true);
         t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
+        t.setMaxLines(1);
         t.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         Ui.margin(t, this, 6, 0, 0, 0);
-        pill.addView(t);
+        pill.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return pill;
     }
 

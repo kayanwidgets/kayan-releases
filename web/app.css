@@ -39,8 +39,8 @@ html[data-theme=dark]{
    آيفون مهما كان عرضه.
    ========================================================================== */
 *{box-sizing:border-box}
-html{font-size:calc(min(100vw, 430px) / 393);-webkit-text-size-adjust:100%}
-body{margin:0 auto;max-width:430px;background:var(--bg);color:var(--text);
+html{font-size:calc(min(100vw, 430px) / 393);-webkit-text-size-adjust:100%;background:#24242c}
+body{margin:0 auto;max-width:430px;min-height:100vh;background:var(--bg);color:var(--text);box-shadow:0 0 40px rgba(0,0,0,.45);
   font-family:Cairo,system-ui,-apple-system,sans-serif;
   padding-top:env(safe-area-inset-top);padding-bottom:76rem;
   -webkit-tap-highlight-color:transparent;overflow-x:hidden}
@@ -500,8 +500,8 @@ img{display:block}
 .adh-ring svg{display:block;width:100%;height:100%}
 .adh-ring:active{transform:scale(.985)}
 .adh-mid-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.adh-num{font-family:Naskh,serif;font-size:30rem;font-weight:700;line-height:1;color:var(--num-ink)}
-.adh-of{font-size:11rem;color:var(--text-2);margin-top:2rem}
+.adh-num{font-family:Naskh,serif;font-size:38rem;font-weight:700;line-height:1;color:var(--num-ink)}
+.adh-of{font-size:13rem;color:var(--text-2);margin-top:1rem}
 .adh-hint{font-size:9.5rem;color:var(--text-2);margin-top:3rem}
 .adh-mark{margin-top:4rem;padding:2rem 9rem;border-radius:999rem;background:var(--gold-soft);
   color:#2B1745;font-family:Naskh,serif;font-weight:700;font-size:11rem;line-height:1.6}
@@ -536,6 +536,44 @@ img{display:block}
   font-size:14rem;line-height:1.9;color:var(--ink-soft);border-bottom:1rem solid var(--hair)}
 /* a card the book gives no count for carries no ring; the words take its place */
 .adh-ringwrap.nocount{display:none}
+
+
+/* ==========================================================================
+   مكتبة الأذكار: نفس ماكيت المالك (lib-light.html / LIB-light.png)،
+   والمقاسات محوّلة من ٦٧٢px إلى dp (× ٠٫٥٨٤٨) فتبقى ١rem = ١dp.
+   ========================================================================== */
+.lib{padding-bottom:14rem;min-height:calc(100vh - 76rem);display:flex;flex-direction:column}
+.lib-tt{font-family:Amiri,serif;font-weight:700;font-size:20rem;line-height:1.35;
+  color:var(--header-title);text-align:center;margin-top:20rem;padding-top:2rem}
+.lib-sub{font-size:9.4rem;line-height:1.4;color:var(--text-2);text-align:center;margin-top:4rem}
+.lib-rule{width:96rem;height:1rem;margin:7rem auto 0;background:var(--gold-edge)}
+.lib-hero{margin:10rem 12rem 0;border-radius:14rem;overflow:hidden;
+  border:1rem solid var(--gold-edge-soft)}
+.lib-hero img{width:100%;height:auto;display:block}
+.lib-search{display:flex;align-items:center;gap:7rem;height:29rem;margin:10rem 12rem 0;
+  padding:0 9rem;background:var(--surface);border:1rem solid var(--gold-edge);
+  border-radius:8rem}
+.lib-search img{width:13rem;height:13rem;flex:none;opacity:.75}
+.lib-search input{flex:1;min-width:0;border:0;background:none;outline:none;
+  font-family:Cairo;font-size:9.4rem;color:var(--text);text-align:right}
+.lib-search input::placeholder{color:var(--muted)}
+.lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:9rem;padding:0 12rem;margin-top:10rem}
+.lib-card{position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:6rem;min-height:54rem;padding:9rem 10rem;background:var(--surface);
+  border:1.2rem solid var(--gold-edge);border-radius:14rem;box-shadow:var(--shadow)}
+.lib-card:after{content:'';position:absolute;inset:4rem;border-radius:10rem;
+  border:1rem solid var(--gold-edge-soft);pointer-events:none}
+.lib-card img{width:35rem;height:35rem;flex:none;object-fit:contain}
+.lib-card span{flex:1;min-width:0;font-family:Amiri,serif;font-weight:700;font-size:15rem;
+  line-height:1.25;color:var(--header-title);text-align:right}
+.lib-day{display:flex;align-items:center;gap:9rem;margin:12rem 12rem 4rem;margin-top:auto;padding:9rem 11rem;
+  border-radius:14rem;border:1rem solid var(--gold-edge);
+  background:linear-gradient(180deg,var(--daily-start),var(--daily-end));box-shadow:var(--shadow)}
+.lib-day img{width:24rem;height:24rem;flex:none}
+.lib-day .d1{display:block;font-family:Amiri,serif;font-weight:700;font-size:14rem;
+  line-height:1.3;color:var(--daily-text);text-align:right}
+.lib-day .d2{display:block;font-size:9rem;line-height:1.4;color:var(--daily-text);opacity:.8;
+  margin-top:2rem;text-align:right}
 
 /* iOS Safari يكبّر الصفحة كلها عند لمس حقل خطه أصغر من ١٦px، فتظهر الحلقة أكبر وأصغر */
 .searchfield input,.sbox input,.adh-search input{font-size:16rem}

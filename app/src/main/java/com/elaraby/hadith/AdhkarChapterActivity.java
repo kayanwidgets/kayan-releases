@@ -111,7 +111,18 @@ public class AdhkarChapterActivity extends BaseActivity {
         if (getIntent().getBooleanExtra(EXTRA_AUTOPLAY, false)) {
             // a continuous run hands over from the previous record: this one starts by itself
             getWindow().getDecorView().post(() -> {
-                if (!isFinishing()) setListening(com.elaraby.hadith.daily.AdhkarPlayService.running);
+                if (!isFinishing()) {
+                    // the screen takes the run's real state from the service: which record is
+                    // playing and whether anything is playing at all
+                    boolean run = com.elaraby.hadith.daily.AdhkarPlayService.running;
+                    setListening(run);
+                    String live = com.elaraby.hadith.daily.AdhkarPlayService.currentId;
+                    if (run && live != null && !live.equals(item().id)) {
+                        for (int k = 0; k < items.size(); k++) {
+                            if (live.equals(items.get(k).id)) { goTo(k); break; }
+                        }
+                    }
+                }
             });
         }
     }
@@ -428,7 +439,10 @@ public class AdhkarChapterActivity extends BaseActivity {
         crow.addView(ringBox, new LinearLayout.LayoutParams(ringPx, ringPx));
 
         crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> {
-                    if (playing) {
+                    // the service is the truth: after a missed broadcast the screen's own flag can
+                    // say "stopped" while a recitation runs, and a second start then stacked a
+                    // second voice on the first
+                    if (playing || com.elaraby.hadith.daily.AdhkarPlayService.running) {
                         chaining = false;
                         stop();
                         Intent stopSvc = new Intent(AdhkarChapterActivity.this,

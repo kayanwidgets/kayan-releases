@@ -147,6 +147,10 @@ public final class Ui {
         t.setTypeface(needsReadingFace(s) ? naskh(c) : cairo(c));
         if (bold) t.setFontVariationSettings("'wght' 700");
         t.setLineSpacing(dp(c, 4), 1f);
+        // Cairo's ح/ج tails sit below the metrics it reports, so at a large font the last line
+        // was cut through the glyph; two dp of padding keep the descender inside the view.
+        t.setPadding(t.getPaddingLeft(), t.getPaddingTop(), t.getPaddingRight(),
+                t.getPaddingBottom() + dp(c, 2));
         // A label must size to its own text, never to the parent's width, or an icon
         // stacked above it in a centred column drifts off the label's centre.
         t.setLayoutParams(new LinearLayout.LayoutParams(

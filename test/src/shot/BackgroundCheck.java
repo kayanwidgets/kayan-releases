@@ -8,6 +8,7 @@ import android.content.Intent;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.elaraby.hadith.AdhkarChapterActivity;
 import com.elaraby.hadith.daily.AdhkarPlayService;
 import com.elaraby.hadith.data.Adhkar;
 import com.elaraby.hadith.notify.Notifier;
@@ -57,6 +58,34 @@ public class BackgroundCheck {
         System.out.println("BG running=" + AdhkarPlayService.running + " stopAction=" + stopTitle
                 + " channel=" + n.getChannelId());
         assertTrue("the stop action says إيقاف", stopTitle.contains("إيقاف"));
+
+        // الدوسة على الإشعار تفتح كارت الذكر اللي بيتشغّل، مش الرئيسية
+        Intent ci = Shadows.shadowOf(n.contentIntent).getSavedIntent();
+        String target = ci.getComponent() == null ? "?" : ci.getComponent().getClassName();
+        String openId = ci.getStringExtra(AdhkarChapterActivity.EXTRA_ID);
+        String openFilter = ci.getStringExtra(AdhkarChapterActivity.EXTRA_FILTER);
+        System.out.println("BG tapTarget=" + target + " id=" + openId + " filter=" + openFilter);
+        assertEquals("the tap opens the adhkar card", AdhkarChapterActivity.class.getName(), target);
+        assertEquals("it opens the record that is playing", first, openId);
+        assertEquals("on the same list", "morning", openFilter);
+
+        // and the card really opens on that record
+        String mid = null;
+        int seen = 0;
+        for (Adhkar.Dhikr d : list) { if (d.audio != null && ++seen == 5) { mid = d.id; break; } }
+        assertNotNull("a fifth record with audio", mid);
+        Intent card = new Intent(c, AdhkarChapterActivity.class);
+        card.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);
+        card.putExtra(AdhkarChapterActivity.EXTRA_FILTER, "morning");
+        card.putExtra(AdhkarChapterActivity.EXTRA_ID, mid);
+        AdhkarChapterActivity act = Robolectric.buildActivity(AdhkarChapterActivity.class, card).create().get();
+        java.lang.reflect.Field f = AdhkarChapterActivity.class.getDeclaredField("index");
+        f.setAccessible(true);
+        int idx = (int) f.get(act);
+        java.util.List<Adhkar.Dhikr> ordered =
+                com.elaraby.hadith.data.AdhkarOrder.apply(c, 27, "morning", Adhkar.chapter(27).items("morning"));
+        System.out.println("BG openedIndex=" + idx + " id=" + ordered.get(idx).id + " wanted=" + mid);
+        assertEquals("the card is the record the notification named", mid, ordered.get(idx).id);
 
         Notifier.adhkarDone(c, "أذكار الصباح");
         Notification done = sh.getNotification(2002);

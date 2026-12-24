@@ -431,6 +431,11 @@ public class TasbihActivity extends BaseActivity {
                     on ? R.color.brand_deep : R.color.on_brand, true);
             if (!on && isNight()) num.setTextColor(Ui.color(this, R.color.num_ink));
             num.setGravity(Gravity.CENTER);
+            // «١٠٠٠» at his bold/larger font is wider than a third of the row: it shrinks to fit
+            // instead of running past the chip and being cut by its own rounded edge
+            num.setMaxLines(1);
+            num.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
             chip.addView(num);
             chip.setOnClickListener(x -> {
                 store.setTarget(v);

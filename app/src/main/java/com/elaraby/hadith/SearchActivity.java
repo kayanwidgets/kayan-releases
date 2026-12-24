@@ -210,10 +210,11 @@ public class SearchActivity extends BaseActivity {
                 }
                 runSearch(input.getText().toString());
             });
-            p.setSingleLine(true);
-            p.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1,
+            p.setMaxLines(1);
+            p.setGravity(Gravity.CENTER);
+            p.setAutoSizeTextTypeUniformWithConfiguration(8, 13, 1,
                     android.util.TypedValue.COMPLEX_UNIT_SP);
-            p.setPadding(Ui.dp(this, 6), Ui.dp(this, 9), Ui.dp(this, 6), Ui.dp(this, 9));
+            p.setPadding(Ui.dp(this, 8), Ui.dp(this, 9), Ui.dp(this, 8), Ui.dp(this, 9));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp.setMarginEnd(Ui.dp(this, 6));

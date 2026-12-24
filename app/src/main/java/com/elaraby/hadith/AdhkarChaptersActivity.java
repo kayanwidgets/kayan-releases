@@ -32,16 +32,24 @@ public class AdhkarChaptersActivity extends BaseActivity {
 
     public static final String EXTRA_DUAS = "duas_only";
     public static final String EXTRA_SEARCH = "open_search";
+    /** only the chapters carrying this theme, as the library row it was opened from */
+    public static final String EXTRA_THEME = "theme";
+    /** the chapters that no library row claims */
+    public static final String EXTRA_REST = "rest";
 
     private LinearLayout list;
     private EditText box;
     private boolean duasOnly;
+    private String theme;
+    private boolean rest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Adhkar.load(this);
         duasOnly = getIntent().getBooleanExtra(EXTRA_DUAS, false);
+        theme = getIntent().getStringExtra(EXTRA_THEME);
+        rest = getIntent().getBooleanExtra(EXTRA_REST, false);
         setScreen(build(), false);
         fill("");
         if (getIntent().getBooleanExtra(EXTRA_SEARCH, false) && box != null) {
@@ -111,6 +119,10 @@ public class AdhkarChaptersActivity extends BaseActivity {
         int shown = 0;
         for (Adhkar.Chapter ch : Adhkar.chapters()) {
             if (duasOnly && !isDua(ch)) continue;
+            String t = Adhkar.themeOf(ch.num);
+            if (theme != null && !theme.equals(t)) continue;
+            if (rest && (ch.num == 27 || Adhkar.T_SLEEP.equals(t) || Adhkar.T_PRAYER.equals(t)
+                    || Adhkar.T_DUA.equals(t))) continue;
             if (!q.isEmpty() && !matches(ch, q)) continue;
             list.addView(row(ch));
             shown++;

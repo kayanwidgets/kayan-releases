@@ -62,9 +62,9 @@ public final class Adhkar {
      */
     private static final Map<String, Integer> READ_TOGETHER = new LinkedHashMap<>();
     static {
-        READ_TOGETHER.put("dhikr-089", 3);   // قل هو الله أحد
-        READ_TOGETHER.put("dhikr-090", 3);   // قل أعوذ برب الفلق
-        READ_TOGETHER.put("dhikr-091", 3);   // قل أعوذ برب الناس
+        // The three Quls are dhikr-078/079/080 and their own records already carry «3», so the
+        // numbers are read from the data and nothing is forced here. This block used to force 3 on
+        // 089/090/091, which was wrong: 089 is «اللهم عالم الغيب والشهادة», said once.
     }
 
     /**

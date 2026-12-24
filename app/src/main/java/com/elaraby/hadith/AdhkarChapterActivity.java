@@ -109,11 +109,13 @@ public class AdhkarChapterActivity extends BaseActivity {
             afd.close();
             player.prepare();
             float sp = ThemeManager.speed(this);
+            player.start();
+            // set after start(): on several devices PlaybackParams handed over before start() is
+            // dropped, which is why the speed setting looked like it did nothing
             if (android.os.Build.VERSION.SDK_INT >= 23 && Math.abs(sp - 1f) > 0.01f) {
                 player.setPlaybackParams(new android.media.PlaybackParams()
                         .setSpeed(sp).setPitch(1f));
             }
-            player.start();
         } catch (Exception e) {
             stop();
             Toast.makeText(this, "تعذّر تشغيل التسجيل", Toast.LENGTH_SHORT).show();

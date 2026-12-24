@@ -102,8 +102,10 @@ public class BeadRing extends View {
         float inner = 2f * (r - br) * 0.94f;
         float wanted = Ui.dp(getContext(), 10);
         word.setTextSize(wanted);
-        float w = word.measureText(label);
-        if (w > inner && w > 0) word.setTextSize(Math.max(Ui.dp(getContext(), 7), wanted * inner / w));
+        float textW = word.measureText(label);
+        if (textW > inner && textW > 0) {
+            word.setTextSize(Math.max(Ui.dp(getContext(), 7), wanted * inner / textW));
+        }
         android.graphics.Paint.FontMetrics fm = word.getFontMetrics();
         float baseline = cy - (fm.ascent + fm.descent) / 2f;
         canvas.drawText(label, cx, baseline, word);

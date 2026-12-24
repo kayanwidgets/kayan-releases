@@ -36,7 +36,7 @@ public final class ThemeManager {
     public static final String KEY_SPEED = "playback_speed";
     /** the recitation speed the reader chose: 1x to 2.5x, pitch untouched */
     public static final float[] SPEEDS = {1f, 1.25f, 1.5f, 2f, 2.5f};
-    public static final float DEFAULT_SPEED = 2f;
+    public static final float DEFAULT_SPEED = 1.5f;   // he heard 2x as too fast
 
     public static float speed(Context ctx) {
         float v = prefs(ctx).getFloat(KEY_SPEED, DEFAULT_SPEED);

@@ -70,11 +70,14 @@ public class WirdActivity extends BaseActivity {
         if (ids.isEmpty()) return page;
 
         body.addView(Ui.spacer(this, 22));
-        LinearLayout head = Ui.column(this);
+        LinearLayout head = Ui.row(this);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
         TextView t = Ui.section(this, getString(R.string.wird_list_title));
         head.addView(t);
         TextView sub = Ui.caption(this, getString(R.string.wird_list_sub));
-        head.addView(sub);
+        sub.setSingleLine(false);          // wraps instead of running off the left edge
+        head.addView(sub, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         body.addView(Ui.spacer(this, 10));
         body.addView(list(ids, today));
         return page;

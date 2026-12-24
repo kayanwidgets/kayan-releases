@@ -36,7 +36,6 @@ public class MainActivity extends BaseActivity {
         setScreen(build(), true);
         boolean cityAsked = askCityOnce();
         if (!cityAsked) askNotificationsOnce();
-        askExactAlarmsOnce();
         askHeadsUpOnce();
         // once a day at most, off the main thread, and silent unless there is a newer build:
         // a newer one gets a strip at the top of this screen, one tap from installing
@@ -96,25 +95,6 @@ public class MainActivity extends BaseActivity {
                 .show();
     }
 
-    /**
-     * Prayer notifications are worth nothing if Doze delivers them minutes late. On Android 12
-     * and later the system needs an exact-alarm permission for that; it is asked once, and
-     * only when the prayer notifications are actually on.
-     */
-    private void askExactAlarmsOnce() {
-        if (com.elaraby.hadith.notify.Scheduler.exactAllowed(this)) return;
-        if (!com.elaraby.hadith.notify.Plan.master(this)) return;
-        android.content.SharedPreferences p = getSharedPreferences("settings", MODE_PRIVATE);
-        if (p.getBoolean("exact_asked", false)) return;
-        p.edit().putBoolean("exact_asked", true).apply();
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.exact_alarm_title))
-                .setMessage(getString(R.string.exact_alarm_body))
-                .setPositiveButton(getString(R.string.exact_alarm_open), (d, w) ->
-                        com.elaraby.hadith.notify.Scheduler.askExactPermission(this))
-                .setNegativeButton(getString(R.string.update_later), null)
-                .show();
-    }
 
     /**
      * Android 13 and later refuse every notification until the app asks, and a fresh install

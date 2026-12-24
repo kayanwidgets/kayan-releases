@@ -405,36 +405,6 @@ public class SettingsActivity extends BaseActivity {
         methodLine.addView(Ui.caption(this, Plan.method(this).label + " — " + Plan.cityName(this)));
         notifBody.addView(methodLine);
 
-        // Android freezes exactness behind a user grant since 12: without it the alarm is
-        // inexact and a reminder can arrive late, so say so and offer the one switch that fixes it.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            android.app.AlarmManager amx =
-                    (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
-            if (amx != null && !amx.canScheduleExactAlarms()) {
-                LinearLayout ex = Ui.row(this);
-                Ui.pad(ex, this, 14, 12, 14, 12);
-                LinearLayout col = Ui.column(this);
-                col.addView(Ui.text(this, getString(R.string.exact_alarm_title), 14.5f,
-                        R.color.text_primary, false));
-                Ui.spacer(this, 4);
-                col.addView(Ui.caption(this, getString(R.string.exact_alarm_hint)));
-                ex.addView(col, new LinearLayout.LayoutParams(0,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                ex.setOnClickListener(v -> {
-                    try {
-                        startActivity(new Intent(
-                                android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                Uri.parse("package:" + getPackageName())));
-                    } catch (Exception ignored) {
-                    }
-                });
-                LinearLayout exc = card();
-                exc.addView(ex);
-                Ui.spacer(this, 10);
-                notifBody.addView(exc);
-            }
-        }
-
         LinearLayout prayers = card();
         int[] times = Scheduler.today(this);
         for (int i = 0; i < 5; i++) {

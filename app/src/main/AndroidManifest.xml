@@ -85,7 +85,7 @@
         <receiver android:name=".daily.AutoReceiver" android:exported="false" />
         <service android:name=".daily.AdhkarPlayService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-        <receiver android:name=".daily.BootReceiver" android:exported="false">
+        <receiver android:name=".daily.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

@@ -39,8 +39,46 @@ public class AutoReceiver extends BroadcastReceiver {
                 svc.putExtra("which", which);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(svc);
                 else c.startService(svc);
-            } catch (Exception ignored) {
+            } catch (Throwable t) {
+                // Android 12+ can refuse a foreground service started from the background. Never
+                // fail silently: hand the reader a notification whose tap starts the same run.
+                try {
+                    notifyCouldNotStart(c, which);
+                } catch (Exception ignored) {
+                }
             }
+        }
+    }
+
+    /** The run could not start on its own: one tap starts it, from the foreground. */
+    public static void notifyCouldNotStart(Context c, String which) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذكار في وقتها",
+                    NotificationManager.IMPORTANCE_HIGH);
+            nm.createNotificationChannel(ch);
+        }
+        Intent play = new Intent(c, AutoReceiver.class);
+        play.setAction(PLAY);
+        play.putExtra("which", which);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 21, play, flags);
+        boolean morning = AdhkarAuto.MORNING.equals(which);
+        Notification n = new Notification.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif)
+                .setContentTitle(morning ? "أذكار الصباح" : "أذكار المساء")
+                .setContentText("اضغط لبدء التشغيل")
+                .setStyle(new Notification.BigTextStyle().bigText(
+                        "النظام منع البدء التلقائي في الخلفية. اضغط هنا ليبدأ التشغيل الآن."))
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build();
+        try {
+            nm.notify(NOTIF_ID + 1, n);
+        } catch (SecurityException ignored) {
         }
     }
 

@@ -141,8 +141,8 @@ public class AdhkarPlayService extends Service {
                 return true;
             });
             player.prepare();
-            applySpeed(player);
             player.start();
+            applySpeed(player);   // after start(): a pre-start PlaybackParams is dropped on many devices
         } catch (Exception e) {
             releasePlayer();
             advance();

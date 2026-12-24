@@ -192,16 +192,43 @@ public final class Adhkar {
             return "instruction".equals(type) || "closing".equals(type);
         }
 
-        /** العدد كما يُعرض على الشاشة: أرقام عربية-هندية دائمًا، مفيش لاتيني على شاشة عربية */
+        /**
+         * العدد كما يُعرض على الشاشة: رقم مجرّد يتحوّل لكلام عربي زي المطبوع
+         * («٣» ← «ثلاثَ مرَّاتٍ»)، وأي صيغة مطبوعة بتفضل كما هي. مفيش لاتيني على شاشة عربية.
+         */
         public String countLabel() {
             if (countText == null) return "";
             String t = countText.trim();
             StringBuilder b = new StringBuilder(t.length());
+            boolean digits = t.length() > 0;
             for (int i = 0; i < t.length(); i++) {
                 char ch = t.charAt(i);
-                b.append(ch >= '0' && ch <= '9' ? (char) ('\u0660' + (ch - '0')) : ch);
+                if (ch >= '0' && ch <= '9') { b.append((char) ('\u0660' + (ch - '0'))); continue; }
+                if (ch >= '\u0660' && ch <= '\u0669') { b.append(ch); continue; }
+                digits = false;
+                b.append(ch);
+            }
+            if (digits) {
+                String words = COUNT_WORDS.get(t);
+                if (words != null) return words;
             }
             return b.toString();
+        }
+
+        /** صيغة العدد المطبوعة للعدادات الرقمية القليلة (الثلاثة قلاقل ونحوها) */
+        private static final java.util.Map<String, String> COUNT_WORDS =
+                new java.util.LinkedHashMap<String, String>();
+        static {
+            COUNT_WORDS.put("1", "مرَّةً واحدةً");
+            COUNT_WORDS.put("2", "مرَّتين");
+            COUNT_WORDS.put("3", "ثلاثَ مرَّاتٍ");
+            COUNT_WORDS.put("4", "أربعَ مرَّاتٍ");
+            COUNT_WORDS.put("5", "خمسَ مرَّاتٍ");
+            COUNT_WORDS.put("6", "ستَّ مرَّاتٍ");
+            COUNT_WORDS.put("7", "سبعَ مرَّاتٍ");
+            COUNT_WORDS.put("8", "ثمانيَ مرَّاتٍ");
+            COUNT_WORDS.put("9", "تسعَ مرَّاتٍ");
+            COUNT_WORDS.put("10", "عشرَ مرَّاتٍ");
         }
 
         /** نص الذكر في القائمة المطلوبة: صيغة المساء المطبوعة إن وجدت، وإلا النص نفسه */

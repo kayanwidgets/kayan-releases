@@ -1567,6 +1567,27 @@ async function adhkarAll() {
   wireBack();
 }
 
+
+/* معاينة الصف: أول الذكر لا آخره، وتُقصّ عند نهاية كلمة لا في وسطها (نفس قاعدة الأندرويد) */
+function adhPreview(s) {
+  var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (t.length <= 110) return t;
+  var cut = t.lastIndexOf(' ', 110);
+  if (cut < 55) cut = 110;
+  return t.slice(0, cut).trim() + ' …';
+}
+var ADH_COUNT_WORDS = { '1': 'مرَّةً واحدةً', '2': 'مرَّتين', '3': 'ثلاثَ مرَّاتٍ', '4': 'أربعَ مرَّاتٍ',
+  '5': 'خمسَ مرَّاتٍ', '6': 'ستَّ مرَّاتٍ', '7': 'سبعَ مرَّاتٍ', '8': 'ثمانيَ مرَّاتٍ',
+  '9': 'تسعَ مرَّاتٍ', '10': 'عشرَ مرَّاتٍ' };
+/* العدد كما يُعرض: رقم مجرّد يتحوّل كلامًا عربيًا، والصيغة المطبوعة تفضل كما هي */
+function adhCountLabel(a) {
+  var c = a && a.count;
+  if (c == null || String(c).trim() === '') return '';
+  var t = String(c).trim();
+  if (/^[0-9]+$/.test(t)) return ADH_COUNT_WORDS[t] || ar(parseInt(t, 10));
+  return t;
+}
+
 /* ---------------------------------------------------------------- باب */
 async function adhkarChapter(num, seg) {
   var d = await loadAdhkar();
@@ -1584,8 +1605,8 @@ async function adhkarChapter(num, seg) {
     var t = adhRecordTarget(a), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
     return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + (seg ? '/' + seg : '') + '">' +
       '<span class="n">' + ar(i + 1) + '</span>' +
-      '<span class="tx"><span class="t">' + esc(adhTextOf(a, filter)) + '</span>' +
-      (a.count ? '<span class="cnt">' + esc(String(a.count)) + '</span>' : '') + '</span>' +
+      '<span class="tx"><span class="t">' + esc(adhPreview(adhTextOf(a, filter))) + '</span>' +
+      (adhCountLabel(a) ? '<span class="cnt">' + esc(adhCountLabel(a)) + '</span>' : '') + '</span>' +
       (done ? '<span class="ok">✓</span>' : '') + '</a>';
   }).join('');
   var opening = (d.chapter_openings || {})[String(num)] || '';

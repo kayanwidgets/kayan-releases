@@ -199,6 +199,21 @@ public class AdhkarListActivity extends BaseActivity {
         }
     }
 
+
+    /**
+     * معاينة الكارت: أول الذكر لا آخره، وتُقصّ عند نهاية كلمة لا في وسطها.
+     * ١١٠ حرفًا تكفي لأربعة سطور حتى مع الخط الكبير (١٫٣)، فمافيش قص جوه كلمة.
+     */
+    private static String preview(String s) {
+        if (s == null) return "";
+        String t = s.replace('\n', ' ').replaceAll("\\s+", " ").trim();
+        int max = 110;
+        if (t.length() <= max) return t;
+        int cut = t.lastIndexOf(' ', max);
+        if (cut < max / 2) cut = max;
+        return t.substring(0, cut).trim() + " …";
+    }
+
     private View card(final Adhkar.Dhikr d, final int position) {
         LinearLayout box = Ui.row(this);
         box.setGravity(Gravity.TOP);
@@ -212,9 +227,9 @@ public class AdhkarListActivity extends BaseActivity {
         box.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, d.text.trim(), 15, R.color.text_primary, false);
+        TextView t = Ui.text(this, preview(d.text), 15, R.color.text_primary, false);
         t.setTypeface(Ui.naskh(this));
-        t.setMaxLines(3);
+        t.setMaxLines(4);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setLineSpacing(Ui.dp(this, 3), 1f);
         words.addView(t);

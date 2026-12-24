@@ -54,6 +54,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     private String titleOverride;
     private RingView ring;
     private BeadRing beads;
+    private ImageView listenIcon;
+    private boolean playing;
     private TextView countBig;
     private TextView countSub;
     private TextView progressWords;
@@ -174,6 +176,11 @@ public class AdhkarChapterActivity extends BaseActivity {
 
     /** the card says which record is being recited right now */
     private void setListening(boolean on) {
+        playing = on;
+        if (listenIcon != null) {
+            // the same button turns into a stop while the recitation runs
+            listenIcon.setImageResource(on ? R.drawable.i3_stop : R.drawable.i3_volume_on);
+        }
         if (listenLabel != null) {
             listenLabel.setText(on ? "يُشغَّل الآن" : "استمع للذكر");
             listenLabel.setTextColor(Ui.color(this, on ? R.color.gold_deep : R.color.brand));
@@ -365,7 +372,15 @@ public class AdhkarChapterActivity extends BaseActivity {
         ringBox.addView(countText(d, ringPx));
         crow.addView(ringBox, new LinearLayout.LayoutParams(ringPx, ringPx));
 
-        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d, true)),
+        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> {
+                    if (playing) {
+                        chaining = false;
+                        stop();
+                        setListening(false);
+                    } else {
+                        play(d, true);
+                    }
+                }),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
 
@@ -433,7 +448,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
-        if (listenLabel == null && "استمع للذكر".equals(label)) listenLabel = t;
+        if (listenLabel == null && "استمع للذكر".equals(label)) { listenLabel = t; listenIcon = iv; }
         Ui.margin(t, this, 0, 4, 0, 0);
         col.addView(t);
         col.setOnClickListener(click);

@@ -97,6 +97,15 @@ public class BeadRing extends View {
             tassel.setBounds(tx, ty, tx + tw, ty + th);
             tassel.draw(canvas);
         }
-        canvas.drawText(label, cx, cy + word.getTextSize() * 0.35f, word);
+        // the label must fit the space inside the beads: at a small ring or a bold face it used
+        // to run past the view and look cut, so it is measured and shrunk to fit every draw
+        float inner = 2f * (r - br) * 0.94f;
+        float wanted = Ui.dp(getContext(), 10);
+        word.setTextSize(wanted);
+        float w = word.measureText(label);
+        if (w > inner && w > 0) word.setTextSize(Math.max(Ui.dp(getContext(), 7), wanted * inner / w));
+        android.graphics.Paint.FontMetrics fm = word.getFontMetrics();
+        float baseline = cy - (fm.ascent + fm.descent) / 2f;
+        canvas.drawText(label, cx, baseline, word);
     }
 }

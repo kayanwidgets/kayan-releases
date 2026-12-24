@@ -315,11 +315,16 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (t >= 0) goTo(t);
         });
         // the file puts «السابق» on the reading-right, «التالي» on the left
+        // a floor, not a fixed height: at his bold/larger font a 30.4dp pill cut «السابق»/«التالي»
         int pillH = Math.round(Ui.dp(this, 30.4f));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, pillH, 1f);
+        prev.setMinimumHeight(pillH);
+        next.setMinimumHeight(pillH);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         plp.setMarginEnd(Ui.dp(this, 7));
         ctas.addView(prev, plp);
-        ctas.addView(next, new LinearLayout.LayoutParams(0, pillH, 1f));
+        ctas.addView(next, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         // the pills are anchored to the bottom of the frame, so no amount of content above can
         // ever push them under the bar again; the column above stops where they begin
@@ -328,8 +333,17 @@ public class AdhkarChapterActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         page.setPadding(0, 0, 0, ctasPx);
         android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ctasPx, Gravity.BOTTOM);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
         root.addView(ctas, fp);
+        // the pills take their natural height, so the page above them is padded with the height
+        // they actually end up with, whatever the font does
+        ctas.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int h = v.getHeight();
+            if (h > 0 && page.getPaddingBottom() != h) {
+                page.setPadding(0, 0, 0, h);
+            }
+        });
 
         refresh(d);
         return root;

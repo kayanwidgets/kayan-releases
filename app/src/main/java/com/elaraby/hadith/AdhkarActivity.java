@@ -216,7 +216,6 @@ public class AdhkarActivity extends BaseActivity {
         TextView t = Ui.text(this, "مكتبة الأذكار", 36, R.color.header_title, true);
         t.setTypeface(Ui.display(this));
         t.setGravity(Gravity.CENTER);
-        t.setIncludeFontPadding(false);
         head.addView(t);
 
         TextView s = Ui.text(this, "ذكر يريح القلب ويقربك من الله", 13f,
@@ -259,8 +258,10 @@ public class AdhkarActivity extends BaseActivity {
             i.putExtra(AdhkarChaptersActivity.EXTRA_SEARCH, true);
             startActivity(i);
         });
+        // natural height with a floor: at his bold/larger font a fixed 42dp cut the placeholder
+        box.setMinimumHeight(Ui.dp(this, 42));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 42));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bp.bottomMargin = Ui.dp(this, 5);
         box.setLayoutParams(bp);
         return box;
@@ -301,7 +302,6 @@ public class AdhkarActivity extends BaseActivity {
         TextView s = Ui.text(this, line, 11,
                 night ? R.color.text_primary : R.color.text_secondary, false);
         s.setTypeface(Ui.naskh(this));
-        s.setIncludeFontPadding(false);
         s.setSingleLine(true);
         s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(s);
@@ -421,8 +421,9 @@ public class AdhkarActivity extends BaseActivity {
         row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 13), Ui.dp(this, 13)));
 
         row.setOnClickListener(click);
+        // natural height with a floor: the sub line used to be cut at his bold/larger font
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 57));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bp.bottomMargin = Ui.dp(this, 5);
         row.setElevation(Ui.dp(this, 1.5f));
         return ornaments(row, bp);

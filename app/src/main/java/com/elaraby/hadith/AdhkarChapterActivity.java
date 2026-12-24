@@ -1,5 +1,6 @@
 package com.elaraby.hadith;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import java.util.List;
 import android.graphics.Canvas;
@@ -431,21 +432,6 @@ public class AdhkarChapterActivity extends BaseActivity {
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
 
-        // how to zero the counter, said once on the screen itself, and a way to clear the list
-        LinearLayout hintRow = Ui.row(this);
-        hintRow.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(hintRow, this, 14, 0, 14, 2);
-        TextView hint = Ui.text(this, "ضغطة مطوّلة على الحلقة تصفّر عدّاد الذكر", 9.5f,
-                R.color.text_muted, false);
-        hint.setTypeface(Ui.naskh(this));
-        hintRow.addView(hint, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView clear = Ui.text(this, "تصفير", 9.5f, R.color.brand, true);
-        clear.setTypeface(Ui.naskh(this));
-        clear.setPadding(Ui.dp(this, 8), Ui.dp(this, 2), Ui.dp(this, 8), Ui.dp(this, 2));
-        clear.setOnClickListener(v -> resetAll());
-        hintRow.addView(clear);
-        page.addView(hintRow);
 
         // ---- «التالي» and «السابق», both outlined ----
         LinearLayout ctas = Ui.row(this);
@@ -470,6 +456,26 @@ public class AdhkarChapterActivity extends BaseActivity {
         plp.setMarginEnd(Ui.dp(this, 7));
         // his own order, overriding the file: «التالي» on the reading-right, «السابق» on the left
         ctas.addView(next, plp);
+        // zeroing the whole list, a small pill between the two, so it is always on screen
+        LinearLayout clearAll = Ui.row(this);
+        clearAll.setGravity(Gravity.CENTER);
+        clearAll.setBackground(Ui.stroked(this, R.color.bg, 10.5f, R.color.gold_edge, 1.17f));
+        clearAll.setMinimumHeight(pillH);
+        Ui.pad(clearAll, this, 9, 3, 9, 3);
+        TextView clearT = Ui.text(this, "تصفير", 12, R.color.brand, true);
+        clearT.setTypeface(Ui.naskh(this));
+        clearAll.addView(clearT);
+        clearAll.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setMessage("تصفير كل عدّادات هذا الباب؟")
+                    .setNegativeButton("إلغاء", null)
+                    .setPositiveButton("تصفير", (dd, w) -> resetAll())
+                    .show();
+        });
+        LinearLayout.LayoutParams clrLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clrLp.setMarginEnd(Ui.dp(this, 7));
+        ctas.addView(clearAll, clrLp);
         ctas.addView(prev, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -493,6 +499,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         });
 
         refresh(d);
+        hintOnce();
         return root;
     }
 
@@ -741,6 +748,16 @@ public class AdhkarChapterActivity extends BaseActivity {
      * so the check is seen, then the screen moves to the next dhikr by itself. The guard stops a
      * fast second tap from starting a second advance, so nothing is skipped.
      */
+    /** said once, the first time a card is opened: a long press zeroes the counter */
+    private void hintOnce() {
+        android.content.SharedPreferences sp =
+                getSharedPreferences("adhkar_hints", MODE_PRIVATE);
+        if (sp.getBoolean("reset_seen", false)) return;
+        sp.edit().putBoolean("reset_seen", true).apply();
+        getWindow().getDecorView().postDelayed(() ->
+                Toast.makeText(this, "ضغطة مطوّلة على الحلقة تصفّر عدّاد الذكر", Toast.LENGTH_LONG).show(), 600);
+    }
+
     /** a long press on the ring: this record back to zero, this list only */
     private void resetOne(Adhkar.Dhikr d) {
         Adhkar.Progress.reset(this, scope(), d);

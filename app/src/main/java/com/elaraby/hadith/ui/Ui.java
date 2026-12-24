@@ -183,18 +183,9 @@ public final class Ui {
         return d;
     }
 
-    /** Surface with a hairline gold edge and a second, fainter inner line. */
+    /** Surface with one hairline gold edge; the depth comes from the view's own shadow. */
     public static android.graphics.drawable.Drawable goldFrame(Context c, int fillRes, float radiusDp) {
-        GradientDrawable outer = round(c, fillRes, radiusDp);
-        outer.setStroke(Math.max(1, dp(c, 1)), color(c, R.color.gold_edge));
-        GradientDrawable inner = new GradientDrawable();
-        inner.setColor(0x00000000);
-        inner.setCornerRadius(dp(c, radiusDp - 3));
-        inner.setStroke(Math.max(1, dp(c, 1)), color(c, R.color.gold_edge_soft));
-        android.graphics.drawable.LayerDrawable layers = new android.graphics.drawable.LayerDrawable(
-                new android.graphics.drawable.Drawable[]{outer, inner});
-        layers.setLayerInset(1, dp(c, 4), dp(c, 4), dp(c, 4), dp(c, 4));
-        return layers;
+        return stroked(c, fillRes, radiusDp, R.color.gold_edge, 1);
     }
 
     public static ImageView icon(Context c, int drawableRes, float sizeDp) {

@@ -27,32 +27,21 @@ public final class BottomNav {
                 R.drawable.i3_search, R.drawable.i3_settings};
         int[] labels = {R.string.home, R.string.adhkar, R.string.favourites, R.string.search,
                 R.string.settings};
-        final int raised = 1;
         for (int i = 0; i < icons.length; i++) {
             final int tab = i;
             LinearLayout item = Ui.column(a);
             item.setGravity(Gravity.CENTER);
             item.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-            // the 3D set carries its own colour: no tint, no backing circle
-            ImageView ic = Ui.icon(a, icons[i], raised == i ? 30 : 26);
-            ic.setAlpha(i == selected ? 1f : 0.62f);
-            if (i == raised) {
-                // the new section is the raised one: a brand disc behind the icon, lifted a little
-                android.widget.FrameLayout disc = new android.widget.FrameLayout(a);
-                disc.setBackground(Ui.stroked(a, R.color.nav_bg, 999, R.color.gold, 2));
-                disc.setElevation(Ui.dp(a, 4));
-                int s = Ui.dp(a, 46);
-                ic.setPadding(Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9));
-                disc.addView(ic, new android.widget.FrameLayout.LayoutParams(s, s));
-                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(s, s);
-                dlp.bottomMargin = Ui.dp(a, 2);
-                item.addView(disc, dlp);
-            } else {
-                item.addView(ic);
-            }
+            // the file marks the open tab with its label alone: every icon keeps its colour, no ring
+            ImageView ic = Ui.icon(a, icons[i], 28);
+            ic.setAlpha(i == selected ? 1f : 0.72f);
+            item.addView(ic);
             TextView tv = Ui.text(a, a.getString(labels[i]), 10.5f,
                     i == selected ? R.color.brand : R.color.text_muted, i == selected);
-            item.addView(tv);
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            tp.topMargin = Ui.dp(a, 3);
+            item.addView(tv, tp);
             item.setOnClickListener(v -> {
                 if (tab != selected) a.openTab(tab);
             });

@@ -59,7 +59,8 @@ public class AdhkarActivity extends BaseActivity {
         page.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)));
 
-        page.addView(head());
+        View head = head();
+        page.addView(head);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -71,6 +72,14 @@ public class AdhkarActivity extends BaseActivity {
         scroll.addView(body);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        int w = getResources().getDisplayMetrics().widthPixels;
+        int h = getResources().getDisplayMetrics().heightPixels;
+        int spec = View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY);
+        body.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        head.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int need = body.getMeasuredHeight() + head.getMeasuredHeight();
+        int heroH = Math.max(Ui.dp(this, 120), h - Ui.dp(this, 65) - need);
+        hero.getLayoutParams().height = heroH;
         return page;
     }
 
@@ -101,7 +110,9 @@ public class AdhkarActivity extends BaseActivity {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             int w = MeasureSpec.getSize(wSpec);
-            setMeasuredDimension(w, Math.round(w / ratio));
+            int exact = MeasureSpec.getMode(hSpec) == MeasureSpec.EXACTLY
+                    ? MeasureSpec.getSize(hSpec) : 0;
+            setMeasuredDimension(w, exact > 0 ? exact : Math.round(w / ratio));
         }
     }
 
@@ -161,7 +172,7 @@ public class AdhkarActivity extends BaseActivity {
         ip.setMargins(0, 0, Ui.dp(this, 12), 0);
         box.addView(ic, ip);
 
-        TextView hint = Ui.text(this, "ابحث في الأذكار...", 13, R.color.text_muted, false);
+        TextView hint = Ui.text(this, "ابحث في الأذكار...", 15, R.color.text_muted, false);
         hint.setTypeface(Ui.naskh(this));
         hint.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         box.addView(hint, new LinearLayout.LayoutParams(0,
@@ -184,7 +195,7 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout card = Ui.row(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setBackground(Ui.goldFrame(this, R.color.surface, 18));
-        Ui.pad(card, this, 14, 8, 12, 8);
+        Ui.pad(card, this, 14, 6, 12, 6);
 
         int total = 0, done = 0;
         Adhkar.Chapter ch = Adhkar.chapter(CH_SABAH_MASAA);
@@ -202,34 +213,39 @@ public class AdhkarActivity extends BaseActivity {
         card.addView(ring, new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, "أذكار اليوم", 16, R.color.brand, true);
-        t.setTypeface(Ui.naskh(this));
+        TextView t = Ui.text(this, "أذكار اليوم", 17, R.color.header_title, true);
+        t.setTypeface(Ui.display(this));
+        t.setIncludeFontPadding(false);
         words.addView(t);
         // a bare zero reads as a stray dot on an Arabic screen, so an untouched list says so
-        String line = done == 0
-                ? Digits.ar(total) + " ذكرًا · لم تبدأ بعد اليوم"
-                : "أنجزت " + Digits.ar(done) + " من " + Digits.ar(total) + " من أذكار الصباح";
-        TextView s = Ui.text(this, line, 9.5f, R.color.text_secondary, false);
+        String line = "أنجزت " + Digits.ar(done) + " من " + Digits.ar(total) + " من أذكار الصباح";
+        TextView s = Ui.text(this, line, 10, R.color.text_secondary, false);
         s.setTypeface(Ui.naskh(this));
+        s.setIncludeFontPadding(false);
         s.setSingleLine(true);
-        s.setAutoSizeTextTypeUniformWithConfiguration(7, 9, 1,
-                android.util.TypedValue.COMPLEX_UNIT_SP);
+        s.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         wp.setMargins(Ui.dp(this, 12), 0, Ui.dp(this, 12), 0);
         card.addView(words, wp);
 
+        View vline = new View(this);
+        vline.setBackgroundColor(Ui.color(this, R.color.divider));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                Math.max(1, Ui.dp(this, 1)), Ui.dp(this, 40));
+        card.addView(vline, vlp);
+
         Calendar k = Calendar.getInstance();
         LinearLayout date = Ui.column(this);
         date.setGravity(Gravity.CENTER);
-        TextView w = Ui.text(this, WEEKDAYS[k.get(Calendar.DAY_OF_WEEK) - 1], 11, 
+        TextView w = Ui.text(this, WEEKDAYS[k.get(Calendar.DAY_OF_WEEK) - 1], 13,
                 R.color.brand, true);
         w.setTypeface(Ui.naskh(this));
         w.setGravity(Gravity.CENTER);
         date.addView(w);
         TextView d = Ui.text(this, Digits.ar(k.get(Calendar.DAY_OF_MONTH)) + " "
-                + MONTHS[k.get(Calendar.MONTH)], 8, R.color.text_muted, false);
+                + MONTHS[k.get(Calendar.MONTH)], 10, R.color.text_muted, false);
         d.setTypeface(Ui.naskh(this));
         d.setGravity(Gravity.CENTER);
         date.addView(d);
@@ -239,6 +255,7 @@ public class AdhkarActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 61));
         bp.bottomMargin = Ui.dp(this, 6);
         card.setLayoutParams(bp);
+        card.setElevation(Ui.dp(this, 2));
         return card;
     }
 
@@ -305,13 +322,13 @@ public class AdhkarActivity extends BaseActivity {
         row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 50)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, label, 12.5f, R.color.brand, true);
+        TextView t = Ui.text(this, label, 15, R.color.brand, true);
         t.setTypeface(Ui.naskh(this));
         t.setSingleLine(true);
-        t.setAutoSizeTextTypeUniformWithConfiguration(10, 12, 1,
+        t.setAutoSizeTextTypeUniformWithConfiguration(12, 15, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         words.addView(t);
-        TextView s = Ui.text(this, sub, 8.5f, R.color.text_muted, false);
+        TextView s = Ui.text(this, sub, 10.5f, R.color.text_muted, false);
         s.setTypeface(Ui.naskh(this));
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
@@ -329,6 +346,7 @@ public class AdhkarActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 57));
         bp.bottomMargin = Ui.dp(this, 6);
         row.setLayoutParams(bp);
+        row.setElevation(Ui.dp(this, 1.5f));
         return row;
     }
 }

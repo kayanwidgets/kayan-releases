@@ -82,7 +82,8 @@ public class AdhkarChapterActivity extends BaseActivity {
             return;
         }
         index = Math.max(0, Math.min(items.size() - 1, index));
-        setScreen(build(), false);
+        // the file keeps the app's bottom bar on this screen too
+        setScreen(build(), true);
     }
 
     private List<Adhkar.Dhikr> items;
@@ -185,14 +186,16 @@ public class AdhkarChapterActivity extends BaseActivity {
         page.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 330f / 1456f)));
 
-        TextView title = Ui.text(this, screenTitle(), 30, R.color.header_title, true);
-        title.setTypeface(Ui.display(this));
+        // the file's title bar: Amiri at 52px of the 672 frame (30.4dp), centred across the page
+        TextView title = Ui.text(this, screenTitle(), 30.4f, R.color.header_title, true);
+        title.setTypeface(Ui.title(this));
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
-        title.setAutoSizeTextTypeUniformWithConfiguration(18, 30, 1,
+        title.setAutoSizeTextTypeUniformWithConfiguration(18, 31, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         Ui.pad(title, this, 24, 6, 24, 3);
-        page.addView(title);
+        page.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
         LinearLayout card = Ui.column(this);
@@ -222,7 +225,10 @@ public class AdhkarChapterActivity extends BaseActivity {
         llp.setMargins(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0);
         src.addView(lbl, llp);
         final String fullRef = d.reference == null ? "" : d.reference.trim();
-        TextView ref = Ui.text(this, fullRef, 8, R.color.text_secondary, false);
+        final String shownRef = com.elaraby.hadith.data.ReferenceText.display(d);
+        final String dialogText = (d.grade == null || d.grade.isEmpty())
+                ? fullRef : d.grade + " — " + fullRef;
+        TextView ref = Ui.text(this, shownRef, 8, R.color.text_secondary, false);
         ref.setTypeface(Ui.naskh(this));
         ref.setGravity(Gravity.START);
         ref.setSingleLine(true);
@@ -230,9 +236,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         src.addView(ref, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         src.setOnClickListener(v -> {
-            if (fullRef.isEmpty()) return;
+            if (dialogText.isEmpty()) return;
             new android.app.AlertDialog.Builder(this)
-                    .setMessage(fullRef)
+                    .setMessage(dialogText)
                     .setPositiveButton("حسنًا", null)
                     .show();
         });
@@ -264,22 +270,22 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         // ---- «التالي» and «السابق», both outlined ----
         LinearLayout ctas = Ui.row(this);
-        Ui.pad(ctas, this, 13, 4, 13, 8);
+        Ui.pad(ctas, this, 14, 1, 14, 6);
         boolean hasNext = nextDhikr() >= 0;
-        TextView prev = cta("السابق");
+        View prev = cta("السابق", 180f);
         prev.setAlpha(index > 0 ? 1f : 0.45f);
         prev.setOnClickListener(v -> go(-1));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f);
-        plp.setMarginEnd(Ui.dp(this, 7));
-        TextView next = cta("التالي");
+        View next = cta("التالي", 0f);
         next.setAlpha(hasNext ? 1f : 0.45f);
         next.setOnClickListener(v -> {
             int t = nextDhikr();
             if (t >= 0) goTo(t);
         });
-        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f));
         // the file puts «السابق» on the reading-right, «التالي» on the left
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 30.4f), 1f);
+        plp.setMarginEnd(Ui.dp(this, 7));
         ctas.addView(prev, plp);
+        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 30.4f), 1f));
         page.addView(ctas);
 
         refresh(d);
@@ -306,12 +312,23 @@ public class AdhkarChapterActivity extends BaseActivity {
         return col;
     }
 
-    private TextView cta(String label) {
-        TextView t = Ui.text(this, label, 15, R.color.brand, true);
-        t.setTypeface(Ui.naskh(this));
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(Ui.stroked(this, R.color.surface, 22, R.color.gold_edge, 1));
-        return t;
+    /** the file's pill: a gold hairline at 2px, Amiri at 24px, and a chevron pointing the way it goes */
+    private View cta(String label, float chevRotation) {
+        LinearLayout box = Ui.row(this);
+        box.setGravity(Gravity.CENTER);
+        box.setBackground(Ui.stroked(this, R.color.bg, 10.5f, R.color.gold_edge, 1.17f));
+        TextView t = Ui.text(this, label, 14, R.color.brand, true);
+        t.setTypeface(Ui.title(this));
+        box.addView(t);
+        ImageView chev = new ImageView(this);
+        chev.setImageResource(R.drawable.ic_back);
+        chev.setRotation(chevRotation);
+        chev.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 11.7f), Ui.dp(this, 11.7f));
+        cp.setMarginStart(Ui.dp(this, 4.7f));
+        box.addView(chev, cp);
+        return box;
     }
 
     /** the number inside his ring, drawn as text on top of the arc so it never lands on a glyph edge */
@@ -338,27 +355,16 @@ public class AdhkarChapterActivity extends BaseActivity {
         col.setGravity(Gravity.CENTER);
         Ui.pad(col, this, 10, 6, 10, 4);
 
+        // the file's reading type: Naskh at 40px of the 672 frame (23.4dp), line box 1.7
         TextView text = Ui.text(this, d.text.trim(),
-                19 * ThemeManager.readingFactor(this), R.color.header_title, true);
+                23.4f * ThemeManager.readingFactor(this), R.color.text_primary, true);
         text.setTypeface(Ui.naskh(this));
         text.setGravity(Gravity.CENTER);
-        text.setLineSpacing(Ui.dp(this, 6), 1f);
-        text.setAutoSizeTextTypeUniformWithConfiguration(9, 21, 1,
+        text.setLineSpacing(0, 1.7f);
+        text.setAutoSizeTextTypeUniformWithConfiguration(9, 24, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         col.addView(text, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        String ref = com.elaraby.hadith.data.ReferenceText.display(d);
-        if (d.grade != null) ref = ref.isEmpty() ? d.grade : d.grade + " — " + ref;
-        if (!ref.isEmpty()) {
-            TextView r = Ui.text(this, "( " + ref + " )", 9.5f, R.color.gold, false);
-            r.setTypeface(Ui.naskh(this));
-            r.setGravity(Gravity.CENTER);
-            r.setMaxLines(2);
-            r.setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1,
-                    android.util.TypedValue.COMPLEX_UNIT_SP);
-            col.addView(r);
-        }
         return col;
     }
 

@@ -23,27 +23,29 @@ public class BeadRing extends View {
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gold = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint word = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glossPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
+    private final android.graphics.Matrix beadMatrix = new android.graphics.Matrix();
+    private android.graphics.RadialGradient sphere, sheen;
+    private float builtFor = -1f;
     private Drawable tassel;
     private int done, total;
     private String label = "اضغط للعد";
 
     public BeadRing(Context c) {
         super(c);
-        // the file's beads are little spheres: a purple gradient with a light rim and a gap between
-        bead.setShader(new android.graphics.LinearGradient(0, 0, 0, Ui.dp(c, 40),
-                Ui.color(c, R.color.brand_light), Ui.color(c, R.color.brand),
-                android.graphics.Shader.TileMode.CLAMP));
+        // the file's bead is a sphere: light lavender at 35%/40%, purple through the middle,
+        // near-black at the rim, with a white gloss on top. Built per bead size in onDraw.
         empty.setColor(Ui.color(c, R.color.surface));
         rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(Math.max(1.5f, Ui.dp(c, 1.5f)));
+        rim.setStrokeWidth(Ui.dp(c, 1.37f));
         rim.setColor(Ui.color(c, R.color.gold_soft));
         gold.setStyle(Paint.Style.STROKE);
-        gold.setStrokeWidth(Math.max(2f, Ui.dp(c, 2)));
+        gold.setStrokeWidth(Ui.dp(c, 1.37f));
         gold.setColor(Ui.color(c, R.color.gold));
-        word.setColor(Ui.color(c, R.color.text_muted));
+        word.setColor(Ui.color(c, R.color.text_secondary));
         word.setTextAlign(Paint.Align.CENTER);
-        word.setTextSize(Ui.dp(c, 11));
+        word.setTextSize(Ui.dp(c, 10));
         tassel = c.getDrawable(R.drawable.art_tassel);
     }
 
@@ -59,8 +61,19 @@ public class BeadRing extends View {
         int w = getWidth(), h = getHeight();
         float cx = w / 2f, cy = h / 2f;
         float size = Math.min(w, h);
-        float r = size * 0.34f;              // the circle the bead centres sit on
-        float br = size * 0.068f;            // bead radius, with a real gap to its neighbours
+        float r = size * 0.297f;             // the circle the bead centres sit on (240px ring)
+        float br = size * 0.075f;            // the file's 36px bead
+        if (br != builtFor) {
+            builtFor = br;
+            sphere = new android.graphics.RadialGradient(0, 0, br * 1.05f,
+                    new int[]{0xFFB98BF0, 0xFF6D28D9, 0xFF2E0F63},
+                    new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP);
+            bead.setShader(sphere);
+            sheen = new android.graphics.RadialGradient(0, 0, br * 0.95f,
+                    new int[]{0xB8FFFFFF, 0x00FFFFFF}, null,
+                    android.graphics.Shader.TileMode.CLAMP);
+            glossPaint.setShader(sheen);
+        }
         float filled = total <= 0 ? 0 : Math.min(BEADS, BEADS * (done / (float) total));
         int whole = (int) Math.floor(filled);
         for (int i = 0; i < BEADS; i++) {
@@ -68,13 +81,19 @@ public class BeadRing extends View {
             float x = (float) (cx + r * Math.cos(a));
             float y = (float) (cy + r * Math.sin(a));
             boolean said = i < whole || (i == whole && filled - whole > 0.5f);
+            beadMatrix.setTranslate(x, y);
+            sphere.setLocalMatrix(beadMatrix);
             canvas.drawCircle(x, y, br, bead);
             canvas.drawCircle(x, y, br, said ? gold : rim);
+            // the file's gloss sits at 32%/42% of the bead
+            beadMatrix.setTranslate(x - br * 0.18f, y - br * 0.20f);
+            sheen.setLocalMatrix(beadMatrix);
+            canvas.drawCircle(x, y, br * 0.95f, glossPaint);
         }
         if (tassel != null) {
-            int tw = (int) (size * 0.15f), th = (int) (size * 0.27f);
+            int tw = (int) (size * 0.167f), th = (int) (size * 0.275f);
             int tx = (int) (cx - tw / 2f);
-            int ty = (int) (cy + r + br * 0.6f);
+            int ty = (int) (cy + r + size * 0.065f);
             tassel.setBounds(tx, ty, tx + tw, ty + th);
             tassel.draw(canvas);
         }

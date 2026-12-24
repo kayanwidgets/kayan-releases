@@ -26,7 +26,7 @@ import java.util.List;
  * file follows the dhikr and not the slot.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 33)
+@Config(sdk = 33, qualifiers = "w360dp-h740dp-xxhdpi")
 public class AdhkarPortShots extends ReviewShots {
 
     private static final String OUT = System.getProperty("shots.dir", "/tmp/shots");

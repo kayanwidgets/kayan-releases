@@ -190,8 +190,13 @@ public class AdhkarListActivity extends BaseActivity {
         for (int i = 0; i < shown.size(); i++) cards.addView(card(shown.get(i), i));
         int done = 0;
         for (Adhkar.Dhikr d : shown) if (Adhkar.Progress.done(this, d)) done++;
-        countLine.setText(shown.isEmpty() ? ""
-                : Digits.ar(done) + " من " + Digits.ar(shown.size()));
+        if (shown.isEmpty()) {
+            countLine.setText("");
+        } else if (done == 0) {
+            countLine.setText(Digits.ar(shown.size()) + " ذكرًا · لم تبدأ بعد");
+        } else {
+            countLine.setText("أنجزت " + Digits.ar(done) + " من " + Digits.ar(shown.size()));
+        }
     }
 
     private View card(final Adhkar.Dhikr d, final int position) {

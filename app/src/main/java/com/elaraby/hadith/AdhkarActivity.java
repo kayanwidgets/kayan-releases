@@ -54,11 +54,11 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.setBackgroundColor(Ui.color(this, R.color.bg));
 
-        ImageView hero = new ImageView(this);
+        ImageView hero = new AspectImage(this, 1920f / 1000f);
         hero.setImageResource(R.drawable.header_real);
-        hero.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        hero.setScaleType(ImageView.ScaleType.FIT_XY);
         page.addView(hero, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 196)));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         page.addView(head());
 
@@ -75,10 +75,26 @@ public class AdhkarActivity extends BaseActivity {
         return page;
     }
 
+    /** an image that takes its height from its own aspect ratio, whatever the screen measures */
+    private static class AspectImage extends ImageView {
+        private final float ratio;
+
+        AspectImage(android.content.Context c, float ratio) {
+            super(c);
+            this.ratio = ratio;
+        }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec);
+            setMeasuredDimension(w, Math.round(w / ratio));
+        }
+    }
+
     private View head() {
         LinearLayout head = Ui.column(this);
         head.setGravity(Gravity.CENTER);
-        Ui.pad(head, this, 16, 10, 16, 2);
+        Ui.pad(head, this, 16, 6, 16, 0);
 
         TextView t = Ui.text(this, "مكتبة الأذكار", 22, R.color.header_title, true);
         t.setTypeface(Ui.display(this));
@@ -93,9 +109,9 @@ public class AdhkarActivity extends BaseActivity {
 
         ImageView div = new ImageView(this);
         div.setImageResource(R.drawable.art_divider);
-        div.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        div.setScaleType(ImageView.ScaleType.FIT_XY);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 150), Ui.dp(this, 14));
+                Ui.dp(this, 220), Ui.dp(this, 10));
         dp.topMargin = Ui.dp(this, 6);
         head.addView(div, dp);
         return head;
@@ -105,7 +121,7 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout box = Ui.row(this);
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setBackground(Ui.stroked(this, R.color.surface, 22, R.color.gold_edge, 1));
-        Ui.pad(box, this, 14, 11, 14, 11);
+        Ui.pad(box, this, 14, 9, 14, 9);
 
         // the magnifier sits at the reading edge, the placeholder after it, as his design has them
         ImageView ic = new ImageView(this);
@@ -138,7 +154,7 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout card = Ui.row(this);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setBackground(Ui.goldFrame(this, R.color.surface, 18));
-        Ui.pad(card, this, 14, 12, 14, 12);
+        Ui.pad(card, this, 16, 10, 16, 10);
 
         int total = 0, done = 0;
         Adhkar.Chapter ch = Adhkar.chapter(CH_SABAH_MASAA);
@@ -151,15 +167,19 @@ public class AdhkarActivity extends BaseActivity {
 
         RingView ring = new RingView(this);
         ring.setPalette(R.color.gold_soft, R.color.brand);
-        ring.set(done, total);
+        int pct = total == 0 ? 0 : Math.round(100f * done / total);
+        ring.setCustom(Digits.ar(pct) + "٪", null);
         card.addView(ring, new LinearLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 54)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, "أذكار اليوم", 14.5f, R.color.brand, true);
+        TextView t = Ui.text(this, "أذكار اليوم", 16, R.color.brand, true);
         t.setTypeface(Ui.naskh(this));
         words.addView(t);
-        TextView s = Ui.text(this, "أنجزت " + Digits.ar(done) + " من " + Digits.ar(total)
-                + " من أذكار الصباح", 11.5f, R.color.text_secondary, false);
+        // a bare zero reads as a stray dot on an Arabic screen, so an untouched list says so
+        String line = done == 0
+                ? Digits.ar(total) + " ذكرًا · لم تبدأ بعد اليوم"
+                : "أنجزت " + Digits.ar(done) + " من " + Digits.ar(total) + " من أذكار الصباح";
+        TextView s = Ui.text(this, line, 12.5f, R.color.text_secondary, false);
         s.setTypeface(Ui.naskh(this));
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
@@ -243,7 +263,8 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout row = Ui.row(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(Ui.goldFrame(this, R.color.surface, 16));
-        Ui.pad(row, this, 14, 12, 14, 12);
+        Ui.pad(row, this, 16, 6, 16, 6);
+        row.setMinimumHeight(Ui.dp(this, 50));
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(art);
@@ -257,23 +278,23 @@ public class AdhkarActivity extends BaseActivity {
         t.setAutoSizeTextTypeUniformWithConfiguration(11, 15, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         words.addView(t);
-        TextView s = Ui.text(this, sub, 11, R.color.text_muted, false);
+        TextView s = Ui.text(this, sub, 11.5f, R.color.text_muted, false);
         s.setTypeface(Ui.naskh(this));
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        wp.setMargins(Ui.dp(this, 10), 0, Ui.dp(this, 6), 0);
+        wp.setMargins(Ui.dp(this, 14), 0, Ui.dp(this, 10), 0);
         row.addView(words, wp);
 
         ImageView chev = new ImageView(this);
         chev.setImageResource(R.drawable.ic_back);
         chev.setColorFilter(Ui.color(this, R.color.brand_light), PorterDuff.Mode.SRC_IN);
-        row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)));
+        row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
 
         row.setOnClickListener(click);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bp.bottomMargin = Ui.dp(this, 9);
+        bp.bottomMargin = Ui.dp(this, 8);
         row.setLayoutParams(bp);
         return row;
     }

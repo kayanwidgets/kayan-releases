@@ -226,12 +226,25 @@ public class SettingsActivity extends BaseActivity {
         return row;
     }
 
+    /**
+     * منتقي الوقت بنظام ١٢ ساعة بـص/م ظاهرة. كان ٢٤ ساعة، فالمستخدم يختار «٨» وهو عايز ٨ مساءً
+     * فيتخزن ٨ صباحًا والفترة تفضل «ص» — ده كان عيب «ص/م مش بتتقلب».
+     * وبعد الاختيار الفترة بتتصلح حسب الصف: الصباح صباحًا والمساء مساءً.
+     */
     private void pickAutoTime(String which) {
         int m = com.elaraby.hadith.daily.AdhkarAuto.minutes(this, which);
+        boolean morning = com.elaraby.hadith.daily.AdhkarAuto.MORNING.equals(which);
         new TimePickerDialog(this, (view, h, min) -> {
-            com.elaraby.hadith.daily.AdhkarAuto.setMinutes(this, which, h * 60 + min);
+            int picked = h * 60 + min;
+            int fixed = com.elaraby.hadith.daily.AdhkarAuto.normalize(which, picked);
+            com.elaraby.hadith.daily.AdhkarAuto.setMinutes(this, which, fixed);
+            if (fixed != picked) {
+                Toast.makeText(this, (morning ? "أذكار الصباح صباحًا" : "أذكار المساء مساءً")
+                        + " — اتظبط على " + com.elaraby.hadith.daily.AdhkarAuto.label(this, which),
+                        Toast.LENGTH_LONG).show();
+            }
             recreate();
-        }, m / 60, m % 60, true).show();
+        }, m / 60, m % 60, false).show();
     }
 
     /** Android 13 and up asks once; a refusal is allowed and only costs the banner. */

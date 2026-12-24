@@ -46,11 +46,32 @@ public final class AdhkarAuto {
 
     public static int minutes(Context c, String which) {
         int def = MORNING.equals(which) ? DEFAULT_MORNING : DEFAULT_EVENING;
-        return p(c).getInt(which + "_min", def);
+        int raw = p(c).getInt(which + "_min", def);
+        int fixed = normalize(which, raw);
+        // قيمة قديمة اتحفظت في الفترة الغلط (٨ صباحًا للمساء) بتتصحح أول ما تتقرأ
+        if (fixed != raw) p(c).edit().putInt(which + "_min", fixed).apply();
+        return fixed;
+    }
+
+    /**
+     * الصباح من ١٢:٠٠ ص لـ١١:٥٩ ص، والمساء من ١٢:٠٠ م لـ١١:٥٩ م.
+     * التصحيح بيحافظ على قراءة الساعة ويغيّر الفترة بس: ٨:٠٠ م في صف الصباح تبقى ٨:٠٠ ص.
+     */
+    public static int normalize(String which, int minutes) {
+        int h = minutes / 60, mm = minutes % 60;
+        if (h < 0) h = 0;
+        if (h > 23) h = 23;
+        if (MORNING.equals(which)) {
+            if (h >= 12) h -= 12;
+        } else if (h < 12) {
+            h += 12;
+        }
+        return h * 60 + mm;
     }
 
     public static void setMinutes(Context c, String which, int min) {
-        p(c).edit().putInt(which + "_min", min).apply();
+        int fixed = normalize(which, min);
+        p(c).edit().putInt(which + "_min", fixed).apply();
         if (on(c, which)) schedule(c, which);
     }
 

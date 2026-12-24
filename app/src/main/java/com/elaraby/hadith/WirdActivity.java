@@ -78,6 +78,7 @@ public class WirdActivity extends BaseActivity {
         sub.setSingleLine(false);          // wraps instead of running off the left edge
         head.addView(sub, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        body.addView(head);
         body.addView(Ui.spacer(this, 10));
         body.addView(list(ids, today));
         return page;

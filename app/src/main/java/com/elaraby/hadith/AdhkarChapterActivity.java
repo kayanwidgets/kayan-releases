@@ -266,7 +266,9 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         beads = new BeadRing(this);
         beads.setOnClickListener(v -> tap(d));
-        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 140), Ui.dp(this, 140)));
+        // the file's ring is 240 of the 1456 frame, so it follows the screen height like the card
+        int ring = Math.round(hh * 240f / 1456f);
+        crow.addView(beads, new LinearLayout.LayoutParams(ring, ring));
 
         crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

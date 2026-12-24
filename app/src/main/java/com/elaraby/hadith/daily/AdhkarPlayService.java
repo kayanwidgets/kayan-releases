@@ -41,7 +41,7 @@ public class AdhkarPlayService extends Service {
     private final List<Adhkar.Dhikr> queue = new ArrayList<>();
     private final List<Integer> reps = new ArrayList<>();
     private int at = 0;
-    /** which repetition of the current card is playing: the book's count is how many times it is said */
+    /** the book's count is how many times the reader says it; the recording is heard once */
     private int rep = 0;
     private String which = AdhkarAuto.MORNING;
 
@@ -75,7 +75,7 @@ public class AdhkarPlayService extends Service {
         for (Adhkar.Dhikr d : list) {
             if (d.audio == null) continue;
             queue.add(d);
-            reps.add(d.target > 0 ? d.target : 1);
+            reps.add(1);   // one hearing per card, whatever the count
         }
     }
 
@@ -148,10 +148,12 @@ public class AdhkarPlayService extends Service {
         }
     }
 
-    /** one more turn of the same card while its count lasts, then the next card */
+    /**
+     * Straight on to the next card. The recording is heard once for each dhikr however many times
+     * it is said: the count is the reader's to do, and repeating the file by the count made the
+     * morning list run past an hour.
+     */
     private void advance() {
-        rep++;
-        if (at < reps.size() && rep < reps.get(at)) return;
         at++;
         rep = 0;
     }

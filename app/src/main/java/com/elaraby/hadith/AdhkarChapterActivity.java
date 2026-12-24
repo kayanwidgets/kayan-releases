@@ -2,6 +2,7 @@ package com.elaraby.hadith;
 
 import android.content.Intent;
 import java.util.List;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
@@ -193,9 +194,12 @@ public class AdhkarChapterActivity extends BaseActivity {
         title.setSingleLine(true);
         title.setAutoSizeTextTypeUniformWithConfiguration(18, 31, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
-        Ui.pad(title, this, 24, 6, 24, 3);
+        // the file's title bar block is 45dp tall (hero 193 + 45 + 10 margin = the card at 248dp)
+        title.setIncludeFontPadding(false);
+        title.setLineSpacing(0, 1f);
+        Ui.pad(title, this, 24, 0, 24, 0);
         page.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 45)));
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
         LinearLayout card = Ui.column(this);
@@ -247,7 +251,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 560f / 1456f));
         clp.setMargins(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), 0);
-        page.addView(card, clp);
+        page.addView(ornaments(card), clp);
 
         // ---- listen | the bead counter | share ----
         LinearLayout crow = Ui.row(this);
@@ -272,10 +276,10 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout ctas = Ui.row(this);
         Ui.pad(ctas, this, 14, 1, 14, 6);
         boolean hasNext = nextDhikr() >= 0;
-        View prev = cta("السابق", 180f);
+        View prev = cta("السابق", 180f, false);
         prev.setAlpha(index > 0 ? 1f : 0.45f);
         prev.setOnClickListener(v -> go(-1));
-        View next = cta("التالي", 0f);
+        View next = cta("التالي", 0f, true);
         next.setAlpha(hasNext ? 1f : 0.45f);
         next.setOnClickListener(v -> {
             int t = nextDhikr();
@@ -312,22 +316,76 @@ public class AdhkarChapterActivity extends BaseActivity {
         return col;
     }
 
+
+    /** the file's corner hook and dot: 13px box at 7px inset, 42% gold, one rotation per corner */
+    private android.widget.FrameLayout ornaments(View inner) {
+        android.widget.FrameLayout host = new android.widget.FrameLayout(this);
+        host.addView(inner, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        int[] grav = {Gravity.TOP | Gravity.RIGHT, Gravity.BOTTOM | Gravity.RIGHT,
+                Gravity.BOTTOM | Gravity.LEFT, Gravity.TOP | Gravity.LEFT};
+        float[] rot = {0f, 90f, 180f, 270f};
+        for (int i = 0; i < 4; i++) {
+            OrnView o = new OrnView(this);
+            o.setAlpha(0.42f);
+            o.setRotation(rot[i]);
+            android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(
+                    Ui.dp(this, 8), Ui.dp(this, 8));
+            p.gravity = grav[i];
+            int m = Ui.dp(this, 4);
+            p.setMargins(m, m, m, m);
+            host.addView(o, p);
+        }
+        return host;
+    }
+
+    /** the file's corner flourish: a rounded hook and a dot in a 26x26 box */
+    private static class OrnView extends View {
+        private final android.graphics.Paint p =
+                new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+
+        OrnView(android.content.Context c) {
+            super(c);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setColor(Ui.color(c, R.color.gold));
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float k = getWidth() / 26f;
+            p.setStrokeWidth(1.7f * k);
+            path.reset();
+            path.moveTo(2 * k, 24 * k);
+            path.lineTo(2 * k, 9 * k);
+            path.quadTo(2 * k, 2 * k, 9 * k, 2 * k);
+            path.lineTo(24 * k, 2 * k);
+            cv.drawPath(path, p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            cv.drawCircle(7 * k, 7 * k, 1.7f * k, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+        }
+    }
+
     /** the file's pill: a gold hairline at 2px, Amiri at 24px, and a chevron pointing the way it goes */
-    private View cta(String label, float chevRotation) {
+    private View cta(String label, float chevRotation, boolean chevFirst) {
         LinearLayout box = Ui.row(this);
         box.setGravity(Gravity.CENTER);
         box.setBackground(Ui.stroked(this, R.color.bg, 10.5f, R.color.gold_edge, 1.17f));
         TextView t = Ui.text(this, label, 14, R.color.brand, true);
         t.setTypeface(Ui.title(this));
-        box.addView(t);
+        if (!chevFirst) box.addView(t);
         ImageView chev = new ImageView(this);
         chev.setImageResource(R.drawable.ic_back);
         chev.setRotation(chevRotation);
         chev.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 Ui.dp(this, 11.7f), Ui.dp(this, 11.7f));
-        cp.setMarginStart(Ui.dp(this, 4.7f));
+        if (chevFirst) cp.setMarginEnd(Ui.dp(this, 4.7f));
+        else cp.setMarginStart(Ui.dp(this, 4.7f));
         box.addView(chev, cp);
+        if (chevFirst) box.addView(t);
         return box;
     }
 

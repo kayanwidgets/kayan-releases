@@ -522,37 +522,23 @@ public class AdhkarChapterActivity extends BaseActivity {
         // fit inside the beads at every ring size and every font the reader uses
         // one line that always reads as numbers: «٠ من ٢٥». A lone ٠ in this face is a dot, and a
         // lone ١ is a stroke, so the count is written out with its target beside it.
-        int cw = Math.round(ringPx * 0.44f);
-        countBig = Ui.text(this, "", Math.max(9f, dDp * 0.21f), R.color.num_ink, true);
+        int cw = Math.round(ringPx * 0.56f);
+        countBig = Ui.text(this, "", Math.max(10f, dDp * 0.18f), R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
-        fitInside(countBig, "١٠٠", cw);
         col.addView(countBig, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
-        countSub = Ui.text(this, "", Math.max(7.5f, dDp * 0.095f), R.color.text_secondary, false);
+        countSub = Ui.text(this, "", Math.max(7f, dDp * 0.078f), R.color.text_secondary, false);
         countSub.setTypeface(Ui.naskh(this));
         countSub.setGravity(Gravity.CENTER);
         countSub.setSingleLine(true);
         countSub.setIncludeFontPadding(false);
-        fitInside(countSub, "من ١٠٠", cw);
         col.addView(countSub, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
         android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
                 Math.round(ringPx * 0.52f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         col.setLayoutParams(clp);
         col.setOnClickListener(v -> tap(d));
         return col;
-    }
-
-    /** shrink a line until its widest expected text fits inside the beads, whatever the font scale */
-    private void fitInside(TextView t, String widest, int maxPx) {
-        android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
-        float size = t.getTextSize();
-        float room = maxPx * 0.94f;
-        while (size > 6f * getResources().getDisplayMetrics().scaledDensity && p.measureText(widest) > room) {
-            size -= 0.5f;
-            p.setTextSize(size);
-        }
-        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
     }
 
     /** the dhikr inside his cream arch, sized so the longest record in the book still fits */

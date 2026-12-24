@@ -1919,7 +1919,7 @@
    "morning": true,
    "evening": true,
    "evening_source": "same_text",
-   "audio": "audio/ch27/OD-076.mp3"
+   "audio": "audio/ch27/quls-112-alafasy.mp3"
   },
   {
    "id": "dhikr-079",
@@ -1939,7 +1939,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/quls-113-alafasy.mp3"
   },
   {
    "id": "dhikr-080",
@@ -1959,7 +1960,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/quls-114-alafasy.mp3"
   },
   {
    "id": "dhikr-081",

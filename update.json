@@ -1,8 +1,8 @@
 {
-  "versionCode": 28,
-  "versionName": "0.7.10",
-  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.7.10/hadith.apk",
-  "sha256": "ae1ac9dac70b3a27f52bed9b09a0e225713ebf1f312bdd062978323d6fe05a7f",
+  "versionCode": 29,
+  "versionName": "0.7.11",
+  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.7.11/hadith.apk",
+  "sha256": "abb3d6c8d831271532b999d01d152cc28ccc5278122aaec6b19368c0a838573a",
   "size": 76658701,
-  "notes": "٠٫٧٫١٠: الدوسة على إشعار التشغيل بتفتح كارت الذكر اللي بيتشغّل، وكارت «تم بفضل الله» وإشعار «أذكار» بيطلعوا لما القائمة تخلص — بالدوس أو بالصوت."
+  "notes": "٠٫٧٫١١: التحديث من جوه التطبيق بقى يحمّل ويكمّل من مكانه ويرجع لوحده لو النت قطع، وبيقفل الكلام اللي كان بيعيد نفسه. الوقف بيوقف الصوت خلاص ومش بينقّل لذكر تاني، والشاشة المفتوحة من الإشعار بتعرض نفس الذكر الشغال. وإصلاحات عرض على الخط الكبير."
 }

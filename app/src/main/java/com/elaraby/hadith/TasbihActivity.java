@@ -398,7 +398,8 @@ public class TasbihActivity extends BaseActivity {
         int pct = t <= 0 ? 0 : Math.min(100, Math.round(c * 100f / t));
         progress.setProgress(pct);
         percentView.setText(ar(pct) + "٪");
-        ring.setState(33, c, t, ar(c), "من " + ar(t));
+        // one line, so an empty count can never read as a bare «من ٣٣»
+        ring.setState(33, c, t, ar(c) + " من " + ar(t), "");
 
         buildGoals();
     }

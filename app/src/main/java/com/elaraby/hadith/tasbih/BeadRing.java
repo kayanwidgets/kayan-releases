@@ -205,12 +205,14 @@ public final class BeadRing extends View {
         // A lone Arabic-Indic zero at this size is a geometric square in both faces
         // (Naskh draws it as a diamond), so an empty count draws nothing: the strand is
         // still full and «من ٣٣» underneath says where the lap ends.
-        if (!"٠".equals(countText)) {
+        if (countText != null && !countText.isEmpty()) {
             canvas.drawText(countText, cx, y - bCount.top, ink);
         }
         y += hCount + gap;
         ink.setTextSize(targetSize);
-        canvas.drawText(targetText, cx, y - bTarget.top, ink);
+        if (targetText != null && !targetText.isEmpty()) {
+            canvas.drawText(targetText, cx, y - bTarget.top, ink);
+        }
         y += hTarget;
 
         if (mark) {

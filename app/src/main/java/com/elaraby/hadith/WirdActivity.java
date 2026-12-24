@@ -70,13 +70,11 @@ public class WirdActivity extends BaseActivity {
         if (ids.isEmpty()) return page;
 
         body.addView(Ui.spacer(this, 22));
-        LinearLayout head = Ui.row(this);
+        LinearLayout head = Ui.column(this);
         TextView t = Ui.section(this, getString(R.string.wird_list_title));
         head.addView(t);
-        head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         TextView sub = Ui.caption(this, getString(R.string.wird_list_sub));
         head.addView(sub);
-        body.addView(head);
         body.addView(Ui.spacer(this, 10));
         body.addView(list(ids, today));
         return page;

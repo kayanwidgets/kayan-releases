@@ -133,6 +133,57 @@ public class AdhkarActivity extends BaseActivity {
         }
     }
 
+    /** the file's corner hook and dot: 13px box at 7px inset, 42% gold, one rotation per corner */
+    private android.widget.FrameLayout ornaments(View inner, ViewGroup.LayoutParams lp) {
+        android.widget.FrameLayout host = new android.widget.FrameLayout(this);
+        host.addView(inner, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        int[] grav = {Gravity.TOP | Gravity.RIGHT, Gravity.BOTTOM | Gravity.RIGHT,
+                Gravity.BOTTOM | Gravity.LEFT, Gravity.TOP | Gravity.LEFT};
+        float[] rot = {0f, 90f, 180f, 270f};
+        for (int i = 0; i < 4; i++) {
+            OrnView o = new OrnView(this);
+            o.setAlpha(0.42f);
+            o.setRotation(rot[i]);
+            android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(
+                    Ui.dp(this, 8), Ui.dp(this, 8));
+            p.gravity = grav[i];
+            int m = Ui.dp(this, 4);
+            p.setMargins(m, m, m, m);
+            host.addView(o, p);
+        }
+        if (lp != null) host.setLayoutParams(lp);
+        return host;
+    }
+
+    /** the file's corner flourish: a rounded hook and a dot in a 26x26 box */
+    private static class OrnView extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+
+        OrnView(android.content.Context c) {
+            super(c);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setColor(Ui.color(c, R.color.gold));
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float k = getWidth() / 26f;
+            p.setStrokeWidth(1.7f * k);
+            path.reset();
+            path.moveTo(2 * k, 24 * k);
+            path.lineTo(2 * k, 9 * k);
+            path.quadTo(2 * k, 2 * k, 9 * k, 2 * k);
+            path.lineTo(24 * k, 2 * k);
+            cv.drawPath(path, p);
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            cv.drawCircle(7 * k, 7 * k, 1.7f * k, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+        }
+    }
+
     private View head() {
         LinearLayout head = Ui.column(this);
         head.setGravity(Gravity.CENTER);
@@ -256,8 +307,7 @@ public class AdhkarActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 61));
         bp.bottomMargin = Ui.dp(this, 6);
         card.setElevation(Ui.dp(this, 2));
-        card.setLayoutParams(bp);
-        return card;
+        return ornaments(card, bp);
     }
 
     /** one row per section: chevron, name, chapter-and-dhikr line, and its own illustration */
@@ -347,7 +397,6 @@ public class AdhkarActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 57));
         bp.bottomMargin = Ui.dp(this, 6);
         row.setElevation(Ui.dp(this, 1.5f));
-        row.setLayoutParams(bp);
-        return row;
+        return ornaments(row, bp);
     }
 }

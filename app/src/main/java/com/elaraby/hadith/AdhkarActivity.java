@@ -53,7 +53,7 @@ public class AdhkarActivity extends BaseActivity {
 
     private View build() {
         LinearLayout page = Ui.column(this);
-        page.setBackgroundColor(Ui.color(this, R.color.bg));
+        page.setBackground(Ui.paper(this));
 
         // the art at its own 1920:1000, fitted to the width and anchored at the top, never zoomed
         android.widget.FrameLayout hero = new android.widget.FrameLayout(this);

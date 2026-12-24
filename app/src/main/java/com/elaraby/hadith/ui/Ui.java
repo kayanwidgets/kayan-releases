@@ -66,6 +66,13 @@ public final class Ui {
         return c.getResources().getColor(res, c.getTheme());
     }
 
+    /** the page ground: the file's bg colour with its faint tile over it */
+    public static android.graphics.drawable.Drawable paper(Context c) {
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                new android.graphics.drawable.ColorDrawable(color(c, R.color.bg)),
+                new PagePattern(c)});
+    }
+
     public static Typeface cairo(Context c) {
         if (cairo == null) cairo = c.getResources().getFont(R.font.cairo);
         return cairo;

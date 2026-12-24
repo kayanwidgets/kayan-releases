@@ -157,7 +157,7 @@ public class AdhkarChapterActivity extends BaseActivity {
      */
     private View build() {
         LinearLayout page = Ui.column(this);
-        page.setBackgroundColor(Ui.color(this, R.color.bg));
+        page.setBackground(Ui.paper(this));
         final Adhkar.Dhikr d = item();
 
         // the file's art window: 330 of the 1456 frame, top-aligned at the art's own scale

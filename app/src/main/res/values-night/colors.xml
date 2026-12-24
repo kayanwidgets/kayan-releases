@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#0B1020</color>
+    <color name="pattern_ink">#0BD4AF37</color>
     <color name="surface">#141B31</color>
     <color name="surface_alt">#1C2440</color>
 

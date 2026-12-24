@@ -7,6 +7,8 @@
 <resources>
     <!-- backgrounds -->
     <color name="bg">#FBF8F3</color>
+    <!-- the file's page pattern: 3.2% of the brand in light, 4.5% of the gold in dark -->
+    <color name="pattern_ink">#084A2B7A</color>
     <color name="surface">#FFFFFF</color>
     <color name="surface_alt">#F4EEFA</color>
 

@@ -301,11 +301,28 @@ public class SearchActivity extends BaseActivity {
         @Override public void run() { runSearch(input.getText().toString()); }
     };
 
+
+    /** الرقم لو البحث كله أرقام (عربية أو لاتينية)، وإلا -1 */
+    private static int numberInQuery(String q) {
+        if (q == null) return -1;
+        String t = q.trim();
+        if (t.isEmpty()) return -1;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length(); i++) {
+            char ch = t.charAt(i);
+            if (ch >= '0' && ch <= '9') b.append(ch);
+            else if (ch >= '\u0660' && ch <= '\u0669') b.append((char) ('0' + (ch - '\u0660')));
+            else return -1;
+        }
+        try { return Integer.parseInt(b.toString()); } catch (NumberFormatException e) { return -1; }
+    }
+
     private void runSearch(final String q) {
         final int gen = ++generation;
         final String f = filter;
         final String s0 = sort;
         lastQuery = q == null ? "" : q;
+        com.elaraby.hadith.ui.Cards.setSearchedNumber(numberInQuery(q));
         loadingMore = false;
         if (q == null || q.trim().isEmpty() || repo == null) {
             hits.clear();

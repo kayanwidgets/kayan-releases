@@ -174,9 +174,23 @@ public final class Cards {
         return ROW_MARKS[h % ROW_MARKS.length];
     }
 
+    /** الرقم اللي المستخدم كتبه في البحث، أو -1 لو البحث مش برقم */
+    private static int searchedNumber = -1;
+
+    public static void setSearchedNumber(int n) {
+        searchedNumber = n;
+    }
+
     public static String sourceLine(Context c, HadithRepository.Hit hit) {
         String num = com.elaraby.hadith.prayer.PrayerTimes.digits(hit.citation());
-        return sourceName(c, hit.coll) + (num.isEmpty() ? "" : " · " + c.getString(R.string.number) + " " + num);
+        String line = sourceName(c, hit.coll)
+                + (num.isEmpty() ? "" : " · " + c.getString(R.string.number) + " " + num);
+        // المستخدم بيدوّر برقم شافه في مكان تاني: لو رقم الطبعة مختلف نقول له بأدب
+        // إنه بحث برقم كذا، بدل ما يشوف رقمًا مختلفًا ويفتكر التطبيق غلط
+        if (searchedNumber > 0 && hit.number != null && hit.number != searchedNumber) {
+            line = line + " · بحثت بـ" + com.elaraby.hadith.prayer.PrayerTimes.digits(searchedNumber);
+        }
+        return line;
     }
 
     public static CharSequence highlight(Context c, String text, List<Highlighter.Span> spans) {

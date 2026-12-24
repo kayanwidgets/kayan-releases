@@ -1,8 +1,8 @@
 {
-  "versionCode": 27,
-  "versionName": "0.7.9",
-  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.7.9/hadith.apk",
-  "sha256": "e5a16b378c559cba9cfe9c59a6e0e396ce9fe9405df6d76a6195015fca015656",
-  "size": 76654605,
-  "notes": "٠٫٧٫٩: صوت الأذكار بيكمل شغال وانت برّه التطبيق (خدمة في الخلفية + إشعار فيه زر إيقاف)، وكارت «تم» مع إشعار لما تخلّص الباب، وعدّاد مستقل لكل باب (الصباح والمساء ما بيمشوش على نفس العداد)، ودوسة مطوّلة على حلقة السبحة تصفّر عدّاد الذكر الحالي، وزر «تصفير» في الكارت يصفّر الباب كله."
+  "versionCode": 28,
+  "versionName": "0.7.10",
+  "url": "https://github.com/kayanwidgets/kayan-releases/releases/download/hadith-0.7.10/hadith.apk",
+  "sha256": "ae1ac9dac70b3a27f52bed9b09a0e225713ebf1f312bdd062978323d6fe05a7f",
+  "size": 76658701,
+  "notes": "٠٫٧٫١٠: الدوسة على إشعار التشغيل بتفتح كارت الذكر اللي بيتشغّل، وكارت «تم بفضل الله» وإشعار «أذكار» بيطلعوا لما القائمة تخلص — بالدوس أو بالصوت."
 }

@@ -90,10 +90,18 @@ public class AdhkarChapterActivity extends BaseActivity {
         index = Math.max(0, Math.min(items.size() - 1, index));
         // the file keeps the app's bottom bar on this screen too
         setScreen(build(), true);
+        android.content.IntentFilter rf = new android.content.IntentFilter();
+        rf.addAction(com.elaraby.hadith.daily.AdhkarPlayService.ACTION_AT);
+        rf.addAction(com.elaraby.hadith.daily.AdhkarPlayService.ACTION_STATE);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(playRx, rf, android.content.Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(playRx, rf);
+        }
         if (getIntent().getBooleanExtra(EXTRA_AUTOPLAY, false)) {
             // a continuous run hands over from the previous record: this one starts by itself
             getWindow().getDecorView().post(() -> {
-                if (!isFinishing()) play(item(), true);
+                if (!isFinishing()) setListening(com.elaraby.hadith.daily.AdhkarPlayService.running);
             });
         }
     }
@@ -121,10 +129,41 @@ public class AdhkarChapterActivity extends BaseActivity {
      *              count and then hands over to the next record in the order the reader set
      */
     private void play(final Adhkar.Dhikr d, final boolean chain) {
+        if (d.audio == null) {
+            Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
+            return;
+        }
         chaining = chain;
         played = 0;
-        startFile(d, chain);
+        // playback runs in the foreground service, so it survives leaving the app, a locked
+        // screen and the app being swept out of recents, and it has its own stop action
+        stop();                              // any leftover local player
+        Intent svc = new Intent(this, com.elaraby.hadith.daily.AdhkarPlayService.class);
+        if (filter != null) svc.putExtra("filter", filter);
+        svc.putExtra("start_id", d.id);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            startForegroundService(svc);
+        } else {
+            startService(svc);
+        }
+        setListening(true);
     }
+
+    /** the service says which record it is on: the screen follows it */
+    private final android.content.BroadcastReceiver playRx = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            if (i == null) return;
+            if (com.elaraby.hadith.daily.AdhkarPlayService.ACTION_AT.equals(i.getAction())) {
+                String id = i.getStringExtra("id");
+                if (id == null) return;
+                for (int k = 0; k < items.size(); k++) {
+                    if (id.equals(items.get(k).id) && k != index) { goTo(k); return; }
+                }
+            } else if (com.elaraby.hadith.daily.AdhkarPlayService.ACTION_STATE.equals(i.getAction())) {
+                setListening(i.getBooleanExtra("playing", false));
+            }
+        }
+    };
 
     private void startFile(final Adhkar.Dhikr d, final boolean chain) {
         if (d.audio == null) {
@@ -198,6 +237,7 @@ public class AdhkarChapterActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(playRx); } catch (Throwable ignored) { }
         stop();
         super.onDestroy();
     }
@@ -377,6 +417,10 @@ public class AdhkarChapterActivity extends BaseActivity {
                     if (playing) {
                         chaining = false;
                         stop();
+                        Intent stopSvc = new Intent(AdhkarChapterActivity.this,
+                                com.elaraby.hadith.daily.AdhkarPlayService.class);
+                        stopSvc.setAction("stop");
+                        startService(stopSvc);
                         setListening(false);
                     } else {
                         play(d, true);

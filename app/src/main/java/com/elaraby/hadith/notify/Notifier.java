@@ -52,6 +52,22 @@ public final class Notifier {
     }
 
     /** A separate channel so the tasbih goal never mixes with the hadith reminders. */
+    public static final String CHANNEL_ADHKAR = "adhkar_done";
+
+    /** Its own high channel, so «تم بفضل الله» can pop a banner over any app. */
+    public static void ensureAdhkarChannel(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL_ADHKAR,
+                "إتمام الأذكار", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("تنبيه عند إتمام أذكار الصباح أو المساء");
+        ch.enableVibration(true);
+        ch.setShowBadge(true);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
+    }
+
     public static final String CHANNEL_TASBIH = "tasbih";
 
     public static void ensureTasbihChannel(Context c) {
@@ -77,7 +93,7 @@ public final class Notifier {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getActivity(c, 200, open, flags);
             Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? new Notification.Builder(c, CHANNEL_TASBIH) : new Notification.Builder(c);
+                    ? new Notification.Builder(c, CHANNEL_ADHKAR) : new Notification.Builder(c);
             b.setContentTitle("تم بفضل الله")
                     .setContentText("أتممت " + com.elaraby.hadith.prayer.PrayerTimes.digits(String.valueOf(target))
                             + " تسبيحة")
@@ -96,7 +112,7 @@ public final class Notifier {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            ensureTasbihChannel(c);
+            ensureAdhkarChannel(c);
             Intent open = new Intent(c, com.elaraby.hadith.AdhkarActivity.class);
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;

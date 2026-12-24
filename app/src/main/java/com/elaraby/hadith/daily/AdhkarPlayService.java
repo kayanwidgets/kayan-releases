@@ -33,6 +33,11 @@ import java.util.List;
 public class AdhkarPlayService extends Service {
 
     public static final String CHANNEL = "adhkar_play";
+    /** true while a recitation is running, so a screen can show the right button */
+    public static volatile boolean running = false;
+    /** the service says which record it is on, so the card can follow the run */
+    public static final String ACTION_AT = "com.elaraby.hadith.PLAY_AT";
+    public static final String ACTION_STATE = "com.elaraby.hadith.PLAY_STATE";
     private static final int NOTIF_ID = 7302;
 
     private MediaPlayer player;
@@ -45,13 +50,21 @@ public class AdhkarPlayService extends Service {
     /** which repetition of the current card is playing: the book's count is how many times it is said */
     private int rep = 0;
     private String which = AdhkarAuto.MORNING;
+    private String startId;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && intent.getStringExtra("which") != null) {
             which = intent.getStringExtra("which");
         }
+        if (intent != null && intent.getStringExtra("filter") != null) {
+            which = intent.getStringExtra("filter");
+        }
+        if (intent != null && intent.getStringExtra("start_id") != null) {
+            startId = intent.getStringExtra("start_id");
+        }
         if (intent != null && "stop".equals(intent.getAction())) {
+            state(false);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -64,6 +77,11 @@ public class AdhkarPlayService extends Service {
         }
         at = 0;
         rep = 0;
+        if (startId != null) {
+            for (int k = 0; k < queue.size(); k++) {
+                if (startId.equals(queue.get(k).id)) { at = k; break; }
+            }
+        }
         playCurrent();
         return START_NOT_STICKY;
     }
@@ -116,6 +134,7 @@ public class AdhkarPlayService extends Service {
 
     private void playCurrent() {
         if (at >= queue.size()) {
+            state(false);
             stopSelf();
             return;
         }
@@ -143,6 +162,11 @@ public class AdhkarPlayService extends Service {
             player.prepare();
             player.start();
             applySpeed(player);   // after start(): a pre-start PlaybackParams is dropped on many devices
+            state(true);
+            Intent now = new Intent(ACTION_AT);
+            now.setPackage(getPackageName());
+            now.putExtra("id", d.id);
+            sendBroadcast(now);
         } catch (Exception e) {
             releasePlayer();
             advance();
@@ -214,8 +238,18 @@ public class AdhkarPlayService extends Service {
         holdWake();
     }
 
+    /** tells any open screen whether a recitation is running */
+    private void state(boolean on) {
+        running = on;
+        Intent i = new Intent(ACTION_STATE);
+        i.setPackage(getPackageName());
+        i.putExtra("playing", on);
+        sendBroadcast(i);
+    }
+
     @Override
     public void onDestroy() {
+        state(false);
         releasePlayer();
         dropWake();
         super.onDestroy();

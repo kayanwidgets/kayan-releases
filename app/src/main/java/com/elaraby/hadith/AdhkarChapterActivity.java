@@ -457,18 +457,18 @@ public class AdhkarChapterActivity extends BaseActivity {
         float dDp = ringPx / getResources().getDisplayMetrics().density;
         // sized from the ring itself, not from the font setting: the number and its line have to
         // fit inside the beads at every ring size and every font the reader uses
-        countBig = Ui.text(this, "", Math.max(14f, dDp * 0.30f), R.color.num_ink, true);
+        countBig = Ui.text(this, "", Math.max(13f, dDp * 0.24f), R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
         col.addView(countBig);
-        countSub = Ui.text(this, "", Math.max(8f, dDp * 0.115f), R.color.text_secondary, false);
+        countSub = Ui.text(this, "", Math.max(7.5f, dDp * 0.095f), R.color.text_secondary, false);
         countSub.setTypeface(Ui.naskh(this));
         countSub.setGravity(Gravity.CENTER);
         countSub.setSingleLine(true);
         col.addView(countSub);
         android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
-                Math.round(ringPx * 0.60f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+                Math.round(ringPx * 0.52f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         col.setLayoutParams(clp);
         col.setOnClickListener(v -> tap(d));
         return col;

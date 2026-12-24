@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="o">…</pre>
+<script>
+fetch('data/adhkar.json').then(r=>r.json()).then(function(d){
+  var rs=d.adhkar.filter(x=>String(x.chapter)==='27');
+  var out=rs.map(function(a){return a.id+' web='+adhRecordTarget(a);});
+  document.getElementById('o').textContent=out.join('\n');
+});
+</script></body></html>

@@ -192,6 +192,18 @@ public final class Adhkar {
             return "instruction".equals(type) || "closing".equals(type);
         }
 
+        /** العدد كما يُعرض على الشاشة: أرقام عربية-هندية دائمًا، مفيش لاتيني على شاشة عربية */
+        public String countLabel() {
+            if (countText == null) return "";
+            String t = countText.trim();
+            StringBuilder b = new StringBuilder(t.length());
+            for (int i = 0; i < t.length(); i++) {
+                char ch = t.charAt(i);
+                b.append(ch >= '0' && ch <= '9' ? (char) ('\u0660' + (ch - '0')) : ch);
+            }
+            return b.toString();
+        }
+
         /** نص الذكر في القائمة المطلوبة: صيغة المساء المطبوعة إن وجدت، وإلا النص نفسه */
         public String textFor(String filter) {
             if ("evening".equals(filter) && eveningText != null && !eveningText.trim().isEmpty())

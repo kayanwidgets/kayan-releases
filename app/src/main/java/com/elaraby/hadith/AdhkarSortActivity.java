@@ -177,7 +177,7 @@ public class AdhkarSortActivity extends BaseActivity {
         t.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(t);
         if (d.countText != null && !d.countText.trim().isEmpty()) {
-            TextView chip = Ui.text(this, "(" + d.countText.trim() + ")", 11.5f, R.color.brand, true);
+            TextView chip = Ui.text(this, "(" + d.countLabel() + ")", 11.5f, R.color.brand, true);
             chip.setTypeface(Ui.naskh(this));
             chip.setGravity(Gravity.CENTER);
             chip.setBackground(Ui.stroked(this, R.color.surface, 12, R.color.gold_edge_soft, 1));

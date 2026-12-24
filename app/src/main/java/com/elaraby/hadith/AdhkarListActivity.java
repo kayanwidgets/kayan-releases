@@ -220,7 +220,7 @@ public class AdhkarListActivity extends BaseActivity {
         words.addView(t);
 
         if (d.countText != null && !d.countText.trim().isEmpty()) {
-            TextView chip = Ui.text(this, "(" + d.countText.trim() + ")", 11.5f,
+            TextView chip = Ui.text(this, "(" + d.countLabel() + ")", 11.5f,
                     R.color.brand, true);
             chip.setTypeface(Ui.naskh(this));
             chip.setGravity(Gravity.CENTER);

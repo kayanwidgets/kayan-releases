@@ -49,7 +49,7 @@ public class AdhkarAuditCheck {
                 n++;
                 System.out.println("AUDIT|" + which + "|" + n + "|" + d.id + "|"
                         + (d.countText == null ? "-" : d.countText.replace('|', '/')) + "|"
-                        + d.target + "|"
+                        + d.target + "|" + d.countLabel() + "|"
                         + (d.audio == null ? "-" : d.audio) + "|"
                         + (d.eveningText != null && !d.eveningText.trim().isEmpty() ? "EVENING_TEXT" : "") + "|"
                         + cut(d.textFor(which), 46));

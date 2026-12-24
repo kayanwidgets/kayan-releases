@@ -1391,6 +1391,12 @@ function adhTarget(txt) {
    وإلا مرة واحدة لكل ذكر. سطر تعليمات أو ختام مالوش عدّاد. نفس ترتيب Adhkar.java */
 function adhBuried(text) {
   if (!text) return null;
+  // القوس الأول اللي فيه عدد هو العدد (زي الأندرويد): آخر قوس كان بياخد البديل
+  // («أو مرة واحدة عند الكسل») فيقرأ العدد واحدًا في مواضع عدّها مائة.
+  var re = /\(([^()]*)\)/g, m;
+  while ((m = re.exec(text))) {
+    if (adhIsRep(m[1]) || /[0-9\u0660-\u0669]/.test(m[1])) return m[1];
+  }
   var close = text.lastIndexOf(')');
   if (close > 0) {
     var open = text.lastIndexOf('(', close);

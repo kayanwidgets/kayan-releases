@@ -291,9 +291,11 @@ public final class HadithRepository {
     }
 
     private List<Hit> byNumber(int number, String coll, int limit) {
+        // جدول numbers بيجمع كل رقم مطبوع للحديث: الحديث المطبوع برقمين («4033، 4034»)
+        // بيتلاقى بالرقمين، بدل ما الرقم التاني يبقى بلا نتيجة
         String sql = "SELECT h.id, h.coll, h.ref_number AS number, h.abd_baqi, h.text, h.kitab_title, h.bab_title, h.narrators "
-                + "FROM hadiths h WHERE h.ref_number = ?"
-                + (coll != null ? " AND h.coll = ?" : "")
+                + "FROM numbers n JOIN hadiths h ON h.id = n.hadith_id WHERE n.num = ?"
+                + (coll != null ? " AND n.coll = ?" : "")
                 + " ORDER BY h.coll, h.kitab_n, h.bab_n, h.ref_number LIMIT ?";
         List<String> a = new ArrayList<>();
         a.add(String.valueOf(number));

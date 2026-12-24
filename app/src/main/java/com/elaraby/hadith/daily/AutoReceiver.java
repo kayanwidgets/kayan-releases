@@ -34,16 +34,36 @@ public class AutoReceiver extends BroadcastReceiver {
             AdhkarAuto.scheduleGrace(c, which);
             AdhkarAuto.schedule(c, which);       // tomorrow's
         } else if (PLAY.equals(action)) {
+            // أندرويد ١٢+ بيرفض بدء foreground service من الخلفية إلا لو الطلب جاي من منبّه
+            // مضبوط (exact alarm). بنحط إشعار الدوسة **قبل** المحاولة كشبكة أمان: لو النظام
+            // سمح بالتشغيل بنلغيه، ولو رفضه المستخدم لاقي دوسة واحدة تشغّل نفس الأذكار.
+            boolean safety = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    notifyCouldNotStart(c, which);
+                    safety = true;
+                } catch (Exception ignored) {
+                }
+            }
+            boolean started = false;
             try {
                 Intent svc = new Intent(c, AdhkarPlayService.class);
                 svc.putExtra("which", which);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(svc);
                 else c.startService(svc);
+                started = true;
             } catch (Throwable t) {
-                // Android 12+ can refuse a foreground service started from the background. Never
-                // fail silently: hand the reader a notification whose tap starts the same run.
+                // Never fail silently: the reader keeps the notification whose tap starts the run.
                 try {
-                    notifyCouldNotStart(c, which);
+                    if (!safety) notifyCouldNotStart(c, which);
+                } catch (Exception ignored) {
+                }
+            }
+            if (started && safety) {
+                try {
+                    NotificationManager nm = (NotificationManager)
+                            c.getSystemService(Context.NOTIFICATION_SERVICE);
+                    if (nm != null) nm.cancel(NOTIF_ID + 1);
                 } catch (Exception ignored) {
                 }
             }

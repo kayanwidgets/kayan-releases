@@ -279,7 +279,7 @@ public class AdhkarActivity extends BaseActivity {
         if (ch != null) {
             for (Adhkar.Dhikr d : ch.items("morning")) {
                 total++;
-                if (Adhkar.Progress.done(this, d)) done++;
+                if (Adhkar.Progress.done(this, "morning", d)) done++;
             }
         }
 

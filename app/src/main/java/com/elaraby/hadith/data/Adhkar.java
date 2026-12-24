@@ -443,54 +443,91 @@ public final class Adhkar {
             return e;
         }
 
-        public static int taps(Context c, String id) {
+        /**
+         * A counter belongs to one list, not to a record: the same dhikr appears in أذكار الصباح
+         * and أذكار المساء, and sharing one key made the evening open already finished.
+         */
+        private static String k(String scope, String id) {
+            return "t_" + scope + "_" + id;
+        }
+
+        public static int taps(Context c, String scope, String id) {
             if (!today().equals(p(c).getString("day", ""))) return 0;
-            return p(c).getInt("t_" + id, 0);
+            return p(c).getInt(k(scope, id), 0);
         }
 
-        public static boolean done(Context c, Dhikr d) {
-            if (d.target > 0) return taps(c, d.id) >= d.target;
-            return doneSet(c).contains(d.id);
+        public static boolean done(Context c, String scope, Dhikr d) {
+            if (d.target > 0) return taps(c, scope, d.id) >= d.target;
+            return doneSet(c, scope).contains(d.id);
         }
 
-        private static Set<String> doneSet(Context c) {
+        private static Set<String> doneSet(Context c, String scope) {
             SharedPreferences sp = p(c);
             if (!today().equals(sp.getString("day", ""))) return new HashSet<>();
-            Set<String> s = sp.getStringSet("done", null);
+            Set<String> s = sp.getStringSet("done_" + scope, null);
             return s == null ? new HashSet<String>() : new HashSet<>(s);
         }
 
         /** one tap: counts up to the target, or marks a plain dhikr done */
-        public static void tap(Context c, Dhikr d) {
+        public static void tap(Context c, String scope, Dhikr d) {
             if (d.target > 0) {
-                int n = Math.min(d.target, taps(c, d.id) + 1);
-                fresh(c).putInt("t_" + d.id, n).apply();
+                int n = Math.min(d.target, taps(c, scope, d.id) + 1);
+                fresh(c).putInt(k(scope, d.id), n).apply();
             } else {
-                Set<String> s = doneSet(c);
+                Set<String> s = doneSet(c, scope);
                 if (!s.add(d.id)) s.remove(d.id);
-                fresh(c).putStringSet("done", s).apply();
+                fresh(c).putStringSet("done_" + scope, s).apply();
             }
         }
 
-        public static void setDone(Context c, Dhikr d, boolean on) {
+        public static void setDone(Context c, String scope, Dhikr d, boolean on) {
             if (d.target > 0) {
-                fresh(c).putInt("t_" + d.id, on ? d.target : 0).apply();
+                fresh(c).putInt(k(scope, d.id), on ? d.target : 0).apply();
             } else {
-                Set<String> s = doneSet(c);
+                Set<String> s = doneSet(c, scope);
                 if (on) s.add(d.id); else s.remove(d.id);
-                fresh(c).putStringSet("done", s).apply();
+                fresh(c).putStringSet("done_" + scope, s).apply();
             }
         }
 
-        public static int doneIn(Context c, Chapter ch) {
+        /** a long press zeroes this record in this list only */
+        public static void reset(Context c, String scope, Dhikr d) {
+            if (d.target > 0) {
+                fresh(c).remove(k(scope, d.id)).apply();
+            } else {
+                Set<String> s = doneSet(c, scope);
+                s.remove(d.id);
+                fresh(c).putStringSet("done_" + scope, s).apply();
+            }
+        }
+
+        /** the small «تصفير» button on a chapter clears every counter in that list */
+        public static void resetScope(Context c, String scope, List<Dhikr> items) {
+            SharedPreferences.Editor e = fresh(c);
+            for (Dhikr d : items) {
+                e.remove(k(scope, d.id));
+            }
+            e.remove("done_" + scope);
+            e.apply();
+        }
+
+        /** the adhkar chapter on its own, for callers that are not looking at a filtered list */
+        public static int taps(Context c, String id) { return taps(c, "ch27", id); }
+        public static boolean done(Context c, Dhikr d) { return done(c, "ch27", d); }
+        public static void tap(Context c, Dhikr d) { tap(c, "ch27", d); }
+        public static void setDone(Context c, Dhikr d, boolean on) { setDone(c, "ch27", d, on); }
+        public static void reset(Context c, Dhikr d) { reset(c, "ch27", d); }
+
+        public static int doneIn(Context c, String scope, Chapter ch) {
             int n = 0;
-            for (Dhikr d : ch.items) if (!d.isInstruction() && done(c, d)) n++;
+            for (Dhikr d : ch.items) if (!d.isInstruction() && done(c, scope, d)) n++;
             return n;
         }
 
-        public static int doneToday(Context c) {
+        /** every list's finished records today, each list counted on its own */
+        public static int doneToday(Context c, String scope) {
             int n = 0;
-            for (Dhikr d : byId.values()) if (!d.isInstruction() && done(c, d)) n++;
+            for (Dhikr d : byId.values()) if (!d.isInstruction() && done(c, scope, d)) n++;
             return n;
         }
     }

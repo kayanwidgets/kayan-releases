@@ -189,7 +189,7 @@ public class AdhkarListActivity extends BaseActivity {
         cards.removeAllViews();
         for (int i = 0; i < shown.size(); i++) cards.addView(card(shown.get(i), i));
         int done = 0;
-        for (Adhkar.Dhikr d : shown) if (Adhkar.Progress.done(this, d)) done++;
+        for (Adhkar.Dhikr d : shown) if (Adhkar.Progress.done(this, filter != null ? filter : ("ch" + CHAPTER), d)) done++;
         if (shown.isEmpty()) {
             countLine.setText("");
         } else if (done == 0) {

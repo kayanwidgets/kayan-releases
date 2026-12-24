@@ -404,6 +404,8 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         beads = new BeadRing(this);
         beads.setOnClickListener(v -> tap(d));
+        beads.setLongClickable(true);
+        beads.setOnLongClickListener(v -> { resetOne(d); return true; });
         // the number sits ON the ring: countText was written but never added to the frame, so the
         // counter showed only «اضغط للعد» and no number ever appeared
         android.widget.FrameLayout ringBox = new android.widget.FrameLayout(this);
@@ -428,6 +430,22 @@ public class AdhkarChapterActivity extends BaseActivity {
                 }),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
+
+        // how to zero the counter, said once on the screen itself, and a way to clear the list
+        LinearLayout hintRow = Ui.row(this);
+        hintRow.setGravity(Gravity.CENTER_VERTICAL);
+        Ui.pad(hintRow, this, 14, 0, 14, 2);
+        TextView hint = Ui.text(this, "ضغطة مطوّلة على الحلقة تصفّر عدّاد الذكر", 9.5f,
+                R.color.text_muted, false);
+        hint.setTypeface(Ui.naskh(this));
+        hintRow.addView(hint, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView clear = Ui.text(this, "تصفير", 9.5f, R.color.brand, true);
+        clear.setTypeface(Ui.naskh(this));
+        clear.setPadding(Ui.dp(this, 8), Ui.dp(this, 2), Ui.dp(this, 8), Ui.dp(this, 2));
+        clear.setOnClickListener(v -> resetAll());
+        hintRow.addView(clear);
+        page.addView(hintRow);
 
         // ---- «التالي» and «السابق», both outlined ----
         LinearLayout ctas = Ui.row(this);
@@ -600,6 +618,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         clp.topMargin = -Math.round(ringPx * 0.02f);
         col.setLayoutParams(clp);
         col.setOnClickListener(v -> tap(d));
+        col.setOnLongClickListener(v -> { resetOne(d); return true; });
         return col;
     }
 
@@ -722,13 +741,32 @@ public class AdhkarChapterActivity extends BaseActivity {
      * so the check is seen, then the screen moves to the next dhikr by itself. The guard stops a
      * fast second tap from starting a second advance, so nothing is skipped.
      */
+    /** a long press on the ring: this record back to zero, this list only */
+    private void resetOne(Adhkar.Dhikr d) {
+        Adhkar.Progress.reset(this, scope(), d);
+        refresh(d);
+        Toast.makeText(this, "تم تصفير عدّاد الذكر", Toast.LENGTH_SHORT).show();
+    }
+
+    /** the small «تصفير» button: every counter in this list back to zero */
+    private void resetAll() {
+        Adhkar.Progress.resetScope(this, scope(), items);
+        doneCardShown = false;
+        goTo(index);
+    }
+
+    /** this screen's list: صباح and مساء keep their own counters even for the same record */
+    private String scope() {
+        return filter != null ? filter : ("ch" + chapterNum);
+    }
+
     private void tap(Adhkar.Dhikr d) {
         if (d.isInstruction()) return;
-        boolean wasDone = Adhkar.Progress.done(this, d);
-        Adhkar.Progress.tap(this, d);
+        boolean wasDone = Adhkar.Progress.done(this, scope(), d);
+        Adhkar.Progress.tap(this, scope(), d);
         refresh(d);
-        if (!wasDone && Adhkar.Progress.done(this, d) && allDone()) showDoneCard();
-        if (!wasDone && Adhkar.Progress.done(this, d) && !advancing) {
+        if (!wasDone && Adhkar.Progress.done(this, scope(), d) && allDone()) showDoneCard();
+        if (!wasDone && Adhkar.Progress.done(this, scope(), d) && !advancing) {
             advancing = true;
             beat.postDelayed(() -> {
                 advancing = false;
@@ -742,7 +780,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     private boolean allDone() {
         for (Adhkar.Dhikr it : items) {
             if (it.isInstruction()) continue;
-            if (!Adhkar.Progress.done(this, it)) return false;
+            if (!Adhkar.Progress.done(this, scope(), it)) return false;
         }
         return true;
     }
@@ -826,8 +864,8 @@ public class AdhkarChapterActivity extends BaseActivity {
 
     private void refresh(Adhkar.Dhikr d) {
         if (progressWords == null && beads == null) return;
-        int done = Adhkar.Progress.taps(this, d.id);
-        boolean finished = Adhkar.Progress.done(this, d);
+        int done = Adhkar.Progress.taps(this, scope(), d.id);
+        boolean finished = Adhkar.Progress.done(this, scope(), d);
         if (d.target > 0) {
             if (ring != null) ring.set(done, d.target);
             // the number is its own text on top of the ring; his screen opens on ١, never on ٠

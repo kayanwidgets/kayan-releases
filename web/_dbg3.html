@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="o">…</pre>
+<script>
+var f=document.createElement('iframe');f.style.cssText='width:390px;height:844px;border:0';f.src='index.html#/adhkar/d/dhikr-081/e';
+document.body.appendChild(f);
+setTimeout(function(){
+  var d=f.contentDocument, w=f.contentWindow;
+  var out=[];
+  var c=d.querySelector('.adh-credit'); out.push('credit='+(c?c.textContent.trim():'MISSING'));
+  var card=d.querySelector('.adh-card, .adh-body, #view'); out.push('text='+(card?card.innerText.replace(/\s+/g,' ').slice(0,120):'?'));
+  try{
+    var api=w.adhAudioOf;
+    out.push('audioOf(evening)='+ (api? api({audio:'audio/ch27/OD-077-1.mp3',evening_audio:'audio/ch27/OD-077-2.mp3',evening_text:'x'},'evening') : 'no-fn'));
+    out.push('audioOf(morning)='+ (api? api({audio:'audio/ch27/OD-077-1.mp3',evening_audio:'audio/ch27/OD-077-2.mp3'},'morning') : 'no-fn'));
+  }catch(e){out.push('ERR '+e);}
+  document.getElementById('o').textContent=out.join('\n');
+},3000);
+</script></body></html>

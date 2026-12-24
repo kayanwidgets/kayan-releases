@@ -190,7 +190,7 @@ public class AdhkarPlayService extends Service {
         }
         Adhkar.Dhikr d = queue.get(at);
         try {
-            AssetFileDescriptor afd = getAssets().openFd(d.audio);
+            AssetFileDescriptor afd = getAssets().openFd(d.audioFor(which));
             // one player at a time: a start that arrives while something is playing replaces it
             // instead of stacking a second voice on top
             releasePlayer();

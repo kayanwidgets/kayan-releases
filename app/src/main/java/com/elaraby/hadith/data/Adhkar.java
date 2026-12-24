@@ -91,6 +91,8 @@ public final class Adhkar {
         public final String note;
         /** asset path of this card's own recitation, or null when there is none */
         public final String audio;
+        /** تسجيل صيغة المساء حين تختلف عن الصباح، وإلا null */
+        public final String eveningAudio;
         /** the print ties this card to the morning list, the evening list, or both */
         public final boolean morning;
         public final boolean evening;
@@ -129,6 +131,7 @@ public final class Adhkar {
             gradeBasis = gm == null ? null : str(gm, "basis");
             note = str(o, "note");
             audio = str(o, "audio");
+            eveningAudio = str(o, "evening_audio");
             morning = bool(o, "morning");
             evening = bool(o, "evening");
             eveningText = str(o, "evening_text");
@@ -201,10 +204,17 @@ public final class Adhkar {
          * لا يوجد تسجيل يطابقها، ولا يجوز تشغيل تسجيل الصباح مكانها.
          */
         public boolean hasAudioFor(String filter) {
-            if (audio == null) return false;
-            if ("evening".equals(filter) && eveningText != null && !eveningText.trim().isEmpty())
-                return false;
-            return true;
+            return audioFor(filter) != null;
+        }
+
+        /** التسجيل المطابق للقائمة: تسجيل المساء إن وُجد، وإلا التسجيل الواحد */
+        public String audioFor(String filter) {
+            if ("evening".equals(filter)) {
+                if (eveningAudio != null && !eveningAudio.trim().isEmpty()) return eveningAudio;
+                // صيغة مساء مختلفة بلا تسجيل مساء: لا يُشغَّل تسجيل الصباح مكانها
+                if (eveningText != null && !eveningText.trim().isEmpty()) return null;
+            }
+            return audio;
         }
     }
 

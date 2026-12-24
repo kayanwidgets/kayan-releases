@@ -150,7 +150,7 @@ public class AdhkarChapterActivity extends BaseActivity {
      *              count and then hands over to the next record in the order the reader set
      */
     private void play(final Adhkar.Dhikr d, final boolean chain) {
-        if (d.audio == null) {
+        if (d.audioFor(filter) == null) {
             Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -194,7 +194,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     };
 
     private void startFile(final Adhkar.Dhikr d, final boolean chain) {
-        if (d.audio == null) {
+        if (d.audioFor(filter) == null) {
             Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -205,7 +205,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         }
         stop();
         try {
-            android.content.res.AssetFileDescriptor afd = getAssets().openFd(d.audio);
+            android.content.res.AssetFileDescriptor afd = getAssets().openFd(d.audioFor(filter));
             player = new android.media.MediaPlayer();
             player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
@@ -466,6 +466,15 @@ public class AdhkarChapterActivity extends BaseActivity {
                 }),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
+
+        // إسناد التسجيلات: رخصة OpenDua (CC BY 4.0) توجب ذكر القارئ والمصدر
+        TextView credit = new TextView(this);
+        credit.setText("التسجيلات: محمد جمعة — أوبن دُعاء · رخصة المشاع الإبداعي ٤٫٠");
+        credit.setTextSize(11f);
+        credit.setGravity(Gravity.CENTER);
+        credit.setTextColor(Ui.color(this, R.color.text_muted));
+        Ui.pad(credit, this, 14, 6, 14, 2);
+        page.addView(credit);
 
 
         // ---- «التالي» and «السابق», both outlined ----

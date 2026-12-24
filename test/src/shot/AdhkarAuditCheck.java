@@ -69,7 +69,12 @@ public class AdhkarAuditCheck {
             if (hasEvening) {
                 withEveningText++;
                 assertEquals("المساء لازم يعرض صيغة المساء: " + d.id, d.eveningText, d.textFor("evening"));
-                assertTrue("ممنوع تشغيل تسجيل الصباح في المساء: " + d.id, !d.hasAudioFor("evening"));
+                // صار للمساء تسجيله الخاص (‎-2.mp3‎ من نفس المصدر)، والممنوع هو تسجيل الصباح
+                assertTrue("المساء له تسجيله: " + d.id, d.hasAudioFor("evening"));
+                assertTrue("تسجيل المساء منفصل عن الصباح: " + d.id,
+                        !d.audioFor("evening").equals(d.audio));
+                assertTrue("اسم تسجيل المساء ينتهي بـ -2.mp3: " + d.id,
+                        d.audioFor("evening").endsWith("-2.mp3"));
                 withoutAudio++;
             } else {
                 assertEquals("من غير صيغة مساء يبقى النص نفسه: " + d.id, d.text, d.textFor("evening"));

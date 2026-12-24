@@ -1623,6 +1623,7 @@ async function adhkarDhikr(id, seg) {
         : '<div class="adh-ringwrap nocount"></div>') +
       '<button class="adh-cbtn" id="listen"><span class="d"><img src="icons/i3_volume_on.png" alt=""></span><span>استمع للذكر</span></button>' +
     '</div>' +
+    '<div class="adh-credit">التسجيلات: محمد جمعة — أوبن دُعاء · رخصة المشاع الإبداعي ٤٫٠</div>' +
     '<button class="adh-donebtn" id="finish">تم التسبيح</button>' +
     '<div class="adh-nav">' +
       (next ? '<a class="nb" href="#/adhkar/d/' + encodeURIComponent(next.id) + '">التالي<span class="cv">‹</span></a>'
@@ -1693,10 +1694,11 @@ async function adhkarDhikr(id, seg) {
     setListen(false);
   }
   function startAudio() {
-    if (!a.audio) { toast('لا يوجد تسجيل صوتي لهذا الذكر بعد'); return; }
+    var srcUrl = adhAudioOf(a, filter);
+    if (!srcUrl) { toast('لا يوجد تسجيل صوتي لهذا الذكر بعد'); return; }
     stopAudio();
     var want = Math.max(1, t), said = 0;
-    audioEl = new Audio(a.audio);
+    audioEl = new Audio(srcUrl);
     // لوحة الوسائط في iOS/أندرويد تعرض الذكر اللي بيتشغّل، والدوسة عليها ترجّع لنفس الكارت
     if ('mediaSession' in navigator) {
       try {
@@ -1760,11 +1762,14 @@ function adhTextOf(a, filter) {
   if (filter === 'evening' && a.evening_text && String(a.evening_text).trim()) return a.evening_text;
   return a.text;
 }
-function adhHasAudioFor(a, filter) {
-  if (!a.audio) return false;
-  if (filter === 'evening' && a.evening_text && String(a.evening_text).trim()) return false;
-  return true;
+function adhAudioOf(a, filter) {
+  if (filter === 'evening') {
+    if (a.evening_audio && String(a.evening_audio).trim()) return a.evening_audio;
+    if (a.evening_text && String(a.evening_text).trim()) return null;
+  }
+  return a.audio || null;
 }
+function adhHasAudioFor(a, filter) { return !!adhAudioOf(a, filter); }
 
 async function adhkarRoute(parts) {
   if (parts[1] === 'c' && parts[2]) return adhkarChapter(parseInt(parts[2], 10), parts[3] || '');

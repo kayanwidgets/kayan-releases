@@ -611,3 +611,6 @@ html.boldtext body,html.boldtext .adh-text,html.boldtext .rowcard .t,html.boldte
   .tsound{padding-top:6rem;padding-bottom:calc(14rem + env(safe-area-inset-bottom,0px))}
   .tasbih-bar{padding:8rem 14rem 4rem}
 }
+
+/* إسناد التسجيلات (رخصة أوبن دعاء) — نفس سطر الأندرويد */
+.adh-credit{text-align:center;font-size:11px;color:var(--muted,#8a8a8a);padding:6px 14px 2px;line-height:1.7}

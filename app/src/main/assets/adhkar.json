@@ -23,7 +23,16 @@
    "ungraded": 181,
    "found_in_sahih_al_kalim": 53
   },
-  "generated_at": "2026-12-23T21:47:55"
+  "generated_at": "2026-12-23T21:47:55",
+  "audio_source": {
+   "library": "OpenDua — Hisn al-Muslim (opendua.org)",
+   "reciter": "محمد جمعة (Muhammad Jumah)",
+   "licence": "CC BY 4.0",
+   "credit": "Recitation by Muhammad Jumah for OpenDua.",
+   "licence_url": "https://opendua.org/licence/audio",
+   "audio_version": "v0.0.3",
+   "note": "تسجيلات الصباح OD-xxx-1 وتسجيلات المساء OD-xxx-2 من نفس المصدر والقارئ"
+  }
  },
  "chapters": [
   {
@@ -1984,7 +1993,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-077-1.mp3"
+   "audio": "audio/ch27/OD-077-1.mp3",
+   "evening_audio": "audio/ch27/OD-077-2.mp3"
   },
   {
    "id": "dhikr-082",
@@ -2007,7 +2017,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-078-1.mp3"
+   "audio": "audio/ch27/OD-078-1.mp3",
+   "evening_audio": "audio/ch27/OD-078-2.mp3"
   },
   {
    "id": "dhikr-083",
@@ -2049,7 +2060,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-080-1.mp3"
+   "audio": "audio/ch27/OD-080-1.mp3",
+   "evening_audio": "audio/ch27/OD-080-2.mp3"
   },
   {
    "id": "dhikr-085",
@@ -2072,7 +2084,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-081-1.mp3"
+   "audio": "audio/ch27/OD-081-1.mp3",
+   "evening_audio": "audio/ch27/OD-081-2.mp3"
   },
   {
    "id": "dhikr-086",
@@ -2252,7 +2265,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-089-1.mp3"
+   "audio": "audio/ch27/OD-089-1.mp3",
+   "evening_audio": "audio/ch27/OD-089-2.mp3"
   },
   {
    "id": "dhikr-094",
@@ -2276,7 +2290,8 @@
    "morning": true,
    "evening": true,
    "evening_source": "printed",
-   "audio": "audio/ch27/OD-090-1.mp3"
+   "audio": "audio/ch27/OD-090-1.mp3",
+   "evening_audio": "audio/ch27/OD-090-2.mp3"
   },
   {
    "id": "dhikr-095",

@@ -21,7 +21,7 @@ public final class BottomNav {
     public static View build(final BaseActivity a, int selected) {
         LinearLayout bar = Ui.row(a);
         bar.setBackgroundColor(Ui.color(a, R.color.nav_bg));
-        bar.setElevation(Ui.dp(a, 12));
+        bar.setElevation(Ui.dp(a, 6));
         bar.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 8));
         int[] icons = {R.drawable.i3_home, R.drawable.i3_misbaha, R.drawable.i3_bookmark,
                 R.drawable.i3_search, R.drawable.i3_settings};

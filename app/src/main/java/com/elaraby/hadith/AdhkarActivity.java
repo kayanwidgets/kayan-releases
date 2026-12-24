@@ -90,7 +90,7 @@ public class AdhkarActivity extends BaseActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout body = Ui.column(this);
-        Ui.pad(body, this, 16, 2, 16, 2);
+        Ui.pad(body, this, 16, 2, 16, 6);
         body.addView(search());
         body.addView(today());
         body.addView(rows());
@@ -102,11 +102,8 @@ public class AdhkarActivity extends BaseActivity {
         int spec = View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY);
         body.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         head.measure(spec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int need = body.getMeasuredHeight() + head.getMeasuredHeight();
-        // the art keeps its own 1920:1000 height; only a short screen makes it give way
-        int heroH = naturalH;
-        int room = h - Ui.dp(this, 65);
-        if (need + heroH > room) heroH = Math.max(Ui.dp(this, 150), heroH - (need + heroH - room));
+        // the file's art window: 290 of the 1456 frame, top-aligned, so the art's foot is cropped
+        int heroH = Math.round(h * 290f / 1456f);
         hero.getLayoutParams().height = heroH;
         return page;
     }
@@ -264,7 +261,7 @@ public class AdhkarActivity extends BaseActivity {
         });
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 42));
-        bp.bottomMargin = Ui.dp(this, 4);
+        bp.bottomMargin = Ui.dp(this, 5);
         box.setLayoutParams(bp);
         return box;
     }
@@ -332,7 +329,7 @@ public class AdhkarActivity extends BaseActivity {
 
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 61));
-        bp.bottomMargin = Ui.dp(this, 4);
+        bp.bottomMargin = Ui.dp(this, 5);
         card.setElevation(Ui.dp(this, 2));
         return ornaments(card, bp);
     }
@@ -422,7 +419,7 @@ public class AdhkarActivity extends BaseActivity {
         row.setOnClickListener(click);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 57));
-        bp.bottomMargin = Ui.dp(this, 4);
+        bp.bottomMargin = Ui.dp(this, 5);
         row.setElevation(Ui.dp(this, 1.5f));
         return ornaments(row, bp);
     }

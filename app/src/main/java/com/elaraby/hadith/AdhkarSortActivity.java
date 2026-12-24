@@ -106,10 +106,14 @@ public class AdhkarSortActivity extends BaseActivity {
 
     private View note() {
         TextView n = Ui.text(this,
-                "الترتيب للعرض فقط. لا يغيّر النص ولا التخريج ولا العدد", 11, R.color.text_muted, false);
+                "الترتيب للعرض فقط. لا يغيّر النص ولا التخريج ولا العدد", 12.5f,
+                R.color.text_secondary, false);
         n.setTypeface(Ui.naskh(this));
         n.setGravity(Gravity.CENTER);
-        Ui.pad(n, this, 8, 10, 8, 6);
+        // a clear band of its own between the last card and the two buttons, so it cannot be
+        // read as a caption under them
+        Ui.pad(n, this, 8, 14, 8, 14);
+        n.setBackgroundColor(Ui.color(this, R.color.bg));
         return n;
     }
 

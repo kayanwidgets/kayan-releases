@@ -50,7 +50,7 @@ public class AdhkarPlayService extends Service {
     /** which repetition of the current card is playing: the book's count is how many times it is said */
     private int rep = 0;
     private String which = AdhkarAuto.MORNING;
-    private String startId;
+    private String startDhikr;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -61,7 +61,7 @@ public class AdhkarPlayService extends Service {
             which = intent.getStringExtra("filter");
         }
         if (intent != null && intent.getStringExtra("start_id") != null) {
-            startId = intent.getStringExtra("start_id");
+            startDhikr = intent.getStringExtra("start_id");
         }
         if (intent != null && "stop".equals(intent.getAction())) {
             state(false);
@@ -77,9 +77,9 @@ public class AdhkarPlayService extends Service {
         }
         at = 0;
         rep = 0;
-        if (startId != null) {
+        if (startDhikr != null) {
             for (int k = 0; k < queue.size(); k++) {
-                if (startId.equals(queue.get(k).id)) { at = k; break; }
+                if (startDhikr.equals(queue.get(k).id)) { at = k; break; }
             }
         }
         playCurrent();

@@ -523,26 +523,36 @@ public class AdhkarChapterActivity extends BaseActivity {
         // one line that always reads as numbers: «٠ من ٢٥». A lone ٠ in this face is a dot, and a
         // lone ١ is a stroke, so the count is written out with its target beside it.
         int cw = Math.round(ringPx * 0.44f);
-        int cMax = Math.max(9, Math.round(dDp * 0.16f));
-        countBig = Ui.text(this, "", cMax, R.color.num_ink, true);
+        countBig = Ui.text(this, "", Math.max(9f, dDp * 0.21f), R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
-        // shrinks itself until «١٠٠ من ١٠٠» fits inside the beads, at any font scale
-        countBig.setAutoSizeTextTypeUniformWithConfiguration(5, cMax, 1,
-                android.util.TypedValue.COMPLEX_UNIT_SP);
+        fitInside(countBig, "١٠٠", cw);
         col.addView(countBig, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
         countSub = Ui.text(this, "", Math.max(7.5f, dDp * 0.095f), R.color.text_secondary, false);
         countSub.setTypeface(Ui.naskh(this));
         countSub.setGravity(Gravity.CENTER);
         countSub.setSingleLine(true);
-        countSub.setVisibility(View.GONE);
-        col.addView(countSub);
+        countSub.setIncludeFontPadding(false);
+        fitInside(countSub, "من ١٠٠", cw);
+        col.addView(countSub, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
         android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
                 Math.round(ringPx * 0.52f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         col.setLayoutParams(clp);
         col.setOnClickListener(v -> tap(d));
         return col;
+    }
+
+    /** shrink a line until its widest expected text fits inside the beads, whatever the font scale */
+    private void fitInside(TextView t, String widest, int maxPx) {
+        android.text.TextPaint p = new android.text.TextPaint(t.getPaint());
+        float size = t.getTextSize();
+        float room = maxPx * 0.94f;
+        while (size > 6f * getResources().getDisplayMetrics().scaledDensity && p.measureText(widest) > room) {
+            size -= 0.5f;
+            p.setTextSize(size);
+        }
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
     }
 
     /** the dhikr inside his cream arch, sized so the longest record in the book still fits */
@@ -722,9 +732,8 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (beads != null) beads.set(done, d.target, "");
             if (countBig != null) {
                 // «٠» ثم «من ٢٥»: a bare ١ in this face is a single stroke and reads as a line
-                countBig.setText(done >= d.target
-                        ? "تم"
-                        : Digits.ar(done) + " من " + Digits.ar(d.target));
+                countBig.setText(done >= d.target ? "تم" : Digits.ar(done));
+                countSub.setText(done >= d.target ? "" : "من " + Digits.ar(d.target));
             }
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);

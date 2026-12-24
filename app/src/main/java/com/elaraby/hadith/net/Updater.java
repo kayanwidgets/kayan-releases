@@ -50,8 +50,10 @@ public final class Updater {
      * this app has for updating itself.
      */
     public static final String[] MANIFEST_URLS = {
-            "https://kayanwidgets.github.io/kayan-releases/update.json",
-            "https://raw.githubusercontent.com/kayanwidgets/kayan-releases/main/hadith/update.json"
+            // raw first: it changes the moment the manifest is committed, while the Pages site
+            // can serve an old copy until its build finishes
+            "https://raw.githubusercontent.com/kayanwidgets/kayan-releases/main/hadith/update.json",
+            "https://kayanwidgets.github.io/kayan-releases/update.json"
     };
 
     public static final class Info {
@@ -93,11 +95,13 @@ public final class Updater {
         new Thread(() -> {
             Info info = null;
             String error = null;
+            // ask every address and keep the newest one, so one stale copy can never hide a
+            // release the other already has
             for (String manifest : MANIFEST_URLS) {
                 try {
-                    info = fetch(manifest);
+                    Info i = fetch(manifest);
+                    if (info == null || i.versionCode > info.versionCode) info = i;
                     error = null;
-                    break;
                 } catch (Exception e) {
                     error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                 }

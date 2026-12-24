@@ -78,12 +78,12 @@ public abstract class BaseActivity extends Activity {
         }
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
-        if (withNav) cp.bottomMargin = Ui.dp(this, 76);
+        if (withNav) cp.bottomMargin = Ui.dp(this, 65);
         root.addView(content, cp);
         if (withNav) {
             View nav = BottomNav.build(this, tabIndex());
             FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 76));
+                    FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 65));
             np.gravity = android.view.Gravity.BOTTOM;
             root.addView(nav, np);
         }

@@ -50,6 +50,7 @@ public class FourWidthsShots extends ReviewShots {
         i.putExtra(AdhkarListActivity.EXTRA_TITLE, "أذكار الصباح");
         render(launch(AdhkarListActivity.class, i, "light"), "W" + tag + "-list");
         render(launch(AdhkarActivity.class, null, "light"), "W" + tag + "-library");
+        render(launch(AdhkarActivity.class, null, "dark"), "W" + tag + "-library-dark");
     }
 
     @Test @Config(sdk = 33, qualifiers = "w320dp-h640dp-mdpi") public void w320() throws Exception { both("320"); }

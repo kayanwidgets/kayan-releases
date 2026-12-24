@@ -195,7 +195,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         int heroPx = Math.round(hh * 330f / 1456f);
         int titlePx = Ui.dp(this, 45);
         int cardTopPx = Ui.dp(this, 10);
-        int ringPx = Math.round(hh * 240f / 1456f);
+        // the ring's own box must also hold the tassel that hangs past the beads (the tassel's
+        // top sits at 0.862 of the box), so the box carries 8% more than the ring's budget
+        int ringPx = Math.round(hh * 240f / 1456f * 1.08f);
         int crowPx = ringPx + Ui.dp(this, 12);
         int ctasPx = Math.round(Ui.dp(this, 30.4f)) + Ui.dp(this, 7);
         int slackPx = Ui.dp(this, 16);   // a real margin, so the pill row can never be clipped
@@ -278,7 +280,12 @@ public class AdhkarChapterActivity extends BaseActivity {
         // ---- listen | the bead counter | share ----
         LinearLayout crow = Ui.row(this);
         crow.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(crow, this, 13, 8, 13, 4);
+        // the tassel is drawn past the ring's own box: the row keeps room for it and neither the
+        // row nor the page clips it
+        crow.setClipChildren(false);
+        crow.setClipToPadding(false);
+        page.setClipChildren(false);
+        Ui.pad(crow, this, 13, 8, 13, 4 + Math.round(ringPx * 0.13f / getResources().getDisplayMetrics().density));
         crow.addView(sideButton(R.drawable.i3_share, "مشاركة", v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
@@ -288,7 +295,7 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         beads = new BeadRing(this);
         beads.setOnClickListener(v -> tap(d));
-        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 140), Ui.dp(this, 140)));
+        crow.addView(beads, new LinearLayout.LayoutParams(ringPx, ringPx));
 
         crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -313,10 +320,19 @@ public class AdhkarChapterActivity extends BaseActivity {
         plp.setMarginEnd(Ui.dp(this, 7));
         ctas.addView(prev, plp);
         ctas.addView(next, new LinearLayout.LayoutParams(0, pillH, 1f));
-        page.addView(ctas);
+
+        // the pills are anchored to the bottom of the frame, so no amount of content above can
+        // ever push them under the bar again; the column above stops where they begin
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.addView(page, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        page.setPadding(0, 0, 0, ctasPx);
+        android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ctasPx, Gravity.BOTTOM);
+        root.addView(ctas, fp);
 
         refresh(d);
-        return page;
+        return root;
     }
 
     /** the circle-and-label button the mockup puts either side of the beads */

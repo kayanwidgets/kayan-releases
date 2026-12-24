@@ -1,6 +1,7 @@
 package com.elaraby.hadith;
 
 import android.content.Intent;
+import java.util.List;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
@@ -38,6 +39,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     public static final String EXTRA_CHAPTER = "adhkar_chapter";
     public static final String EXTRA_INDEX = "adhkar_index";
     public static final String EXTRA_TITLE = "adhkar_title";
+    /** "morning" or "evening" for the two lists of the day-and-night chapter; null for all of it */
+    public static final String EXTRA_FILTER = "adhkar_filter";
 
     private int chapterNum = 27;
     private int index = 0;
@@ -66,12 +69,59 @@ public class AdhkarChapterActivity extends BaseActivity {
             finish();
             return;
         }
-        index = Math.max(0, Math.min(ch.items.size() - 1, index));
+        String filter = getIntent().getStringExtra(EXTRA_FILTER);
+        items = ch.items(filter);
+        if (items.isEmpty()) {
+            finish();
+            return;
+        }
+        index = Math.max(0, Math.min(items.size() - 1, index));
         setScreen(build(), false);
     }
 
+    private List<Adhkar.Dhikr> items;
+
+    private android.media.MediaPlayer player;
+
+    /**
+     * Plays this card's own recording. A card the dataset has no recording for says so instead of
+     * playing its neighbour's: one recitation belongs to one card.
+     */
+    private void play(Adhkar.Dhikr d) {
+        if (d.audio == null) {
+            Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        stop();
+        try {
+            android.content.res.AssetFileDescriptor afd = getAssets().openFd(d.audio);
+            player = new android.media.MediaPlayer();
+            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            player.prepare();
+            player.start();
+        } catch (Exception e) {
+            stop();
+            Toast.makeText(this, "تعذّر تشغيل التسجيل", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stop() {
+        if (player != null) {
+            try { player.stop(); } catch (Exception ignored) { }
+            player.release();
+            player = null;
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stop();
+        super.onDestroy();
+    }
+
     private Adhkar.Dhikr item() {
-        return ch.items.get(index);
+        return items.get(index);
     }
 
     private String screenTitle() {
@@ -124,8 +174,7 @@ public class AdhkarChapterActivity extends BaseActivity {
             frame.add(countText(d), B_RING);
         }
 
-        frame.add(roundButton(R.drawable.i3_volume_on, true, "استمع للذكر", v -> Toast.makeText(this,
-                "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show()), B_LISTEN);
+        frame.add(roundButton(R.drawable.i3_volume_on, true, "استمع للذكر", v -> play(d)), B_LISTEN);
 
         frame.add(roundButton(R.drawable.i3_share, true, "مشاركة الذكر", v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
@@ -291,7 +340,7 @@ public class AdhkarChapterActivity extends BaseActivity {
 
     private void go(int step) {
         int target = index + step;
-        if (target < 0 || target >= ch.items.size()) return;
+        if (target < 0 || target >= items.size()) return;
         goTo(target);
     }
 
@@ -317,8 +366,8 @@ public class AdhkarChapterActivity extends BaseActivity {
 
     /** The next record a reader would say; -1 at the end of the chapter, where nothing wraps. */
     private int nextDhikr() {
-        for (int i = index + 1; i < ch.items.size(); i++) {
-            if (!ch.items.get(i).isInstruction()) return i;
+        for (int i = index + 1; i < items.size(); i++) {
+            if (!items.get(i).isInstruction()) return i;
         }
         return -1;
     }

@@ -143,27 +143,58 @@ public class AdhkarActivity extends BaseActivity {
         lp.bottomMargin = Ui.dp(this, 8);
         tile.addView(label, lp);
 
+        TextView count = countLine(which);
+        if (count != null) {
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.topMargin = Ui.dp(this, 1);
+            tile.addView(count, clp);
+        }
+
         tile.setOnClickListener(v -> open(which));
         return tile;
     }
 
+    /**
+     * The number on a tile is read from the same list the screen opens, never typed in: the two
+     * lists of the day-and-night chapter differ, so they are counted separately.
+     */
+    private TextView countLine(int which) {
+        int n = -1;
+        if (which == 0) n = Adhkar.chapter(CH_SABAH_MASAA) == null ? -1
+                : Adhkar.chapter(CH_SABAH_MASAA).items("evening").size();
+        else if (which == 1) n = Adhkar.chapter(CH_SABAH_MASAA) == null ? -1
+                : Adhkar.chapter(CH_SABAH_MASAA).items("morning").size();
+        else if (which == 2) n = Adhkar.chapter(CH_SLEEP) == null ? -1
+                : Adhkar.chapter(CH_SLEEP).items(null).size();
+        else if (which == 3) n = Adhkar.chapter(CH_AFTER_PRAYER) == null ? -1
+                : Adhkar.chapter(CH_AFTER_PRAYER).items(null).size();
+        if (n < 0) return null;
+        TextView t = Ui.text(this, com.elaraby.hadith.tasbih.Digits.ar(n) + " ذكرًا",
+                10.5f, R.color.brand_light, false);
+        t.setTypeface(Ui.naskh(this));
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
     private void open(int which) {
         switch (which) {
-            case 0: chapter(CH_SABAH_MASAA, "أذكار المساء"); break;
-            case 1: chapter(CH_SABAH_MASAA, "أذكار الصباح"); break;
-            case 2: chapter(CH_SLEEP, "أذكار النوم"); break;
-            case 3: chapter(CH_AFTER_PRAYER, "أذكار بعد الصلاة"); break;
+            case 0: chapter(CH_SABAH_MASAA, "أذكار المساء", "evening"); break;
+            case 1: chapter(CH_SABAH_MASAA, "أذكار الصباح", "morning"); break;
+            case 2: chapter(CH_SLEEP, "أذكار النوم", null); break;
+            case 3: chapter(CH_AFTER_PRAYER, "أذكار بعد الصلاة", null); break;
             case 4: list(true); break;
             default: list(false); break;
         }
     }
 
-    private void chapter(int num, String title) {
+    private void chapter(int num, String title, String filter) {
         Adhkar.Chapter ch = Adhkar.chapter(num);
         if (ch == null || ch.items.isEmpty()) return;
         Intent i = new Intent(this, AdhkarChapterActivity.class);
         i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, num);
         i.putExtra(AdhkarChapterActivity.EXTRA_TITLE, title);
+        if (filter != null) i.putExtra(AdhkarChapterActivity.EXTRA_FILTER, filter);
         startActivity(i);
     }
 

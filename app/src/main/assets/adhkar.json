@@ -1897,7 +1897,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-075.mp3"
   },
   {
    "id": "dhikr-078",
@@ -1917,7 +1918,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-076.mp3"
   },
   {
    "id": "dhikr-079",
@@ -2001,7 +2003,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-078-1.mp3"
   },
   {
    "id": "dhikr-083",
@@ -2019,7 +2022,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-079.mp3"
   },
   {
    "id": "dhikr-084",
@@ -2041,7 +2045,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-080-1.mp3"
   },
   {
    "id": "dhikr-085",
@@ -2063,7 +2068,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-081-1.mp3"
   },
   {
    "id": "dhikr-086",
@@ -2081,7 +2087,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-082.mp3"
   },
   {
    "id": "dhikr-087",
@@ -2099,7 +2106,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-083.mp3"
   },
   {
    "id": "dhikr-088",
@@ -2122,7 +2130,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-084.mp3"
   },
   {
    "id": "dhikr-089",
@@ -2147,7 +2156,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-085.mp3"
   },
   {
    "id": "dhikr-090",
@@ -2170,7 +2180,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-086.mp3"
   },
   {
    "id": "dhikr-091",
@@ -2190,7 +2201,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-087.mp3"
   },
   {
    "id": "dhikr-092",
@@ -2213,7 +2225,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-088.mp3"
   },
   {
    "id": "dhikr-093",
@@ -2235,7 +2248,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-089-1.mp3"
   },
   {
    "id": "dhikr-094",
@@ -2258,7 +2272,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-090-1.mp3"
   },
   {
    "id": "dhikr-095",
@@ -2276,7 +2291,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-091.mp3"
   },
   {
    "id": "dhikr-096",
@@ -2335,7 +2351,8 @@
    "flags": [],
    "morning": true,
    "evening": false,
-   "evening_source": null
+   "evening_source": null,
+   "audio": "audio/ch27/OD-094.mp3"
   },
   {
    "id": "dhikr-099",
@@ -2375,7 +2392,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-096.mp3"
   },
   {
    "id": "dhikr-101",
@@ -2398,7 +2416,8 @@
    "flags": [],
    "morning": false,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-097.mp3"
   },
   {
    "id": "dhikr-102",
@@ -2421,7 +2440,8 @@
    "flags": [],
    "morning": true,
    "evening": true,
-   "evening_source": "same_text"
+   "evening_source": "same_text",
+   "audio": "audio/ch27/OD-098.mp3"
   },
   {
    "id": "dhikr-103",

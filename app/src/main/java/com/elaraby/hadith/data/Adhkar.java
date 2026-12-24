@@ -89,6 +89,11 @@ public final class Adhkar {
         public final String grade;       // null unless the dataset carries a grading
         public final String gradeBasis;  // albani_sahih_reference | albani_ruling_cited
         public final String note;
+        /** asset path of this card's own recitation, or null when there is none */
+        public final String audio;
+        /** the print ties this card to the morning list, the evening list, or both */
+        public final boolean morning;
+        public final boolean evening;
 
         Dhikr(Map<String, Object> o) {
             id = str(o, "id");
@@ -115,6 +120,14 @@ public final class Adhkar {
             grade = gm == null ? null : str(gm, "grade");
             gradeBasis = gm == null ? null : str(gm, "basis");
             note = str(o, "note");
+            audio = str(o, "audio");
+            morning = bool(o, "morning");
+            evening = bool(o, "evening");
+        }
+
+        private static boolean bool(Map<String, Object> o, String k) {
+            Object v = o.get(k);
+            return v instanceof Boolean && (Boolean) v;
         }
 
         private static String str(Map<String, Object> o, String k) {
@@ -170,6 +183,16 @@ public final class Adhkar {
         Chapter(int num, String title) {
             this.num = num;
             this.title = title;
+        }
+
+        /** the cards the print puts in one of the two lists; null filter means the whole chapter */
+        public List<Dhikr> items(String filter) {
+            if (filter == null) return items;
+            List<Dhikr> out = new ArrayList<>();
+            for (Dhikr d : items) {
+                if ("morning".equals(filter) ? d.morning : d.evening) out.add(d);
+            }
+            return out;
         }
 
         public int dhikrCount() {

@@ -331,8 +331,11 @@ public class AdhkarActivity extends BaseActivity {
         date.addView(d);
         card.addView(date);
 
+        // a floor, not a fixed height: at his bold/larger font the 61dp card cut the «أنجزت …»
+        // line and the two-line date under it
+        card.setMinimumHeight(Ui.dp(this, 61));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 61));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bp.bottomMargin = Ui.dp(this, 5);
         card.setElevation(Ui.dp(this, 2));
         return ornaments(card, bp);

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{font:14px monospace;margin:0}#o{white-space:pre}</style></head>
+<body><div id="o">waiting</div>
+<script>
+var W = +(new URLSearchParams(location.search).get('w')||390);
+var H = +(new URLSearchParams(location.search).get('h')||844);
+var f = document.createElement('iframe');
+f.style.cssText = 'width:'+W+'px;height:'+H+'px;border:0';
+f.src = 'index.html#/tasbih';
+document.body.appendChild(f);
+function rect(el){ var r = el.getBoundingClientRect(); return Math.round(r.width)+'x'+Math.round(r.height); }
+setTimeout(function(){
+  var d = f.contentDocument, w = f.contentWindow;
+  var out = [];
+  var ring = d.querySelector('#ring');
+  out.push('viewport iframe='+W+'x'+H);
+  out.push('css var --ring-tas='+w.getComputedStyle(d.documentElement).getPropertyValue('--ring-tas'));
+  out.push('ring before='+(ring?rect(ring):'none'));
+  var tap = d.querySelector('#tap');
+  if (tap) {
+    for (var i=0;i<7;i++) tap.click();
+    out.push('count='+d.querySelector('.count').textContent.trim());
+    out.push('ring after 7 taps='+(ring?rect(ring):'none'));
+    for (var j=0;j<26;j++) tap.click();
+    out.push('count='+d.querySelector('.count').textContent.trim());
+    out.push('ring after 33 taps='+(ring?rect(ring):'none'));
+    out.push('ring-mid='+(d.querySelector('.ring-mid')?rect(d.querySelector('.ring-mid')):'none'));
+    out.push('svg='+(d.querySelector('#ring svg')?rect(d.querySelector('#ring svg')):'none'));
+  }
+  document.getElementById('o').textContent = out.join('\n');
+}, 2500);
+</script></body></html>

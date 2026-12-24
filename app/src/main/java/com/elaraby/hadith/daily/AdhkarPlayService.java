@@ -107,7 +107,8 @@ public class AdhkarPlayService extends Service {
         if (ch == null) return;
         List<Adhkar.Dhikr> list = AdhkarOrder.apply(this, 27, which, ch.items(which));
         for (Adhkar.Dhikr d : list) {
-            if (d.audio == null) continue;
+            // تسجيل الصباح لا يُشغَّل في قائمة المساء حين تختلف الصيغة المطبوعة
+            if (!d.hasAudioFor(which)) continue;
             queue.add(d);
             reps.add(d.target > 0 ? d.target : 1);
         }

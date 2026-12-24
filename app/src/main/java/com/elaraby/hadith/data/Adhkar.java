@@ -94,6 +94,8 @@ public final class Adhkar {
         /** the print ties this card to the morning list, the evening list, or both */
         public final boolean morning;
         public final boolean evening;
+        /** صيغة المساء المطبوعة كما هي («وإذا أمسى قال: …») لسجل صيغته تختلف عن الصباح */
+        public final String eveningText;
 
         Dhikr(Map<String, Object> o) {
             id = str(o, "id");
@@ -129,6 +131,7 @@ public final class Adhkar {
             audio = str(o, "audio");
             morning = bool(o, "morning");
             evening = bool(o, "evening");
+            eveningText = str(o, "evening_text");
         }
 
         private static boolean bool(Map<String, Object> o, String k) {
@@ -153,11 +156,17 @@ public final class Adhkar {
          */
         private static String buriedCount(String text) {
             if (text == null) return null;
-            int close = text.lastIndexOf(')');
-            if (close > 0) {
-                int open = text.lastIndexOf('(', close);
-                if (open >= 0 && isRepetition(text.substring(open + 1, close)))
+            // أول قوس فيه عدد هو العدد. آخر قوس كان بياخد البديل («أو مرة واحدة عند الكسل»)
+            // فيقرأ العدد واحدًا في مواضع عدّها عشرة.
+            int from = 0;
+            while (true) {
+                int open = text.indexOf('(', from);
+                if (open < 0) break;
+                int close = text.indexOf(')', open + 1);
+                if (close < 0) break;
+                if (isRepetition(text.substring(open + 1, close)))
                     return text.substring(open + 1, close);
+                from = close + 1;
             }
             // A bracketed bare numeral («[ثلاثاً]») repeats one clause, not the whole record, so it
             // is not the record's count. A bracketed «مرات» phrase is the record's own count.
@@ -178,6 +187,24 @@ public final class Adhkar {
         /** An instruction or a closing line is not a dhikr: no counter, no «تم». */
         public boolean isInstruction() {
             return "instruction".equals(type) || "closing".equals(type);
+        }
+
+        /** نص الذكر في القائمة المطلوبة: صيغة المساء المطبوعة إن وجدت، وإلا النص نفسه */
+        public String textFor(String filter) {
+            if ("evening".equals(filter) && eveningText != null && !eveningText.trim().isEmpty())
+                return eveningText;
+            return text;
+        }
+
+        /**
+         * التسجيلات في المصدر مسجّلة بصيغة الصباح وحدها. فحين تختلف صيغة المساء عن الصباح
+         * لا يوجد تسجيل يطابقها، ولا يجوز تشغيل تسجيل الصباح مكانها.
+         */
+        public boolean hasAudioFor(String filter) {
+            if (audio == null) return false;
+            if ("evening".equals(filter) && eveningText != null && !eveningText.trim().isEmpty())
+                return false;
+            return true;
         }
     }
 

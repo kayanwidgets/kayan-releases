@@ -19,7 +19,7 @@ public class AutoReceiver extends BroadcastReceiver {
     public static final String PLAY = "com.elaraby.hadith.AUTO_PLAY";
 
     public static final String CHANNEL = "adhkar_auto";
-    private static final int NOTIF_ID = 7301;
+    public static final int NOTIF_ID = 7301;
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -64,7 +64,9 @@ public class AutoReceiver extends BroadcastReceiver {
         play.putExtra("which", which);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getBroadcast(c, 21, play, flags);
+        // رمز طلب مختلف لكل قائمة: برمز واحد كان المساء والصباح يتبادلا الـextras
+        int rc = 21 + (AdhkarAuto.MORNING.equals(which) ? 0 : 1);
+        PendingIntent pi = PendingIntent.getBroadcast(c, rc, play, flags);
         boolean morning = AdhkarAuto.MORNING.equals(which);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
@@ -99,11 +101,14 @@ public class AutoReceiver extends BroadcastReceiver {
         String body = "يفتح التشغيل تلقائيًا بعد " + com.elaraby.hadith.tasbih.Digits.ar(AdhkarAuto.GRACE_MINUTES)
                 + " دقائق إن لم تفتح التطبيق";
 
-        Intent open = new Intent(c, MainActivity.class);
+        // الضغط يفتح القائمة اللي التنبيه عنها، مش الرئيسية (كان بيفتح الرئيسية فيرجع للصباح)
+        Intent open = new Intent(c, com.elaraby.hadith.AdhkarChapterActivity.class);
+        open.putExtra(com.elaraby.hadith.AdhkarChapterActivity.EXTRA_CHAPTER, 27);
+        open.putExtra(com.elaraby.hadith.AdhkarChapterActivity.EXTRA_FILTER, which);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getActivity(c, 11, open, flags);
+        PendingIntent pi = PendingIntent.getActivity(c, 11 + (morning ? 0 : 1), open, flags);
 
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)

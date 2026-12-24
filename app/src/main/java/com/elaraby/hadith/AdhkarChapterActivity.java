@@ -154,6 +154,11 @@ public class AdhkarChapterActivity extends BaseActivity {
             Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!d.hasAudioFor(filter)) {
+            Toast.makeText(this, "التسجيل المتاح لصيغة الصباح، وصيغة المساء لا تسجيل لها بعد",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         chaining = chain;
         played = 0;
         // playback runs in the foreground service, so it survives leaving the app, a locked
@@ -191,6 +196,11 @@ public class AdhkarChapterActivity extends BaseActivity {
     private void startFile(final Adhkar.Dhikr d, final boolean chain) {
         if (d.audio == null) {
             Toast.makeText(this, "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!d.hasAudioFor(filter)) {
+            Toast.makeText(this, "التسجيل المتاح لصيغة الصباح، وصيغة المساء لا تسجيل لها بعد",
+                    Toast.LENGTH_LONG).show();
             return;
         }
         stop();
@@ -421,7 +431,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         crow.addView(sideButton(R.drawable.i3_share, "مشاركة", v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
-            send.putExtra(Intent.EXTRA_TEXT, d.text.trim());
+            send.putExtra(Intent.EXTRA_TEXT, d.textFor(filter).trim());
             startActivity(Intent.createChooser(send, "مشاركة الذكر"));
         }), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -661,7 +671,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         Ui.pad(col, this, 10, 6, 10, 4);
 
         // the file's reading type: Naskh at 40px of the 672 frame (23.4dp), line box 1.7
-        TextView text = Ui.text(this, d.text.trim(),
+        TextView text = Ui.text(this, d.textFor(filter).trim(),
                 23.4f * ThemeManager.readingFactor(this), R.color.text_primary, true);
         text.setTypeface(Ui.naskh(this));
         text.setGravity(Gravity.CENTER);

@@ -1017,11 +1017,12 @@ function applyFontScale() {
 /* مقاس حلقة الخرز يُقفل مرة واحدة عند التحميل، فلا يتغيّر مع السكرول ولا مع شريط سفاري.
    في الأندرويد المقاس من ارتفاع الإطار (٢٤٠/١٤٥٦)، وهنا نفس النسبة بسقف عرض الشاشة. */
 var __ringW = 0;
+/* المقاس من العرض وحده. الارتفاع كان بيدخل في الحساب، وشريط سفاري بيغيّر الارتفاع
+   لما يختفي أو يظهر، فالحلقة كانت بتكبر وتصغر مع السكرول واللمس. */
 function lockRingSizes() {
   var w = Math.min(window.innerWidth || 393, 430);
-  var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
-  var adh = Math.round(Math.min(w * 0.62, vh * 240 / 1456));
-  var tas = Math.round(Math.min(w * 0.74, vh * 291 / 1456));
+  var adh = Math.round(w * 0.62);
+  var tas = Math.round(w * 0.74);
   document.documentElement.style.setProperty('--ring-adh', adh + 'px');
   document.documentElement.style.setProperty('--ring-tas', tas + 'px');
   __ringW = w;

@@ -54,7 +54,7 @@ public class AdhkarActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.setBackgroundColor(Ui.color(this, R.color.bg));
 
-        ImageView hero = new TopCropImage(this, 672f / 282f);
+        ImageView hero = new TopCropImage(this, 1920f / 1000f);
         hero.setImageResource(R.drawable.header_real);
         page.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -295,7 +295,7 @@ public class AdhkarActivity extends BaseActivity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(Ui.goldFrame(this, R.color.surface, 16));
         Ui.pad(row, this, 14, 3, 14, 3);
-        row.setMinimumHeight(Ui.dp(this, 55));
+        row.setMinimumHeight(Ui.dp(this, 48));
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(art);
@@ -324,7 +324,7 @@ public class AdhkarActivity extends BaseActivity {
 
         row.setOnClickListener(click);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 55));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
         bp.bottomMargin = Ui.dp(this, 4);
         row.setLayoutParams(bp);
         return row;

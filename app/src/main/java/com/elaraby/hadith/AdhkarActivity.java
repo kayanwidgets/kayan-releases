@@ -98,7 +98,7 @@ public class AdhkarActivity extends BaseActivity {
         t.setSingleLine(true);
         head.addView(t, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        TextView s = Ui.text(this, "كن دائم الذكر.. واطمن قلبك", 10.5f, R.color.brand_light, false);
+        TextView s = Ui.text(this, "ذكر يريح القلب ويقربك من الله", 10.5f, R.color.brand_light, false);
         s.setTypeface(Ui.naskh(this));
         s.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(

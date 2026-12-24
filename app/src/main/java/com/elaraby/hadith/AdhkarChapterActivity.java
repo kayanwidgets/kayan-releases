@@ -55,6 +55,7 @@ public class AdhkarChapterActivity extends BaseActivity {
     private RingView ring;
     private BeadRing beads;
     private ImageView listenIcon;
+    private boolean doneCardShown;
     private boolean playing;
     private TextView countBig;
     private TextView countSub;
@@ -682,6 +683,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         boolean wasDone = Adhkar.Progress.done(this, d);
         Adhkar.Progress.tap(this, d);
         refresh(d);
+        if (!wasDone && Adhkar.Progress.done(this, d) && allDone()) showDoneCard();
         if (!wasDone && Adhkar.Progress.done(this, d) && !advancing) {
             advancing = true;
             beat.postDelayed(() -> {
@@ -690,6 +692,63 @@ public class AdhkarChapterActivity extends BaseActivity {
                 if (next >= 0) goTo(next);
             }, BEAT_MS);
         }
+    }
+
+    /** every record in this list has reached its own count */
+    private boolean allDone() {
+        for (Adhkar.Dhikr it : items) {
+            if (it.isInstruction()) continue;
+            if (!Adhkar.Progress.done(this, it)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * «تم بفضل الله» over the page once the last record is finished: the same gold on the same
+     * card shape, so it reads as part of the book and not as a system popup.
+     */
+    private void showDoneCard() {
+        if (doneCardShown) return;
+        doneCardShown = true;
+        com.elaraby.hadith.notify.Notifier.adhkarDone(this, titleOverride);
+        android.widget.FrameLayout root = findViewById(android.R.id.content);
+        if (root == null) return;
+
+        android.widget.FrameLayout dim = new android.widget.FrameLayout(this);
+        dim.setBackgroundColor(0xB3000000);
+        dim.setOnClickListener(v -> { });
+
+        LinearLayout card = Ui.column(this);
+        card.setBackground(Ui.gradient(this, R.color.daily_grad_start, R.color.daily_grad_end, 26, true));
+        card.setElevation(Ui.dp(this, 6));
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        Ui.pad(card, this, 24, 22, 24, 20);
+
+        TextView head = Ui.text(this, "تم بفضل الله", 24, R.color.brand_deep, true);
+        head.setGravity(Gravity.CENTER);
+        card.addView(head);
+
+        TextView line = Ui.text(this, titleOverride == null || titleOverride.isEmpty()
+                ? "أتممت أذكارك اليوم" : "أتممت " + titleOverride, 14, R.color.text_secondary, false);
+        line.setTypeface(Ui.naskh(this));
+        line.setGravity(Gravity.CENTER);
+        Ui.margin(line, this, 0, 8, 0, 0);
+        card.addView(line);
+
+        TextView ok = Ui.text(this, "حسنًا", 15, R.color.on_brand, true);
+        ok.setGravity(Gravity.CENTER);
+        ok.setBackground(Ui.round(this, R.color.brand, 22));
+        ok.setPadding(Ui.dp(this, 28), Ui.dp(this, 10), Ui.dp(this, 28), Ui.dp(this, 10));
+        Ui.margin(ok, this, 0, 16, 0, 0);
+        ok.setOnClickListener(v -> root.removeView(dim));
+        card.addView(ok);
+
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                Math.min(Ui.dp(this, 300), (int) (getResources().getDisplayMetrics().widthPixels * 0.82f)),
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        dim.addView(card, lp);
+        root.addView(dim, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     /** The next record a reader would say; -1 at the end of the chapter, where nothing wraps. */

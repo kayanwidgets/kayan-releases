@@ -91,6 +91,32 @@ public final class Notifier {
         }
     }
 
+    /** The whole chapter is finished: one notification, tapped opens the adhkar library. */
+    public static void adhkarDone(Context c, String chapterTitle) {
+        try {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            ensureTasbihChannel(c);
+            Intent open = new Intent(c, com.elaraby.hadith.AdhkarActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(c, 201, open, flags);
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(c, CHANNEL_TASBIH) : new Notification.Builder(c);
+            b.setContentTitle("تم بفضل الله")
+                    .setContentText(chapterTitle == null || chapterTitle.isEmpty()
+                            ? "أتممت الأذكار" : "أتممت " + chapterTitle)
+                    .setSmallIcon(R.drawable.ic_notif)
+                    .setAutoCancel(true)
+                    .setOnlyAlertOnce(true)
+                    .setDefaults(Notification.DEFAULT_VIBRATE)
+                    .setContentIntent(pi);
+            nm.notify(2002, b.build());
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** kind: Plan.KIND_PRAYER / KIND_PRE / KIND_EXTRA; index: prayer or reminder number. */
     public static void show(Context c, String kind, int index) {
         show(c, kind, index, false);

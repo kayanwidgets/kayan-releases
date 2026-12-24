@@ -102,7 +102,13 @@ public final class Adhkar {
             type = t == null ? "dhikr" : t;
             String x = str(o, "text");
             text = x == null ? "" : x;
-            String c = str(o, "count");
+            // the export stores some counts as a number («3» for the three Quls) and some as the
+            // printed words; a numeric one used to be dropped by str() and the card fell to one
+            Object rawCount = o.get("count");
+            String c = rawCount == null ? null
+                    : rawCount instanceof String ? (String) rawCount
+                    : rawCount instanceof Double ? String.valueOf(((Double) rawCount).intValue())
+                    : String.valueOf(rawCount);
             if (c == null || c.trim().isEmpty()) c = buriedCount(text);
             countText = c;
             int tgt = parseTarget(countText);

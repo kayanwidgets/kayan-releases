@@ -99,7 +99,7 @@ public class DhikrPickerActivity extends BaseActivity {
         sp.setMargins(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
         page.addView(search, sp);
 
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = Ui.scroll(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(true);
         list = Ui.column(this);

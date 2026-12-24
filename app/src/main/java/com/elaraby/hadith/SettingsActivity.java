@@ -64,7 +64,7 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.addView(Bars.top(this, getString(R.string.settings), false));
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 

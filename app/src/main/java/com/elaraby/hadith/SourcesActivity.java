@@ -28,7 +28,7 @@ public class SourcesActivity extends BaseActivity {
         root.setBackgroundColor(Ui.color(this, R.color.bg));
         root.addView(Bars.top(this, getString(R.string.sources), true));
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 18, 8, 18, 28);
         scroll.addView(body);

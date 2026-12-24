@@ -51,7 +51,7 @@ public class WirdActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.addView(Bars.top(this, getString(R.string.wird_title), true));
 
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = Ui.scroll(this);
         sv.setFillViewport(true);
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 16, 4, 16, 24);

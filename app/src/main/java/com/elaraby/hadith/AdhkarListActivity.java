@@ -67,7 +67,7 @@ public class AdhkarListActivity extends BaseActivity {
         page.addView(segments());
         page.addView(countRow());
 
-        scroll = new ScrollView(this);
+        scroll = Ui.scroll(this);
         scroll.setFillViewport(true);
         cards = Ui.column(this);
         Ui.pad(cards, this, 16, 4, 16, 18);

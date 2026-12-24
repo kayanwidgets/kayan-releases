@@ -87,7 +87,7 @@ public class AdhkarActivity extends BaseActivity {
         View head = head();
         page.addView(head);
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setFillViewport(true);
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 16, 2, 16, 6);

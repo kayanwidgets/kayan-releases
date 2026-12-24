@@ -62,7 +62,7 @@ public class AdhkarSortActivity extends BaseActivity {
         page.setBackgroundColor(Ui.color(this, R.color.bg));
         page.addView(header());
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);   // he asked for the grey bar to be gone
         LinearLayout body = Ui.column(this);

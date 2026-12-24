@@ -78,7 +78,7 @@ public class HadithDetailActivity extends BaseActivity {
         LinearLayout bar = Bars.top(this, "تفاصيل الحديث", true);
         page.addView(bar);
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 

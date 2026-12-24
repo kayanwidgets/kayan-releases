@@ -102,7 +102,7 @@ public class AdhkarChaptersActivity extends BaseActivity {
         bp.setMargins(Ui.dp(this, 16), Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 10));
         page.addView(box, bp);
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setFillViewport(true);
         list = Ui.column(this);
         Ui.pad(list, this, 16, 0, 16, 16);

@@ -32,7 +32,7 @@ public class TopicsActivity extends BaseActivity {
         bar.setBackgroundColor(Ui.color(this, R.color.topic_bg));
         page.addView(bar);
 
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = Ui.scroll(this);
         sv.setFillViewport(true);
         LinearLayout body = Ui.column(this);
         Ui.pad(body, this, 16, 4, 16, 24);

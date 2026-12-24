@@ -205,7 +205,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private View build() {
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = Ui.scroll(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Ui.color(this, R.color.bg));
 

@@ -9,12 +9,22 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.elaraby.hadith.R;
 
 /** Small view kit: spacing, type, rounded surfaces, icons. */
 public final class Ui {
+
+    /** A vertical scroll view with no grey thumb: no screen in the file has one. */
+    public static ScrollView scroll(android.content.Context c) {
+        ScrollView v = new ScrollView(c);
+        v.setVerticalScrollBarEnabled(false);
+        v.setHorizontalScrollBarEnabled(false);
+        return v;
+    }
+
 
     /** His dome band, drawn at the foot of the page as his mockup has it. */
     public static android.widget.ImageView domeBand(Context c) {

@@ -171,7 +171,7 @@ public class AdhkarSortActivity extends BaseActivity {
         box.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, d.text.trim(), 15, R.color.text_primary, false);
+        TextView t = Ui.text(this, d.textFor(filter).trim(), 15, R.color.text_primary, false);
         t.setTypeface(Ui.naskh(this));
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);

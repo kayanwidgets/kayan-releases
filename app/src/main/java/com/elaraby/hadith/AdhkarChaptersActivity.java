@@ -144,6 +144,7 @@ public class AdhkarChaptersActivity extends BaseActivity {
         if (normalize(ch.title).contains(q)) return true;
         for (Adhkar.Dhikr d : ch.items) {
             if (normalize(d.text).contains(q)) return true;
+            if (normalize(d.textFor("evening")).contains(q)) return true;
         }
         return false;
     }

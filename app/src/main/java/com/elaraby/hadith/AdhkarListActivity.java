@@ -227,7 +227,7 @@ public class AdhkarListActivity extends BaseActivity {
         box.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
 
         LinearLayout words = Ui.column(this);
-        TextView t = Ui.text(this, preview(d.text), 15, R.color.text_primary, false);
+        TextView t = Ui.text(this, preview(d.textFor(filter)), 15, R.color.text_primary, false);
         t.setTypeface(Ui.naskh(this));
         t.setMaxLines(4);
         t.setEllipsize(TextUtils.TruncateAt.END);

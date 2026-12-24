@@ -155,7 +155,7 @@ public final class Notifier {
         if (h == null && pick == null) return;   // no data: stay silent rather than alert with nothing
 
         String title = title(c, kind, index);
-        String body = pick != null ? pick.dhikr.text : h.text;
+        String body = pick != null ? pick.dhikr.textFor(pick.which) : h.text;
         String shortBody = body.length() > 220 ? body.substring(0, 220).trim() + "…" : body;
 
         Intent open;
@@ -243,11 +243,14 @@ public final class Notifier {
         public final int chapter;
         public final int index;
         public final com.elaraby.hadith.data.Adhkar.Dhikr dhikr;
+        /** «morning» أو «evening»: الصيغة اللي وقتها */
+        public final String which;
 
-        Pick(int chapter, int index, com.elaraby.hadith.data.Adhkar.Dhikr dhikr) {
+        Pick(int chapter, int index, com.elaraby.hadith.data.Adhkar.Dhikr dhikr, String which) {
             this.chapter = chapter;
             this.index = index;
             this.dhikr = dhikr;
+            this.which = which;
         }
     }
 
@@ -263,9 +266,13 @@ public final class Notifier {
             int chap = (prayer == 0 || prayer == 3) ? 27 : 25;   // 0 Fajr, 3 Maghrib
             com.elaraby.hadith.data.Adhkar.Chapter ch = com.elaraby.hadith.data.Adhkar.chapter(chap);
             if (ch == null || ch.items.isEmpty()) return null;
+            // الصيغة اللي وقتها: الفجر صباح، المغرب مساء
+            String which = chap == 27 ? (prayer == 0 ? "morning" : prayer == 3 ? "evening" : null) : null;
+            java.util.List<com.elaraby.hadith.data.Adhkar.Dhikr> src =
+                    which != null ? ch.items(which) : ch.items;
             java.util.List<Integer> pool = new java.util.ArrayList<>();
-            for (int i = 0; i < ch.items.size(); i++) {
-                com.elaraby.hadith.data.Adhkar.Dhikr d = ch.items.get(i);
+            for (int i = 0; i < src.size(); i++) {
+                com.elaraby.hadith.data.Adhkar.Dhikr d = src.get(i);
                 if (d.isInstruction()) continue;
                 if (chap == 25 && ("dhikr-082".equals(d.id) || "dhikr-083".equals(d.id))) continue;
                 pool.add(i);
@@ -274,7 +281,10 @@ public final class Notifier {
             java.util.Calendar k = java.util.Calendar.getInstance();
             int day = k.get(java.util.Calendar.DAY_OF_YEAR);
             int at = pool.get((day + prayer) % pool.size());
-            return new Pick(chap, at, ch.items.get(at));
+            com.elaraby.hadith.data.Adhkar.Dhikr pick = src.get(at);
+            int idx = ch.items.indexOf(pick);
+            if (idx < 0) idx = at;
+            return new Pick(chap, idx, pick, which);
         } catch (Throwable t) {
             return null;
         }

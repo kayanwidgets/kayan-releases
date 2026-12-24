@@ -1699,7 +1699,7 @@ async function adhkarDhikr(id, seg) {
     if (chapterDone()) showDone();
   };
   $('#share').onclick = function () {
-    var txt = a.text + (a.reference ? '\n\nالمصدر: ' + a.reference : '') + '\n\n— من تطبيق هدي النبي ﷺ';
+    var txt = adhTextOf(a, filter) + (a.reference ? '\n\nالمصدر: ' + a.reference : '') + '\n\n— من تطبيق هدي النبي ﷺ';
     if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); }
     else if (navigator.clipboard) {
       navigator.clipboard.writeText(txt).then(function () { toast('تم نسخ الذكر'); },
@@ -1730,7 +1730,7 @@ async function adhkarDhikr(id, seg) {
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.metadata = new window.MediaMetadata({
-          title: (a.text || '').slice(0, 60),
+          title: (adhTextOf(a, filter) || '').slice(0, 60),
           artist: 'هدي النبي ﷺ — أذكار',
           album: a.chapter_title || 'الأذكار'
         });

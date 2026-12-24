@@ -18,6 +18,7 @@ import android.os.PowerManager;
 
 import com.elaraby.hadith.MainActivity;
 import com.elaraby.hadith.R;
+import com.elaraby.hadith.ui.ThemeManager;
 import com.elaraby.hadith.data.Adhkar;
 import com.elaraby.hadith.data.AdhkarOrder;
 
@@ -140,11 +141,25 @@ public class AdhkarPlayService extends Service {
                 return true;
             });
             player.prepare();
+            applySpeed(player);
             player.start();
         } catch (Exception e) {
             releasePlayer();
             advance();
             playCurrent();
+        }
+    }
+
+
+    /** the reader's speed, with the pitch kept as recorded */
+    private void applySpeed(android.media.MediaPlayer mp) {
+        if (mp == null || android.os.Build.VERSION.SDK_INT < 23) return;
+        float v = ThemeManager.speed(this);
+        if (Math.abs(v - 1f) < 0.01f) return;
+        try {
+            mp.setPlaybackParams(new android.media.PlaybackParams()
+                    .setSpeed(v).setPitch(1f));
+        } catch (Exception ignored) {
         }
     }
 

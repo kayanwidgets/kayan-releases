@@ -108,6 +108,11 @@ public class AdhkarChapterActivity extends BaseActivity {
             player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
             player.prepare();
+            float sp = ThemeManager.speed(this);
+            if (android.os.Build.VERSION.SDK_INT >= 23 && Math.abs(sp - 1f) > 0.01f) {
+                player.setPlaybackParams(new android.media.PlaybackParams()
+                        .setSpeed(sp).setPitch(1f));
+            }
             player.start();
         } catch (Exception e) {
             stop();

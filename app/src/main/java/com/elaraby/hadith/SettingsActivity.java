@@ -92,6 +92,26 @@ public class SettingsActivity extends BaseActivity {
         }
         body.addView(themeRow);
 
+        // the recitation speed: the file's voice at the reader's pace, pitch untouched
+        body.addView(sectionLabel("سرعة صوت الأذكار"));
+        LinearLayout speedRow = Ui.row(this);
+        speedRow.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+        float curSpeed = ThemeManager.speed(this);
+        String[] speedLabels = {"1×", "1.25×", "1.5×", "2×", "2.5×"};
+        for (int i = 0; i < ThemeManager.SPEEDS.length; i++) {
+            final float sp = ThemeManager.SPEEDS[i];
+            TextView pill = Bars.pill(this, speedLabels[i], Math.abs(sp - curSpeed) < 0.01f);
+            pill.setOnClickListener(v -> {
+                ThemeManager.setSpeed(this, sp);
+                recreate();
+            });
+            LinearLayout.LayoutParams lp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(Ui.dp(this, 8));
+            speedRow.addView(pill, lp);
+        }
+        body.addView(speedRow);
+
         adhkarAutoSection(body);
 
         notificationsSection(body);

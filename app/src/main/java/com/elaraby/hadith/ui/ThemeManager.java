@@ -33,6 +33,21 @@ public final class ThemeManager {
         prefs(ctx).edit().putString(KEY_THEME, mode).apply();
     }
 
+    public static final String KEY_SPEED = "playback_speed";
+    /** the recitation speed the reader chose: 1x to 2.5x, pitch untouched */
+    public static final float[] SPEEDS = {1f, 1.25f, 1.5f, 2f, 2.5f};
+    public static final float DEFAULT_SPEED = 2f;
+
+    public static float speed(Context ctx) {
+        float v = prefs(ctx).getFloat(KEY_SPEED, DEFAULT_SPEED);
+        for (float s : SPEEDS) if (Math.abs(s - v) < 0.01f) return s;
+        return DEFAULT_SPEED;
+    }
+
+    public static void setSpeed(Context ctx, float v) {
+        prefs(ctx).edit().putFloat(KEY_SPEED, v).apply();
+    }
+
     public static boolean isDark(Context ctx) {
         String m = mode(ctx);
         if (DARK.equals(m)) return true;

@@ -77,30 +77,33 @@ public class AdhkarSortActivity extends BaseActivity {
     }
 
     private View header() {
-        LinearLayout head = Ui.row(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        Ui.pad(head, this, 16, 14, 16, 4);
+        LinearLayout head = Ui.column(this);
+        Ui.pad(head, this, 16, 10, 16, 4);
+        LinearLayout top = Ui.row(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(top);
 
         ImageView back = new ImageView(this);
         back.setImageResource(R.drawable.ic_back);
         back.setColorFilter(Ui.color(this, R.color.brand), PorterDuff.Mode.SRC_IN);
         back.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
         back.setOnClickListener(v -> finish());
-        head.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
+        top.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30)));
 
-        LinearLayout titles = Ui.column(this);
-        titles.setGravity(Gravity.CENTER);
-        TextView t = Ui.text(this, "رتّب أذكارك", 19, R.color.brand, true);
-        t.setTypeface(Ui.naskh(this));
-        t.setGravity(Gravity.CENTER);
-        titles.addView(t);
+        // the file's header sits at the reading edge: the chevron, then the title in Amiri,
+        // then the note under both, all right-aligned
+        TextView t = Ui.text(this, "رتّب أذكارك", 30, R.color.brand, true);
+        t.setTypeface(Ui.title(this));
+        t.setGravity(Gravity.START);
+        t.setIncludeFontPadding(false);
+        top.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
         TextView s = Ui.text(this, "اسحب البطاقة أو استخدم الأسهم", 11.5f,
                 R.color.text_muted, false);
         s.setTypeface(Ui.naskh(this));
-        s.setGravity(Gravity.CENTER);
-        titles.addView(s);
-        head.addView(titles, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        s.setGravity(Gravity.START);
+        head.addView(s);
         return head;
     }
 
@@ -156,15 +159,15 @@ public class AdhkarSortActivity extends BaseActivity {
         boolean on = d.id.equals(touched);
         box.setBackground(on
                 ? Ui.stroked(this, R.color.surface, 16, R.color.brand, 2f)
-                : Ui.stroked(this, R.color.surface, 16, R.color.gold_edge_soft, 1));
+                : Ui.stroked(this, R.color.surface, 16, R.color.gold_edge, 1));
         Ui.pad(box, this, 12, 12, 12, 12);
 
-        LinearLayout arrows = Ui.column(this);
-        arrows.setGravity(Gravity.CENTER);
-        arrows.addView(arrow(true, position == 0, () -> move(position, -1)));
-        arrows.addView(arrow(false, position == items.size() - 1, () -> move(position, 1)));
-        box.addView(arrows, new LinearLayout.LayoutParams(
-                Ui.dp(this, 40), ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView badge = Ui.text(this, Digits.ar(position + 1), 13,
+                on ? R.color.on_brand : R.color.brand, true);
+        badge.setGravity(Gravity.CENTER);
+        badge.setTypeface(Ui.naskh(this));
+        badge.setBackground(Ui.round(this, on ? R.color.brand : R.color.surface_alt, 999));
+        box.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
 
         LinearLayout words = Ui.column(this);
         TextView t = Ui.text(this, d.text.trim(), 15, R.color.text_primary, false);
@@ -188,12 +191,12 @@ public class AdhkarSortActivity extends BaseActivity {
         wp.setMargins(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
         box.addView(words, wp);
 
-        TextView badge = Ui.text(this, Digits.ar(position + 1), 13,
-                on ? R.color.on_brand : R.color.brand, true);
-        badge.setGravity(Gravity.CENTER);
-        badge.setTypeface(Ui.naskh(this));
-        badge.setBackground(Ui.round(this, on ? R.color.brand : R.color.surface_alt, 999));
-        box.addView(badge, new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
+        LinearLayout arrows = Ui.column(this);
+        arrows.setGravity(Gravity.CENTER);
+        arrows.addView(arrow(true, position == 0, () -> move(position, -1)));
+        arrows.addView(arrow(false, position == items.size() - 1, () -> move(position, 1)));
+        box.addView(arrows, new LinearLayout.LayoutParams(
+                Ui.dp(this, 40), ViewGroup.LayoutParams.WRAP_CONTENT));
 
         box.setOnClickListener(v -> {
             touched = d.id;
@@ -208,10 +211,13 @@ public class AdhkarSortActivity extends BaseActivity {
     }
 
     private View arrow(boolean up, boolean dim, final Runnable action) {
-        TextView t = Ui.text(this, up ? "▲" : "▼", 12,
-                dim ? R.color.text_muted : R.color.brand, true);
-        t.setGravity(Gravity.CENTER);
+        ImageView t = new ImageView(this);
+        t.setImageResource(R.drawable.ic_back);
+        t.setRotation(up ? 90f : 270f);
+        t.setColorFilter(Ui.color(this, dim ? R.color.text_muted : R.color.brand),
+                PorterDuff.Mode.SRC_IN);
         t.setBackground(Ui.round(this, R.color.surface_alt, 10));
+        t.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
         t.setAlpha(dim ? 0.4f : 1f);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 Ui.dp(this, 34), Ui.dp(this, 30));

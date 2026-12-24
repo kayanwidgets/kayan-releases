@@ -33,7 +33,7 @@ const SCOPE_NOTE = {
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
-const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function norm(s) {
   return (s || '')
@@ -1437,7 +1437,7 @@ async function adhkarChapter(num) {
     return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + '">' +
       '<span class="n">' + ar(i + 1) + '</span>' +
       '<span class="tx"><span class="t">' + esc(a.text) + '</span>' +
-      (a.count ? '<span class="cnt">' + esc(a.count) + '</span>' : '') + '</span>' +
+      (a.count ? '<span class="cnt">' + esc(String(a.count)) + '</span>' : '') + '</span>' +
       (done ? '<span class="ok">✓</span>' : '') + '</a>';
   }).join('');
   var opening = (d.chapter_openings || {})[String(num)] || '';

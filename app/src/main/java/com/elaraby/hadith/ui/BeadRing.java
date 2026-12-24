@@ -21,6 +21,7 @@ public class BeadRing extends View {
     private final Paint bead = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint empty = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gold = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint word = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
     private Drawable tassel;
@@ -34,6 +35,9 @@ public class BeadRing extends View {
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(Math.max(1f, Ui.dp(c, 1)));
         rim.setColor(Ui.color(c, R.color.gold_edge));
+        gold.setStyle(Paint.Style.STROKE);
+        gold.setStrokeWidth(Math.max(2f, Ui.dp(c, 2)));
+        gold.setColor(Ui.color(c, R.color.gold));
         word.setColor(Ui.color(c, R.color.text_muted));
         word.setTextAlign(Paint.Align.CENTER);
         word.setTextSize(Ui.dp(c, 11));
@@ -60,12 +64,12 @@ public class BeadRing extends View {
             double a = Math.toRadians(-90 + i * (360.0 / BEADS));
             float x = (float) (cx + r * Math.cos(a));
             float y = (float) (cy + r * Math.sin(a));
-            boolean on = i < whole || (i == whole && filled - whole > 0.5f);
-            canvas.drawCircle(x, y, br, on ? bead : empty);
-            canvas.drawCircle(x, y, br, rim);
+            boolean said = i < whole || (i == whole && filled - whole > 0.5f);
+            canvas.drawCircle(x, y, br, bead);
+            canvas.drawCircle(x, y, br, said ? gold : rim);
         }
         if (tassel != null) {
-            int tw = (int) (size * 0.14f), th = (int) (size * 0.22f);
+            int tw = (int) (size * 0.17f), th = (int) (size * 0.30f);
             int tx = (int) (cx - tw / 2f);
             int ty = (int) (cy + r + br * 0.6f);
             tassel.setBounds(tx, ty, tx + tw, ty + th);

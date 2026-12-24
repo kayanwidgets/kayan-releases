@@ -163,13 +163,13 @@ public class AdhkarChapterActivity extends BaseActivity {
         page.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView title = Ui.text(this, screenTitle(), 26, R.color.header_title, true);
+        TextView title = Ui.text(this, screenTitle(), 22, R.color.header_title, true);
         title.setTypeface(Ui.display(this));
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
-        title.setAutoSizeTextTypeUniformWithConfiguration(15, 26, 1,
+        title.setAutoSizeTextTypeUniformWithConfiguration(14, 22, 1,
                 android.util.TypedValue.COMPLEX_UNIT_SP);
-        Ui.pad(title, this, 16, 8, 16, 4);
+        Ui.pad(title, this, 28, 10, 28, 6);
         page.addView(title);
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
@@ -203,6 +203,8 @@ public class AdhkarChapterActivity extends BaseActivity {
                 10, R.color.text_secondary, false);
         ref.setTypeface(Ui.naskh(this));
         ref.setGravity(Gravity.START);
+        ref.setMaxLines(2);
+        ref.setEllipsize(android.text.TextUtils.TruncateAt.END);
         src.addView(ref, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(src);
@@ -216,38 +218,38 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout crow = Ui.row(this);
         crow.setGravity(Gravity.CENTER_VERTICAL);
         Ui.pad(crow, this, 13, 8, 13, 4);
-        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
-                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        beads = new BeadRing(this);
-        beads.setOnClickListener(v -> tap(d));
-        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
-
         crow.addView(sideButton(R.drawable.i3_share, "مشاركة", v -> {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
             send.putExtra(Intent.EXTRA_TEXT, d.text.trim());
             startActivity(Intent.createChooser(send, "مشاركة الذكر"));
         }), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        beads = new BeadRing(this);
+        beads.setOnClickListener(v -> tap(d));
+        crow.addView(beads, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
+
+        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
 
         // ---- «التالي» and «السابق», both outlined ----
         LinearLayout ctas = Ui.row(this);
         Ui.pad(ctas, this, 13, 4, 13, 8);
         boolean hasNext = nextDhikr() >= 0;
+        TextView prev = cta("السابق");
+        prev.setAlpha(index > 0 ? 1f : 0.45f);
+        prev.setOnClickListener(v -> go(-1));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
+        plp.setMarginEnd(Ui.dp(this, 10));
+        ctas.addView(prev, plp);
         TextView next = cta("التالي");
         next.setAlpha(hasNext ? 1f : 0.45f);
         next.setOnClickListener(v -> {
             int t = nextDhikr();
             if (t >= 0) goTo(t);
         });
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
-        nlp.setMarginEnd(Ui.dp(this, 10));
-        ctas.addView(next, nlp);
-        TextView prev = cta("السابق");
-        prev.setAlpha(index > 0 ? 1f : 0.45f);
-        prev.setOnClickListener(v -> go(-1));
-        ctas.addView(prev, new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f));
+        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f));
         page.addView(ctas);
 
         refresh(d);

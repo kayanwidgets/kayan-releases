@@ -93,7 +93,7 @@ public final class Notifier {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getActivity(c, 200, open, flags);
             Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? new Notification.Builder(c, CHANNEL_ADHKAR) : new Notification.Builder(c);
+                    ? new Notification.Builder(c, CHANNEL_TASBIH) : new Notification.Builder(c);
             b.setContentTitle("تم بفضل الله")
                     .setContentText("أتممت " + com.elaraby.hadith.prayer.PrayerTimes.digits(String.valueOf(target))
                             + " تسبيحة")
@@ -119,7 +119,7 @@ public final class Notifier {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getActivity(c, 201, open, flags);
             Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? new Notification.Builder(c, CHANNEL_TASBIH) : new Notification.Builder(c);
+                    ? new Notification.Builder(c, CHANNEL_ADHKAR) : new Notification.Builder(c);
             b.setContentTitle("تم بفضل الله")
                     .setContentText(chapterTitle == null || chapterTitle.isEmpty()
                             ? "أتممت الأذكار" : "أتممت " + chapterTitle)

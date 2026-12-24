@@ -61,6 +61,7 @@ public class AdhkarPortShots extends ReviewShots {
         Adhkar.load(ApplicationProvider.getApplicationContext());
         AdhkarOrder.reset(ApplicationProvider.getApplicationContext(), 27, "morning");
         render(launch(AdhkarActivity.class, null, "light"), "LIBRARY-port-light");
+        render(launch(AdhkarActivity.class, null, "dark"), "LIBRARY-port-dark");
 
         Adhkar.Chapter ch = Adhkar.chapter(27);
         List<Adhkar.Dhikr> base = new ArrayList<>(ch.items("morning"));

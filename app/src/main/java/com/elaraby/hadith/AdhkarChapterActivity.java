@@ -189,8 +189,20 @@ public class AdhkarChapterActivity extends BaseActivity {
         hero.addView(fade, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 53), Gravity.BOTTOM));
         int hh = getResources().getDisplayMetrics().heightPixels;
+        // the frame: hero, title bar, card, bead row and pills must all sit above the bottom bar.
+        // On a screen shorter than the file's 851dp the CARD gives the room back, never the type.
+        int navPx = Math.round(Ui.dp(this, 65));
+        int heroPx = Math.round(hh * 330f / 1456f);
+        int titlePx = Ui.dp(this, 45);
+        int cardTopPx = Ui.dp(this, 10);
+        int ringPx = Math.round(hh * 240f / 1456f);
+        int crowPx = ringPx + Ui.dp(this, 12);
+        int ctasPx = Math.round(Ui.dp(this, 30.4f)) + Ui.dp(this, 7);
+        int cardPx = Math.min(Math.round(hh * 560f / 1456f),
+                hh - navPx - heroPx - titlePx - cardTopPx - crowPx - ctasPx);
+        cardPx = Math.max(cardPx, Ui.dp(this, 180));
         page.addView(hero, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 330f / 1456f)));
+                ViewGroup.LayoutParams.MATCH_PARENT, heroPx));
 
         // the file's title bar: Amiri at 52px of the 672 frame (30.4dp), centred across the page
         TextView title = Ui.text(this, screenTitle(), 30.4f, R.color.header_title, true);
@@ -204,7 +216,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         title.setLineSpacing(0, 1f);
         Ui.pad(title, this, 24, 0, 24, 0);
         page.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 45)));
+                ViewGroup.LayoutParams.MATCH_PARENT, titlePx));
 
         // ---- one card: thin gold border, the dhikr large, the source along its bottom edge ----
         LinearLayout card = Ui.column(this);
@@ -254,8 +266,8 @@ public class AdhkarChapterActivity extends BaseActivity {
         card.addView(src);
 
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(hh * 560f / 1456f));
-        clp.setMargins(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), 0);
+                ViewGroup.LayoutParams.MATCH_PARENT, cardPx);
+        clp.setMargins(Ui.dp(this, 14), cardTopPx, Ui.dp(this, 14), 0);
         page.addView(ornaments(card), clp);
 
         // ---- listen | the bead counter | share ----
@@ -291,10 +303,11 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (t >= 0) goTo(t);
         });
         // the file puts «السابق» on the reading-right, «التالي» on the left
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 30.4f), 1f);
+        int pillH = Math.round(Ui.dp(this, 30.4f));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, pillH, 1f);
         plp.setMarginEnd(Ui.dp(this, 7));
         ctas.addView(prev, plp);
-        ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 30.4f), 1f));
+        ctas.addView(next, new LinearLayout.LayoutParams(0, pillH, 1f));
         page.addView(ctas);
 
         refresh(d);

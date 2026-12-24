@@ -32,6 +32,8 @@ const SCOPE_NOTE = {
 };
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
+/* إصدار الويب — يتغيّر مع كل دفعة تصل للموقع */
+const WEB_VERSION = '٠٫٧٫١٣';
 const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -232,6 +234,46 @@ async function bab(c, n, b) {
     '<div class="m">' + coll(h.i) + ' · ' + numLabel(h) + (narNames(h).length ? ' · ' + esc(narNames(h)[narNames(h).length - 1]) : '') + '</div></div></a>').join('')
     : '<div class="empty">لا أحاديث في هذا الباب</div>') + '</div>';
   wireBack();
+}
+
+/* مطابقة الجذر داخل عنوان الكتاب/الباب: من أول الكلمة، بعد تطبيع norm نفسه */
+function hasRoot(text, root) {
+  if (!text || !root) return false;
+  var at = text.indexOf(root);
+  while (at >= 0) {
+    if (at === 0) return true;
+    var prev = text.charAt(at - 1);
+    if (!/[\u0621-\u064A]/.test(prev)) return true;
+    at = text.indexOf(root, at + 1);
+  }
+  return false;
+}
+
+/* جدول الموضوعات: نفس جدول Topics.java في الأندرويد بالحرف (٨٩ موضوعًا، لكل موضوع جذور كلماته) */
+var TOPIC_TABLE = [["الطهارة","طهاره","وضوء","غسل","تيمم","حيض","خلاء"],["الصلاة","صلاه"],["الجماعة","جماعه"],["الجمعة","جمعه"],["العيدين","عيدين"],["الجنائز","جنائز"],["الزكاة","زكاه"],["الصدقة","صدقه"],["الصيام","صيام"],["رمضان","رمضان"],["الاعتكاف","اعتكاف"],["الحج","حج"],["العمرة","عمره"],["الطواف","طواف"],["الأضحية","اضحيه","ضحيه"],["النكاح","نكاح"],["الطلاق","طلاق"],["العدة","عده"],["الرضاع","رضاع"],["البيوع","بيوع","بيع"],["الربا","ربا"],["الإجارة","اجاره"],["الوقف","وقف"],["الوصية","وصيه"],["الفرائض","فرائض","ميراث"],["النذور","نذور"],["الجهاد","جهاد"],["الإمامة","امامه"],["الدعاء","دعاء"],["الذكر","ذكر"],["القرآن","قران"],["التفسير","تفسير"],["العلم","علم"],["التوحيد","توحيد"],["القدر","قدر"],["التوبة","توبه"],["الرقاق","رقاق"],["الزهد","زهد"],["الفتن","فتن"],["المناقب والفضائل","مناقب","فضائل"],["الشفاعة","شفاعه"],["الجنة","جنه"],["القيامة","قيامه"],["الملائكة","ملائكه"],["الأنبياء","انبياء"],["الرؤيا","رؤيا","رويا"],["اللباس","لباس"],["الطعام","طعام"],["الأشربة","اشربه","شراب"],["السلام","سلام"],["الاستئذان","استئذان"],["الحدود","حدود"],["القصاص","قصاص"],["الديات","ديات"],["الشهادات","شهادات"],["القضاء","قضاء"],["العتق","عتق"],["البيعة","بيعه"],["اللقطة","لقطه"],["الهبة","هبه"],["الشفعة","شفعه"],["الوكالة","وكاله"],["المزارعة","مزارعه","مساقاه"],["الأذان","اذان"],["الإقامة","اقامه"],["الوتر","وتر"],["السهو","سهو"],["قصر الصلاة","قصر"],["التطوع","تطوع"],["السفر","سفر"],["المريض","مريض"],["الشكر والرضا","شكر","رضا"],["الظلم","ظلم"],["الغضب","غضب"],["الكذب","كذب"],["الغيبة","غيبه"],["الصلة","صله"],["الوفاء","وفاء"],["الأمانة","امانه"],["الجار","جار"],["الضيف","ضيف"],["السنة","سنه"],["الفقه","فقه"],["النفقة","نفقه"],["الزينة","زينه"],["السواك","سواك"],["الصبر","صبر"],["الحياء","حياء"],["الأدب","ادب"]];
+
+/* فهرس الموضوعات: عدد الأبواب وعدد الأحاديث اللي عنوان كتابها أو بابها فيه جذر من جذور الموضوع */
+function topicIndex() {
+  var books = ['bukhari', 'muslim'], out = [];
+  for (var i = 0; i < TOPIC_TABLE.length; i++) {
+    var row = TOPIC_TABLE[i], chapters = {}, hadiths = 0;
+    for (var b = 0; b < books.length; b++) {
+      var data = state.data[books[b]];
+      if (!data || !data.list) continue;
+      for (var j = 0; j < data.list.length; j++) {
+        var h = data.list[j];
+        var t = norm((h.kt || '') + ' ' + (h.bt || ''));
+        var hit = false;
+        for (var r = 1; r < row.length && !hit; r++) hit = hasRoot(t, row[r]);
+        if (!hit) continue;
+        hadiths++;
+        chapters[books[b] + '|' + h.k + '|' + h.b] = 1;
+      }
+    }
+    out.push({ name: row[0], chapters: Object.keys(chapters).length, hadiths: hadiths });
+  }
+  out.sort(function (a, b) { return b.hadiths - a.hadiths; });
+  return out;
 }
 
 async function topics() {
@@ -1134,7 +1176,7 @@ function settingsView() {
     '<div class="srow" id="shareapp"><span class="k">مشاركة التطبيق</span><span class="v">‹</span></div>' +
     '<a class="srow" href="#/sources"><span class="k">مصادر التطبيق</span><span class="v">‹</span></a>' +
     '<div class="srow" id="privacy"><span class="k">سياسة الخصوصية</span><span class="v">‹</span></div>' +
-    '<div class="srow" id="about"><span class="k">معلومات التطبيق</span><span class="v">٠٫٥٫٠</span></div></div>' +
+    '<div class="srow" id="about"><span class="k">معلومات التطبيق</span><span class="v">' + WEB_VERSION + '</span></div></div>' +
     '<div class="meta-line" style="margin-top:22rem">هدي النبي ﷺ · من صحيح البخاري وصحيح مسلم</div></div>';
   view.innerHTML = html;
   $$('[data-th]').forEach(function (b) { b.onclick = function () { setTheme(b.dataset.th); s.theme = b.dataset.th; setSave(s); settingsView(); }; });
@@ -1175,7 +1217,7 @@ function settingsView() {
     overlay('<div class="sheethead"><h2>سياسة الخصوصية</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">التطبيق يعمل بالكامل على جهازك: لا حساب، ولا إنترنت، ولا يجمع أي بيانات ولا يرسلها إلى أي جهة. المفضلة وإعدادات الإشعارات محفوظة على هاتفك فقط.</p></div>');
   };
   $('#about').onclick = function () {
-    overlay('<div class="sheethead"><h2>معلومات التطبيق</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">هدي النبي ﷺ — الإصدار ٠٫٥٫٠</p><p class="sheetnote">مصدر البيانات: صحيح البخاري وصحيح مسلم</p><p class="sheetnote">بيانات الأحاديث من open-hadith-data (samt-qa)، رخصة البيانات CC BY 4.0. المتون والأسانيد نصوص تراثية ملك عام.</p></div>');
+    overlay('<div class="sheethead"><h2>معلومات التطبيق</h2><button class="x" data-close>✕</button></div><div class="sheetbody"><p class="sheetnote">هدي النبي ﷺ — الإصدار ' + WEB_VERSION + '</p><p class="sheetnote">مصدر البيانات: صحيح البخاري وصحيح مسلم</p><p class="sheetnote">بيانات الأحاديث من open-hadith-data (samt-qa)، رخصة البيانات CC BY 4.0. المتون والأسانيد نصوص تراثية ملك عام.</p></div>');
   };
 }
 
@@ -1366,7 +1408,13 @@ function adhIsRep(s) {
   return n.indexOf('مره') > -1 || n.indexOf('مرات') > -1 || n.indexOf('مرتين') > -1;
 }
 function adhRecordTarget(a) {
-  var t = adhTarget(a.count);
+  var t = 0;
+  var c = a.count;
+  if (typeof c === 'number') t = Math.round(c);
+  else if (c != null && String(c).replace(/[^0-9\u0660-\u0669]/g, '') !== '') {
+    t = adhTarget(String(c).replace(/[^0-9\u0660-\u0669]/g, ''));
+  }
+  if (!t) t = adhTarget(a.count);
   if (!t) t = adhTarget(adhBuried(a.text));
   if (!t && a.type !== 'instruction' && a.type !== 'closing') t = 1;
   return t;
@@ -1434,8 +1482,8 @@ async function adhkarView() {
   var sabN = nOf(27);
   var done = adhDoneToday();
   var TILES = [
-    ['أذكار الصباح', 'adhkar_tile_sun.png', '#/adhkar/c/27'],
-    ['أذكار المساء', 'adhkar_tile_moon.png', '#/adhkar/c/27'],
+    ['أذكار الصباح', 'adhkar_tile_sun.png', '#/adhkar/c/27/m'],
+    ['أذكار المساء', 'adhkar_tile_moon.png', '#/adhkar/c/27/e'],
     ['أذكار النوم', 'adhkar_tile_bed.png', '#/adhkar/t/' + encodeURIComponent('النوم')],
     ['أذكار بعد الصلاة', 'adhkar_tile_mosque.png', '#/adhkar/t/' + encodeURIComponent('الصلاة')],
     ['أذكار متنوعة', 'adhkar_tile_beads.png', '#/adhkar/all'],
@@ -1514,17 +1562,23 @@ async function adhkarAll() {
 }
 
 /* ---------------------------------------------------------------- باب */
-async function adhkarChapter(num) {
+async function adhkarChapter(num, seg) {
   var d = await loadAdhkar();
+  var filter = adhListFilter(seg || '');
   var ch = null, recs = [];
   (d.chapters || []).forEach(function (c) { if (c.num === num) ch = c; });
-  (d.adhkar || []).forEach(function (a) { if (a.chapter === num) recs.push(a); });
+  (d.adhkar || []).forEach(function (a) {
+    if (a.chapter !== num) return;
+    if (filter === 'morning' && !a.morning) return;
+    if (filter === 'evening' && !a.evening) return;
+    recs.push(a);
+  });
   if (!ch) { location.hash = '#/adhkar'; return; }
   var rows = recs.map(function (a, i) {
     var t = adhRecordTarget(a), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
-    return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + '">' +
+    return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + (seg ? '/' + seg : '') + '">' +
       '<span class="n">' + ar(i + 1) + '</span>' +
-      '<span class="tx"><span class="t">' + esc(a.text) + '</span>' +
+      '<span class="tx"><span class="t">' + esc(adhTextOf(a, filter)) + '</span>' +
       (a.count ? '<span class="cnt">' + esc(String(a.count)) + '</span>' : '') + '</span>' +
       (done ? '<span class="ok">✓</span>' : '') + '</a>';
   }).join('');
@@ -1536,19 +1590,25 @@ async function adhkarChapter(num) {
 }
 
 /* ---------------------------------------------------------------- ذكر واحد */
-async function adhkarDhikr(id) {
+async function adhkarDhikr(id, seg) {
   var d = await loadAdhkar();
+  var filter = adhListFilter(seg || '');
   var recs = d.adhkar || [], a = null;
   recs.forEach(function (x) { if (x.id === id) a = x; });
   if (!a) { location.hash = '#/adhkar'; return; }
-  var sib = recs.filter(function (x) { return x.chapter === a.chapter; });
+  var sib = recs.filter(function (x) {
+    if (x.chapter !== a.chapter) return false;
+    if (filter === 'morning') return !!x.morning;
+    if (filter === 'evening') return !!x.evening;
+    return true;
+  });
   var i = sib.indexOf(a);
   var prev = i > 0 ? sib[i - 1] : null, next = i >= 0 && i < sib.length - 1 ? sib[i + 1] : null;
   var t = adhRecordTarget(a);
   view.innerHTML = topbar(a.chapter_title || 'الأذكار') +
     '<div class="adh-card">' +
-      '<div class="adh-text">' + esc(a.text) + '</div>' +
-      (a.evening_text ? '<div class="adh-eve"><div class="et">' + esc(a.evening_text) + '</div>' +
+      '<div class="adh-text">' + esc(adhTextOf(a, filter)) + '</div>' +
+      (a.evening_text && filter !== 'evening' ? '<div class="adh-eve"><div class="et">' + esc(a.evening_text) + '</div>' +
         '<div class="es">صيغة المساء — من الأصل المطبوع</div></div>' : '') +
       (a.reference ? '<div class="adh-hair"></div><div class="adh-src" id="src"><b>المصدر</b>' +
         '<span class="t">' + esc(a.reference) + '</span><span class="cv">▾</span></div>' : '') +
@@ -1694,9 +1754,21 @@ async function adhkarDhikr(id) {
   wireBack();
 }
 
+/* القائمة: '' = الباب كله، 'm' = الصباح، 'e' = المساء (نفس تقسيم الأندرويد) */
+function adhListFilter(v) { return v === 'm' ? 'morning' : v === 'e' ? 'evening' : null; }
+function adhTextOf(a, filter) {
+  if (filter === 'evening' && a.evening_text && String(a.evening_text).trim()) return a.evening_text;
+  return a.text;
+}
+function adhHasAudioFor(a, filter) {
+  if (!a.audio) return false;
+  if (filter === 'evening' && a.evening_text && String(a.evening_text).trim()) return false;
+  return true;
+}
+
 async function adhkarRoute(parts) {
-  if (parts[1] === 'c' && parts[2]) return adhkarChapter(parseInt(parts[2], 10));
-  if (parts[1] === 'd' && parts[2]) return adhkarDhikr(decodeURIComponent(parts[2]));
+  if (parts[1] === 'c' && parts[2]) return adhkarChapter(parseInt(parts[2], 10), parts[3] || '');
+  if (parts[1] === 'd' && parts[2]) return adhkarDhikr(decodeURIComponent(parts[2]), parts[3] || '');
   if (parts[1] === 't' && parts[2]) return adhkarTheme(decodeURIComponent(parts[2]));
   if (parts[1] === 'all') return adhkarAll();
   return adhkarView();

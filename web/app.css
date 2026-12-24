@@ -247,7 +247,9 @@ img{display:block}
 .tprog .bar{flex:1;height:12rem;border-radius:999rem;background:var(--chip-bg);overflow:hidden}
 .tprog .bar i{display:block;height:100%;background:var(--brand);border-radius:999rem}
 
-.trec{display:flex;align-items:center;gap:10rem;padding:8rem 18rem 0}
+.trec{display:flex;align-items:center;gap:8rem;padding:8rem 18rem 0;flex-wrap:nowrap}
+.trec .tot{flex:0 0 auto;white-space:nowrap;font-size:12.5rem}
+.trec .recbtn{min-width:0}
 .trec .recbtn{flex:1;padding:7rem 16rem;border-radius:18rem;border:0;background:var(--brand);color:#fff;
   font-size:14rem;font-weight:700}
 .trec .tot{font-size:13rem;color:var(--text-2)}
@@ -382,6 +384,9 @@ img{display:block}
 .thome{display:block;margin:10rem 18rem 0;padding:12rem;border-radius:18rem;background:var(--brand);
   color:#fff;text-align:center;font-size:15rem;font-weight:700}
 .tsound{padding:10rem 18rem 24rem}
+/* آخر عناصر السبحة لازم تفضل فوق شريط التنقل على ٤١٢ */
+#view{padding-bottom:calc(84rem + env(safe-area-inset-bottom, 0px))}
+.tsound{padding-bottom:calc(24rem + env(safe-area-inset-bottom, 0px))}
 
 /* الحفظ في الرئيسية (savedSection) */
 .saved-empty{background:var(--surface);border:1rem solid var(--gold-edge);border-radius:18rem;
@@ -595,3 +600,14 @@ img{display:block}
 
 /* خط عريض لكل الواجهة، زي إعداد الخط العريض على الموبايل */
 html.boldtext body,html.boldtext .adh-text,html.boldtext .rowcard .t,html.boldtext .adh-row .t{font-weight:700}
+
+/* الشاشات القصيرة: نفس المحتوى بمسافات أقل بدل ما الحلقة تصغر أو تتغيّر */
+@media (max-height: 960px){
+  .tapbtn{width:104rem;height:104rem;margin-top:8rem}
+  .tslot{padding:2rem 0 0}
+  .tactions{padding-top:8rem}
+  .tgoals{padding-top:4rem}
+  .thome{margin-top:8rem;padding:10rem}
+  .tsound{padding-top:6rem;padding-bottom:calc(14rem + env(safe-area-inset-bottom,0px))}
+  .tasbih-bar{padding:8rem 14rem 4rem}
+}

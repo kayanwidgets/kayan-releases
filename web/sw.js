@@ -1,6 +1,6 @@
 'use strict';
 /* ارفع الرقم مع كل تغيير في المحتوى ليُحدَّث المخزون على الأجهزة */
-const CACHE = 'hadith-v4';
+const CACHE = 'hadith-v8';
 const SHELL = [
   './',
   './index.html',

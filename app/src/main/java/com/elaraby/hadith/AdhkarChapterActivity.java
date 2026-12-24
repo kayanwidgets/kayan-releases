@@ -522,11 +522,16 @@ public class AdhkarChapterActivity extends BaseActivity {
         // fit inside the beads at every ring size and every font the reader uses
         // one line that always reads as numbers: «٠ من ٢٥». A lone ٠ in this face is a dot, and a
         // lone ١ is a stroke, so the count is written out with its target beside it.
-        countBig = Ui.text(this, "", Math.max(10f, dDp * 0.17f), R.color.num_ink, true);
+        int cw = Math.round(ringPx * 0.44f);
+        int cMax = Math.max(9, Math.round(dDp * 0.16f));
+        countBig = Ui.text(this, "", cMax, R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
-        col.addView(countBig);
+        // shrinks itself until «١٠٠ من ١٠٠» fits inside the beads, at any font scale
+        countBig.setAutoSizeTextTypeUniformWithConfiguration(5, cMax, 1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        col.addView(countBig, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
         countSub = Ui.text(this, "", Math.max(7.5f, dDp * 0.095f), R.color.text_secondary, false);
         countSub.setTypeface(Ui.naskh(this));
         countSub.setGravity(Gravity.CENTER);

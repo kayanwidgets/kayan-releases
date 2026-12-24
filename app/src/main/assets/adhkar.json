@@ -1983,7 +1983,8 @@
    ],
    "morning": true,
    "evening": true,
-   "evening_source": "printed"
+   "evening_source": "printed",
+   "audio": "audio/ch27/OD-077-1.mp3"
   },
   {
    "id": "dhikr-082",
@@ -2336,7 +2337,8 @@
    "flags": [],
    "morning": true,
    "evening": false,
-   "evening_source": null
+   "evening_source": null,
+   "audio": "audio/ch27/OD-093.mp3"
   },
   {
    "id": "dhikr-098",
@@ -2377,7 +2379,8 @@
    "flags": [],
    "morning": true,
    "evening": false,
-   "evening_source": null
+   "evening_source": null,
+   "audio": "audio/ch27/OD-095.mp3"
   },
   {
    "id": "dhikr-100",

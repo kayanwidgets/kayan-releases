@@ -24,13 +24,15 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.util.List;
 
-/** «تم بفضل الله» when the last record in the list is finished. */
+/** «تم بفضل الله» comes up when the last record in the list is finished. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, qualifiers = "ar-rEG-w393dp-h830dp-xxhdpi")
 public class DoneCardShot extends ReviewShots {
 
     private void boldAll(View v) {
-        if (v instanceof TextView) ((TextView) v).setTypeface(Typeface.create(((TextView) v).getTypeface(), Typeface.BOLD));
+        if (v instanceof TextView) {
+            ((TextView) v).setTypeface(Typeface.create(((TextView) v).getTypeface(), Typeface.BOLD));
+        }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) boldAll(g.getChildAt(i));
@@ -72,7 +74,6 @@ public class DoneCardShot extends ReviewShots {
         com.elaraby.hadith.ui.ThemeManager.setMode(app, com.elaraby.hadith.ui.ThemeManager.LIGHT);
         Adhkar.Chapter ch = Adhkar.chapter(27);
         List<Adhkar.Dhikr> all = ch.items(null);
-        // everything finished except the first record, which the tap below finishes
         for (int i = 1; i < all.size(); i++) {
             Adhkar.Dhikr d = all.get(i);
             if (d.isInstruction()) continue;
@@ -82,21 +83,17 @@ public class DoneCardShot extends ReviewShots {
         i.putExtra(AdhkarChapterActivity.EXTRA_CHAPTER, 27);
         i.putExtra(AdhkarChapterActivity.EXTRA_TITLE, "أذكار الصباح");
         i.putExtra(AdhkarChapterActivity.EXTRA_INDEX, 0);
-        AdhkarChapterActivity a = launch(AdhkarChapterActivity.class, i, com.elaraby.hadith.ui.ThemeManager.LIGHT);
-        Adhkar.Dhikr first = all.get(0);
-        for (int t = 0; t < 200 && !Adhkar.Progress.done(app, first); t++) Adhkar.Progress.tap(app, first);
+        AdhkarChapterActivity a = launch(AdhkarChapterActivity.class, i,
+                com.elaraby.hadith.ui.ThemeManager.LIGHT);
         write(a, "done-before-tap");
-        View ring = find(a.getWindow().getDecorView());
-        System.out.println("DONE ring=" + (ring != null));
-        if (ring != null) {
+        // finish the record on screen by tapping its beads, the same way a reader does
+        for (int t = 0; t < 200; t++) {
+            View ring = find(a.getWindow().getDecorView());
+            if (ring == null) break;
             ring.performClick();
-            View root = a.getWindow().getDecorView();
-            android.util.DisplayMetrics dm = app.getResources().getDisplayMetrics();
-            root.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY));
-            root.layout(0, 0, dm.widthPixels, dm.heightPixels);
-            write(a, "done-card");
         }
-        System.out.println("DONE allDone=" + Adhkar.Progress.done(app, first));
+        View content = a.findViewById(android.R.id.content);
+        System.out.println("DONE contentChildren=" + ((ViewGroup) content).getChildCount());
+        write(a, "done-card");
     }
 }

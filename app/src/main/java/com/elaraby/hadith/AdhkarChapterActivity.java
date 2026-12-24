@@ -297,7 +297,14 @@ public class AdhkarChapterActivity extends BaseActivity {
 
         beads = new BeadRing(this);
         beads.setOnClickListener(v -> tap(d));
-        crow.addView(beads, new LinearLayout.LayoutParams(ringPx, ringPx));
+        // the number sits ON the ring: countText was written but never added to the frame, so the
+        // counter showed only «اضغط للعد» and no number ever appeared
+        android.widget.FrameLayout ringBox = new android.widget.FrameLayout(this);
+        ringBox.addView(beads, new android.widget.FrameLayout.LayoutParams(ringPx, ringPx));
+        ringBox.addView(countText(d), new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER));
+        crow.addView(ringBox, new LinearLayout.LayoutParams(ringPx, ringPx));
 
         crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -630,10 +637,13 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (ring != null) ring.setCustom("", "");
             // the ring, the number and the line say the same thing: before the first tap the
             // ring shows what the card asks for and its arc is empty, never a part-filled lie
-            if (beads != null) beads.set(done, d.target, done >= d.target ? "تم" : "اضغط للعد");
+            // the ring itself carries no words now: the number and its line are the counter
+            if (beads != null) beads.set(done, d.target, "");
             if (countBig != null) {
                 countBig.setText(Digits.ar(done > 0 ? done : d.target));
-                countSub.setText(done > 0 ? "من " + Digits.ar(d.target) : "مرات");
+                countSub.setText(done >= d.target ? "تم" : (done > 0
+                        ? "من " + Digits.ar(d.target) + " مرة"
+                        : Digits.ar(d.target) + " مرة"));
             }
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);

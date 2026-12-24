@@ -246,6 +246,7 @@ public class SearchActivity extends BaseActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         list = new ListView(this);
+        list.setVerticalScrollBarEnabled(false);   // no grey bar anywhere
         list.setDivider(null);
         list.setPadding(Ui.dp(this, 14), 0, Ui.dp(this, 14), Ui.dp(this, 28));
         list.setClipToPadding(false);

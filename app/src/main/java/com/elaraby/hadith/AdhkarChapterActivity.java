@@ -359,11 +359,13 @@ public class AdhkarChapterActivity extends BaseActivity {
         // the number sits ON the ring: countText was written but never added to the frame, so the
         // counter showed only «اضغط للعد» and no number ever appeared
         android.widget.FrameLayout ringBox = new android.widget.FrameLayout(this);
+        // the ring used to sit on the card's bottom edge; it keeps its own gap now
+        ringBox.setPadding(0, Ui.dp(this, 6), 0, 0);
         ringBox.addView(beads, new android.widget.FrameLayout.LayoutParams(ringPx, ringPx));
         ringBox.addView(countText(d, ringPx));
         crow.addView(ringBox, new LinearLayout.LayoutParams(ringPx, ringPx));
 
-        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d)),
+        crow.addView(sideButton(R.drawable.i3_volume_on, "استمع للذكر", v -> play(d, true)),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         page.addView(crow);
 
@@ -388,8 +390,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         plp.setMarginEnd(Ui.dp(this, 7));
-        ctas.addView(prev, plp);
-        ctas.addView(next, new LinearLayout.LayoutParams(0,
+        // his own order, overriding the file: «التالي» on the reading-right, «السابق» on the left
+        ctas.addView(next, plp);
+        ctas.addView(prev, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         // the pills are anchored to the bottom of the frame, so no amount of content above can
@@ -710,10 +713,9 @@ public class AdhkarChapterActivity extends BaseActivity {
             // the ring itself carries no words now: the number and its line are the counter
             if (beads != null) beads.set(done, d.target, "");
             if (countBig != null) {
-                countBig.setText(Digits.ar(done > 0 ? done : d.target));
-                countSub.setText(done >= d.target ? "تم" : (done > 0
-                        ? "من " + Digits.ar(d.target) + " مرة"
-                        : Digits.ar(d.target) + " مرة"));
+                // «٠» ثم «من ٢٥»: a bare ١ in this face is a single stroke and reads as a line
+                countBig.setText(Digits.ar(done));
+                countSub.setText(done >= d.target ? "تم" : "من " + Digits.ar(d.target));
             }
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);

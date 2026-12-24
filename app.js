@@ -1344,6 +1344,33 @@ function adhTarget(txt) {
   return th * 1000 + h + t + u;
 }
 
+/* العدد كما في الأصل: الرقم المخزّن، وإلا القوس اللي فيه «مرة/مرات» جوه نص الذكر،
+   وإلا مرة واحدة لكل ذكر. سطر تعليمات أو ختام مالوش عدّاد. نفس ترتيب Adhkar.java */
+function adhBuried(text) {
+  if (!text) return null;
+  var close = text.lastIndexOf(')');
+  if (close > 0) {
+    var open = text.lastIndexOf('(', close);
+    if (open >= 0 && adhIsRep(text.slice(open + 1, close))) return text.slice(open + 1, close);
+  }
+  var br = text.indexOf(']');
+  if (br > 0) {
+    var bo = text.lastIndexOf('[', br);
+    if (bo >= 0 && adhIsRep(text.slice(bo + 1, br))) return text.slice(bo + 1, br);
+  }
+  return null;
+}
+function adhIsRep(s) {
+  var n = adhNorm(s);
+  return n.indexOf('مره') > -1 || n.indexOf('مرات') > -1 || n.indexOf('مرتين') > -1;
+}
+function adhRecordTarget(a) {
+  var t = adhTarget(a.count);
+  if (!t) t = adhTarget(adhBuried(a.text));
+  if (!t && a.type !== 'instruction' && a.type !== 'closing') t = 1;
+  return t;
+}
+
 /* حلقة الخرز: نفس هندسة BeadRing.java المعتمدة (٣٣ حبة، فاصل ذهبي كل ١١،
    هالة على الحبة الحالية، الشرابة أسفل الحلقة). المقاس نسبةً من عرض الشاشة
    كما في الموك المعتمد. */
@@ -1433,7 +1460,7 @@ async function adhkarChapter(num) {
   (d.adhkar || []).forEach(function (a) { if (a.chapter === num) recs.push(a); });
   if (!ch) { location.hash = '#/adhkar'; return; }
   var rows = recs.map(function (a, i) {
-    var t = adhTarget(a.count), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
+    var t = adhRecordTarget(a), taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
     return '<a class="adh-row' + (done ? ' done' : '') + '" href="#/adhkar/d/' + encodeURIComponent(a.id) + '">' +
       '<span class="n">' + ar(i + 1) + '</span>' +
       '<span class="tx"><span class="t">' + esc(a.text) + '</span>' +
@@ -1456,7 +1483,7 @@ async function adhkarDhikr(id) {
   var sib = recs.filter(function (x) { return x.chapter === a.chapter; });
   var i = sib.indexOf(a);
   var prev = i > 0 ? sib[i - 1] : null, next = i >= 0 && i < sib.length - 1 ? sib[i + 1] : null;
-  var t = adhTarget(a.count);
+  var t = adhRecordTarget(a);
   view.innerHTML = topbar(a.chapter_title || 'الأذكار') +
     '<div class="adh-card">' +
       '<div class="adh-text">' + esc(a.text) + '</div>' +
@@ -1487,7 +1514,7 @@ async function adhkarDhikr(id) {
     var all = recs.filter(function (x) { return x.chapter === a.chapter; });
     var seen = false;
     for (var k = 0; k < all.length; k++) {
-      var tt = adhTarget(all[k].count);
+      var tt = adhRecordTarget(all[k]);
       if (tt <= 0) continue;
       seen = true;
       if (adhTaps(all[k].id) < tt) return false;

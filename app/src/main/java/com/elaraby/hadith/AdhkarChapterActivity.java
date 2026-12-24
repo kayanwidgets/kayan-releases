@@ -522,8 +522,8 @@ public class AdhkarChapterActivity extends BaseActivity {
         // fit inside the beads at every ring size and every font the reader uses
         // one line that always reads as numbers: «٠ من ٢٥». A lone ٠ in this face is a dot, and a
         // lone ١ is a stroke, so the count is written out with its target beside it.
-        int cw = Math.round(ringPx * 0.56f);
-        countBig = Ui.text(this, "", Math.max(10f, dDp * 0.18f), R.color.num_ink, true);
+        int cw = Math.round(ringPx * 0.74f);
+        countBig = Ui.text(this, "", Math.max(8f, dDp * 0.115f), R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
@@ -533,9 +533,11 @@ public class AdhkarChapterActivity extends BaseActivity {
         countSub.setGravity(Gravity.CENTER);
         countSub.setSingleLine(true);
         countSub.setIncludeFontPadding(false);
+        countSub.setVisibility(View.GONE);
         col.addView(countSub, new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT));
         android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
-                Math.round(ringPx * 0.52f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+                cw, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        clp.topMargin = -Math.round(ringPx * 0.02f);
         col.setLayoutParams(clp);
         col.setOnClickListener(v -> tap(d));
         return col;
@@ -718,8 +720,9 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (beads != null) beads.set(done, d.target, "");
             if (countBig != null) {
                 // «٠» ثم «من ٢٥»: a bare ١ in this face is a single stroke and reads as a line
-                countBig.setText(done >= d.target ? "تم" : Digits.ar(done));
-                countSub.setText(done >= d.target ? "" : "من " + Digits.ar(d.target));
+                countBig.setText(done >= d.target
+                        ? "تم"
+                        : Digits.ar(done) + " من " + Digits.ar(d.target));
             }
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);

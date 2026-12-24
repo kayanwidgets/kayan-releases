@@ -1397,7 +1397,10 @@ async function adhkarChapter(num) {
       (a.count ? '<span class="cnt">' + esc(a.count) + '</span>' : '') + '</span>' +
       (done ? '<span class="ok">✓</span>' : '') + '</a>';
   }).join('');
-  view.innerHTML = topbar(ch.title) + '<div class="adh-body adh-rows">' + rows + '</div>';
+  var opening = (d.chapter_openings || {})[String(num)] || '';
+  view.innerHTML = topbar(ch.title) +
+    (opening ? '<div class="adh-open">' + esc(opening) + '</div>' : '') +
+    '<div class="adh-body adh-rows">' + rows + '</div>';
   wireBack();
 }
 
@@ -1421,10 +1424,12 @@ async function adhkarDhikr(id) {
     '</div>' +
     '<div class="adh-mid">' +
       '<button class="adh-cbtn" id="share"><span class="d"><img src="icons/i3_share.png" alt=""></span><span>مشاركة</span></button>' +
-      '<div class="adh-ringwrap">' +
-        '<button class="adh-ring" id="ring" aria-label="عدّ الذكر"></button>' +
-        '<div class="adh-remain" id="remain"></div>' +
-      '</div>' +
+      (t > 0
+        ? '<div class="adh-ringwrap">' +
+            '<button class="adh-ring" id="ring" aria-label="عدّ الذكر"></button>' +
+            '<div class="adh-remain" id="remain"></div>' +
+          '</div>'
+        : '<div class="adh-ringwrap nocount"></div>') +
       '<button class="adh-cbtn" id="listen"><span class="d"><img src="icons/i3_volume_on.png" alt=""></span><span>استمع للذكر</span></button>' +
     '</div>' +
     '<button class="adh-donebtn" id="finish">تم التسبيح</button>' +
@@ -1436,15 +1441,16 @@ async function adhkarDhikr(id) {
     '</div>';
 
   function paint() {
-    var taps = adhTaps(a.id), done = t > 0 ? taps >= t : taps > 0;
+    if (t <= 0) return;                       // no count: no ring to paint
+    var taps = adhTaps(a.id), done = taps >= t;
     $('#ring').innerHTML = adhRingSvg(taps, t, done) + adhRingMid(taps, t, done);
-    $('#remain').innerHTML = (t > 0 && !done) ? ('باقي ' + ar(Math.max(0, t - taps))) : '';
+    $('#remain').innerHTML = done ? '' : ('باقي ' + ar(Math.max(0, t - taps)));
   }
   paint();
 
-  $('#ring').onclick = function () {
+  if (t > 0) $('#ring').onclick = function () {
     var taps = adhTaps(a.id) + 1;
-    if (t > 0 && taps > t) taps = 1;          // a finished round starts over on the next tap
+    if (taps > t) taps = 1;                   // a finished round starts over on the next tap
     adhSetTaps(a.id, taps);
     paint();
   };

@@ -82,6 +82,8 @@ public class AdhkarChapterActivity extends BaseActivity {
     private static final float[] B_TITLE = {0.215f, 0.028f, 0.570f, 0.050f};
     private static final float[] B_ARCH = {0.095f, 0.312f, 0.810f, 0.155f};
     private static final float[] B_RING = {0.3215f, 0.5345f, 0.357f, 0.165f};
+    /** no count: the words take the ring's height too, stopping just above the button row */
+    private static final float[] B_ARCH_WIDE = {0.095f, 0.312f, 0.810f, 0.245f};
     private static final float[] B_LISTEN = {0.090f, 0.575f, 0.130f, 0.060f};
     private static final float[] B_SHARE = {0.780f, 0.575f, 0.130f, 0.060f};
     private static final float[] B_PILL = {0.085f, 0.735f, 0.820f, 0.060f};
@@ -109,13 +111,18 @@ public class AdhkarChapterActivity extends BaseActivity {
                 android.util.TypedValue.COMPLEX_UNIT_SP);
         frame.add(title, B_TITLE);
 
-        frame.add(archText(d), B_ARCH);
+        // a card the book gives no count for carries no ring at all: the ring's space goes to
+        // the words, down to the button row. Drawing an empty ring would invent a counter.
+        boolean hasCount = d.target > 0;
+        frame.add(archText(d), hasCount ? B_ARCH : B_ARCH_WIDE);
 
-        ring = new RingView(this);
-        ring.setPalette(R.color.gold_soft, R.color.brand);
-        ring.setOnClickListener(v -> tap(d));
-        frame.add(ring, B_RING);
-        frame.add(countText(d), B_RING);
+        if (hasCount) {
+            ring = new RingView(this);
+            ring.setPalette(R.color.gold_soft, R.color.brand);
+            ring.setOnClickListener(v -> tap(d));
+            frame.add(ring, B_RING);
+            frame.add(countText(d), B_RING);
+        }
 
         frame.add(roundButton(R.drawable.i3_volume_on, true, "استمع للذكر", v -> Toast.makeText(this,
                 "لا يوجد تسجيل صوتي لهذا الذكر بعد", Toast.LENGTH_SHORT).show()), B_LISTEN);
@@ -333,13 +340,13 @@ public class AdhkarChapterActivity extends BaseActivity {
     }
 
     private void refresh(Adhkar.Dhikr d) {
-        if (ring == null || progressWords == null) return;
+        if (progressWords == null) return;
         int done = Adhkar.Progress.taps(this, d.id);
         boolean finished = Adhkar.Progress.done(this, d);
         if (d.target > 0) {
-            ring.set(done, d.target);
+            if (ring != null) ring.set(done, d.target);
             // the number is its own text on top of the ring; his screen opens on ١, never on ٠
-            ring.setCustom("", "");
+            if (ring != null) ring.setCustom("", "");
             if (countBig != null) {
                 countBig.setText(Digits.ar(Math.max(1, done)));
                 countSub.setText("من " + Digits.ar(d.target));
@@ -349,11 +356,6 @@ public class AdhkarChapterActivity extends BaseActivity {
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);
         } else {
-            ring.setCustom("", "");
-            if (countBig != null) {
-                countBig.setText(finished ? "\u2713" : "تم");
-                countSub.setText("");
-            }
             progressWords.setText(finished ? "تمّ" : "اضغط لتُتمّ الذكر");
             setBar(finished ? 1f : 0f);
         }

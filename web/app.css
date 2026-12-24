@@ -531,3 +531,8 @@ img{display:block}
   margin-top:-16rem;box-shadow:var(--shadow)}
 #tabs a.raised .rc img{width:24rem;height:24rem;opacity:1}
 #tabs a.raised span:last-child{margin-top:1rem}
+/* the book's own opening line for a chapter, set above the list as the print sets it */
+.adh-open{margin:0 18rem 10rem;padding:0 0 10rem;text-align:center;font-family:var(--naskh);
+  font-size:14rem;line-height:1.9;color:var(--ink-soft);border-bottom:1rem solid var(--hair)}
+/* a card the book gives no count for carries no ring; the words take its place */
+.adh-ringwrap.nocount{display:none}

@@ -1000,6 +1000,22 @@ function setLoad() {
   return s;
 }
 function setSave(s) { localStorage.setItem('settings2', JSON.stringify(s)); }
+/* سرعة الأذكار: ١٫٥× افتراضيًا كما في الأندرويد، وتُحفظ مع بقية الإعدادات */
+function adhSpeed() { var s = setLoad(); return (s && s.adhSpeed) || 1.5; }
+function adhSetSpeed(v) { var s = setLoad(); s.adhSpeed = v; setSave(s); }
+
+/* مقاس حلقة الخرز يُقفل مرة واحدة عند التحميل، فلا يتغيّر مع السكرول ولا مع شريط سفاري.
+   في الأندرويد المقاس من ارتفاع الإطار (٢٤٠/١٤٥٦)، وهنا نفس النسبة بسقف عرض الشاشة. */
+var __ringW = 0;
+function lockRingSizes() {
+  var w = Math.min(window.innerWidth || 393, 430);
+  var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+  var adh = Math.round(Math.min(w * 0.62, vh * 240 / 1456));
+  var tas = Math.round(Math.min(w * 0.74, vh * 291 / 1456));
+  document.documentElement.style.setProperty('--ring-adh', adh + 'px');
+  document.documentElement.style.setProperty('--ring-tas', tas + 'px');
+  __ringW = w;
+}
 function methodOf(id) { for (var i = 0; i < METHODS.length; i++) if (METHODS[i].id === id) return METHODS[i]; return METHODS[0]; }
 var notifTimers = [];
 function scheduleNotifs() {
@@ -1068,6 +1084,11 @@ function settingsView() {
     html += '<button class="chip ' + (s.theme === p[0] ? 'on' : '') + '" data-th="' + p[0] + '">' + p[1] + '</button>';
   });
   html += '</div></div>';
+  html += '<div class="sec-title">سرعة صوت الأذكار</div><div class="card" style="padding:14rem"><div class="chips" style="margin:0">';
+  [1, 1.25, 1.5, 2, 2.5].forEach(function (v) {
+    html += '<button class="chip ' + (adhSpeed() === v ? 'on' : '') + '" data-spd="' + v + '">×' + (v === 1 ? '1' : String(v).replace('.', '٫')) + '</button>';
+  });
+  html += '</div></div>';
   html += '<div class="sec-title">الإشعارات</div><div class="card">' +
     '<div class="srow"><span class="k">الإشعارات<span class="sub">إيقاف المفتاح يوقف كل التذكيرات</span></span>' +
     '<button class="switch ' + (s.notif ? 'on' : '') + '" id="notif"></button></div></div>';
@@ -1101,6 +1122,7 @@ function settingsView() {
   view.innerHTML = html;
   $$('[data-th]').forEach(function (b) { b.onclick = function () { setTheme(b.dataset.th); s.theme = b.dataset.th; setSave(s); settingsView(); }; });
   $$('[data-pre]').forEach(function (b) { b.onclick = function () { s.preAdhan = +b.dataset.pre; setSave(s); settingsView(); }; });
+  $$('[data-spd]').forEach(function (b) { b.onclick = function () { adhSetSpeed(parseFloat(b.dataset.spd)); settingsView(); }; });
   $('#notif').onclick = function () {
     if (s.notif) { s.notif = false; setSave(s); scheduleNotifs(); settingsView(); return; }
     if (typeof Notification === 'undefined') { toast('المتصفح لا يدعم الإشعارات'); return; }
@@ -1197,7 +1219,7 @@ function cityList(s) {
    كل النصوص تُقرأ من data/adhkar.json نفسه الذي يقرأه تطبيق الأندرويد، ولا
    يُكتب هنا أي نص ديني. العدّاد يُحفظ في localStorage لكل يوم على حدة. */
 
-var ADHKAR = null, adhkarPending = null;
+var ADHKAR = null, adhkarPending = null, adhChainNext = null;
 
 function loadAdhkar() {
   if (!adhkarPending) {
@@ -1440,6 +1462,30 @@ async function adhkarDhikr(id) {
             : '<span class="nb off">التالي</span>') +
     '</div>';
 
+  function chapterDone() {
+    var all = recs.filter(function (x) { return x.chapter === a.chapter; });
+    var seen = false;
+    for (var k = 0; k < all.length; k++) {
+      var tt = adhTarget(all[k].count);
+      if (tt <= 0) continue;
+      seen = true;
+      if (adhTaps(all[k].id) < tt) return false;
+    }
+    return seen;
+  }
+  function showDone() {
+    if (document.getElementById('adhdone')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'adhdone';
+    wrap.className = 'adh-done-scrim';
+    wrap.innerHTML = '<div class="adh-done-card">' +
+      '<div class="dc-t">تم بفضل الله</div>' +
+      '<div class="dc-s">أتممت ' + esc(a.chapter_title || 'الأذكار') + '</div>' +
+      '<button class="dc-b" id="dcok">حسنًا</button></div>';
+    document.body.appendChild(wrap);
+    document.getElementById('dcok').onclick = function () { wrap.remove(); };
+  }
+
   function paint() {
     if (t <= 0) return;                       // no count: no ring to paint
     var taps = adhTaps(a.id), done = taps >= t;
@@ -1453,6 +1499,7 @@ async function adhkarDhikr(id) {
     if (taps > t) taps = 1;                   // a finished round starts over on the next tap
     adhSetTaps(a.id, taps);
     paint();
+    if (chapterDone()) showDone();
   };
   $('#share').onclick = function () {
     var txt = a.text + (a.reference ? '\n\nالمصدر: ' + a.reference : '') + '\n\n— من تطبيق هدي النبي ﷺ';
@@ -1462,7 +1509,47 @@ async function adhkarDhikr(id) {
         function () { toast('تعذر النسخ'); });
     } else toast('المشاركة غير متاحة في هذا المتصفح');
   };
-  $('#listen').onclick = function () { toast('الاستماع غير متاح في نسخة الويب بعد'); };
+  // ---- الصوت: تشغيل/وقف بنفس الزرار، بسرعة الإعداد (١٫٥ افتراضيًا)، ويكرّر بعدد الذكر
+  // ثم ينتقل للذكر اللي بعده في نفس الباب، زي التشغيل المتصل في الأندرويد
+  var audioEl = null;
+  function setListen(on) {
+    var b = $('#listen');
+    if (!b) return;
+    b.classList.toggle('playing', on);
+    b.innerHTML = '<span class="d"><img src="icons/' + (on ? 'i3_stop.png' : 'i3_volume_on.png') +
+      '" alt=""></span><span>' + (on ? 'إيقاف' : 'استمع للذكر') + '</span>';
+  }
+  function stopAudio() {
+    if (audioEl) { audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); audioEl = null; }
+    setListen(false);
+  }
+  function startAudio() {
+    if (!a.audio) { toast('لا يوجد تسجيل صوتي لهذا الذكر بعد'); return; }
+    stopAudio();
+    var want = Math.max(1, t), said = 0;
+    audioEl = new Audio(a.audio);
+    audioEl.playbackRate = adhSpeed();
+    audioEl.preservesPitch = true;
+    audioEl.webkitPreservesPitch = true;
+    audioEl.onended = function () {
+      said++;
+      if (said < want && audioEl) {
+        try { audioEl.currentTime = 0; audioEl.play().catch(function () { }); } catch (e) { stopAudio(); }
+        return;
+      }
+      stopAudio();
+      if (next) {
+        adhChainNext = next.id;
+        location.hash = '#/adhkar/d/' + encodeURIComponent(next.id);
+      }
+    };
+    audioEl.onerror = function () { stopAudio(); toast('تعذر تشغيل التسجيل'); };
+    setListen(true);
+    var pr = audioEl.play();
+    if (pr && pr.catch) pr.catch(function () { stopAudio(); toast('المتصفح منع التشغيل — اضغط مرة تانية'); });
+  }
+  $('#listen').onclick = function () { if (audioEl) stopAudio(); else startAudio(); };
+  if (adhChainNext === a.id) { adhChainNext = null; setTimeout(startAudio, 60); }
   $('#finish').onclick = function () {
     var taps = adhTaps(a.id);
     adhSetTaps(a.id, t > 0 ? Math.max(taps, t) : Math.max(1, taps));
@@ -1518,6 +1605,11 @@ async function route() {
   if (sp) { sp.classList.add('gone'); setTimeout(() => sp.remove(), 400); }
 }
 
+lockRingSizes();
+window.addEventListener('orientationchange', function () {
+  // الدوران يغيّر العرض فعلًا؛ أما ارتفاع شريط سفاري فلا يحرّك الحلقة
+  if (Math.min(window.innerWidth || 393, 430) !== __ringW) lockRingSizes();
+});
 window.addEventListener('hashchange', route);
 applyTheme();
 route();

@@ -100,14 +100,21 @@ public class SettingsActivity extends BaseActivity {
         String[] speedLabels = {"1×", "1.25×", "1.5×", "2×", "2.5×"};
         for (int i = 0; i < ThemeManager.SPEEDS.length; i++) {
             final float sp = ThemeManager.SPEEDS[i];
-            TextView pill = Bars.pill(this, speedLabels[i], Math.abs(sp - curSpeed) < 0.01f);
+            // five chips share the row at every width: at 320dp a wrap_content row overflowed
+            // and the selected chip was clipped off the edge
+            boolean on = Math.abs(sp - curSpeed) < 0.01f;
+            TextView pill = Ui.text(this, speedLabels[i], 12,
+                    on ? R.color.chip_selected_text : R.color.text_secondary, on);
+            pill.setGravity(Gravity.CENTER);
+            pill.setPadding(Ui.dp(this, 6), Ui.dp(this, 9), Ui.dp(this, 6), Ui.dp(this, 9));
+            pill.setBackground(on ? Ui.round(this, R.color.chip_selected, 20)
+                    : Ui.round(this, R.color.chip_bg, 20));
             pill.setOnClickListener(v -> {
                 ThemeManager.setSpeed(this, sp);
                 recreate();
             });
-            LinearLayout.LayoutParams lp = Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(Ui.dp(this, 8));
+            LinearLayout.LayoutParams lp = Ui.lpWeight(1f);
+            lp.setMarginEnd(Ui.dp(this, i == ThemeManager.SPEEDS.length - 1 ? 0 : 6));
             speedRow.addView(pill, lp);
         }
         body.addView(speedRow);

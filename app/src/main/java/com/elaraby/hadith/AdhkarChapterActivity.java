@@ -363,9 +363,10 @@ public class AdhkarChapterActivity extends BaseActivity {
         ImageView iv = new ImageView(this);
         iv.setImageResource(icon);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9), Ui.dp(this, 9));
+        // he asked for a bigger glyph inside the same kind of disc: 36dp of art in a 50dp circle
+        iv.setPadding(Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7), Ui.dp(this, 7));
         iv.setBackground(Ui.stroked(this, R.color.surface, 999, R.color.gold_edge, 1));
-        col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46)));
+        col.addView(iv, new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 50)));
         TextView t = Ui.text(this, label, 10, R.color.brand, true);
         t.setTypeface(Ui.naskh(this));
         t.setGravity(Gravity.CENTER);

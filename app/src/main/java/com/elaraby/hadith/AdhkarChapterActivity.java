@@ -520,7 +520,9 @@ public class AdhkarChapterActivity extends BaseActivity {
         float dDp = ringPx / getResources().getDisplayMetrics().density;
         // sized from the ring itself, not from the font setting: the number and its line have to
         // fit inside the beads at every ring size and every font the reader uses
-        countBig = Ui.text(this, "", Math.max(13f, dDp * 0.24f), R.color.num_ink, true);
+        // one line that always reads as numbers: «٠ من ٢٥». A lone ٠ in this face is a dot, and a
+        // lone ١ is a stroke, so the count is written out with its target beside it.
+        countBig = Ui.text(this, "", Math.max(10f, dDp * 0.17f), R.color.num_ink, true);
         countBig.setGravity(Gravity.CENTER);
         countBig.setSingleLine(true);
         countBig.setIncludeFontPadding(false);
@@ -529,6 +531,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         countSub.setTypeface(Ui.naskh(this));
         countSub.setGravity(Gravity.CENTER);
         countSub.setSingleLine(true);
+        countSub.setVisibility(View.GONE);
         col.addView(countSub);
         android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
                 Math.round(ringPx * 0.52f), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
@@ -714,8 +717,9 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (beads != null) beads.set(done, d.target, "");
             if (countBig != null) {
                 // «٠» ثم «من ٢٥»: a bare ١ in this face is a single stroke and reads as a line
-                countBig.setText(Digits.ar(done));
-                countSub.setText(done >= d.target ? "تم" : "من " + Digits.ar(d.target));
+                countBig.setText(done >= d.target
+                        ? "تم"
+                        : Digits.ar(done) + " من " + Digits.ar(d.target));
             }
             float share = Math.min(1f, done / (float) d.target);
             setBar(share);

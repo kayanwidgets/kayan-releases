@@ -53,4 +53,5 @@
     <color name="nav_bar">#101830</color>
     <color name="highlight">#D4AF37</color>
     <color name="highlight_bg">#4D4A2B7A</color>
+    <color name="text_soft">#D8D2E2</color>
 </resources>

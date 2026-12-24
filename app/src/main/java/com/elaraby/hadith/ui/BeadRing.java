@@ -30,11 +30,14 @@ public class BeadRing extends View {
 
     public BeadRing(Context c) {
         super(c);
-        bead.setColor(Ui.color(c, R.color.brand));
+        // the file's beads are little spheres: a purple gradient with a light rim and a gap between
+        bead.setShader(new android.graphics.LinearGradient(0, 0, 0, Ui.dp(c, 40),
+                Ui.color(c, R.color.brand_light), Ui.color(c, R.color.brand),
+                android.graphics.Shader.TileMode.CLAMP));
         empty.setColor(Ui.color(c, R.color.surface));
         rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(Math.max(1f, Ui.dp(c, 1)));
-        rim.setColor(Ui.color(c, R.color.gold_edge));
+        rim.setStrokeWidth(Math.max(1.5f, Ui.dp(c, 1.5f)));
+        rim.setColor(Ui.color(c, R.color.gold_soft));
         gold.setStyle(Paint.Style.STROKE);
         gold.setStrokeWidth(Math.max(2f, Ui.dp(c, 2)));
         gold.setColor(Ui.color(c, R.color.gold));
@@ -57,7 +60,7 @@ public class BeadRing extends View {
         float cx = w / 2f, cy = h / 2f;
         float size = Math.min(w, h);
         float r = size * 0.34f;              // the circle the bead centres sit on
-        float br = size * 0.085f;            // bead radius
+        float br = size * 0.068f;            // bead radius, with a real gap to its neighbours
         float filled = total <= 0 ? 0 : Math.min(BEADS, BEADS * (done / (float) total));
         int whole = (int) Math.floor(filled);
         for (int i = 0; i < BEADS; i++) {
@@ -69,7 +72,7 @@ public class BeadRing extends View {
             canvas.drawCircle(x, y, br, said ? gold : rim);
         }
         if (tassel != null) {
-            int tw = (int) (size * 0.17f), th = (int) (size * 0.30f);
+            int tw = (int) (size * 0.15f), th = (int) (size * 0.27f);
             int tx = (int) (cx - tw / 2f);
             int ty = (int) (cy + r + br * 0.6f);
             tassel.setBounds(tx, ty, tx + tw, ty + th);

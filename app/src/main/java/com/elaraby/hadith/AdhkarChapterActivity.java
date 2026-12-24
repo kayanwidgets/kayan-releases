@@ -270,8 +270,7 @@ public class AdhkarChapterActivity extends BaseActivity {
         prev.setAlpha(index > 0 ? 1f : 0.45f);
         prev.setOnClickListener(v -> go(-1));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f);
-        plp.setMarginEnd(Ui.dp(this, 10));
-        ctas.addView(prev, plp);
+        plp.setMarginEnd(Ui.dp(this, 7));
         TextView next = cta("التالي");
         next.setAlpha(hasNext ? 1f : 0.45f);
         next.setOnClickListener(v -> {
@@ -279,6 +278,8 @@ public class AdhkarChapterActivity extends BaseActivity {
             if (t >= 0) goTo(t);
         });
         ctas.addView(next, new LinearLayout.LayoutParams(0, Ui.dp(this, 30), 1f));
+        // the file puts «السابق» on the reading-right, «التالي» on the left
+        ctas.addView(prev, plp);
         page.addView(ctas);
 
         refresh(d);

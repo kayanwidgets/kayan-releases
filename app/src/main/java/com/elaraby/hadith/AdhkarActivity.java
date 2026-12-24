@@ -295,7 +295,11 @@ public class AdhkarActivity extends BaseActivity {
         words.addView(t);
         // a bare zero reads as a stray dot on an Arabic screen, so an untouched list says so
         String line = "أنجزت " + Digits.ar(done) + " من " + Digits.ar(total) + " من أذكار الصباح";
-        TextView s = Ui.text(this, line, 10, R.color.text_secondary, false);
+        boolean night = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        TextView s = Ui.text(this, line, 11,
+                night ? R.color.text_primary : R.color.text_secondary, false);
         s.setTypeface(Ui.naskh(this));
         s.setIncludeFontPadding(false);
         s.setSingleLine(true);
